@@ -5,40 +5,47 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Presentator - Kerstquiz</title>
 <style>
+:root{color-scheme:dark;--gold:#f6c85f;--muted:#a8b9ad;--panel:rgba(15,43,34,.88);--line:rgba(255,255,255,.1)}
 *{box-sizing:border-box}
-body{font-family:'Segoe UI',Arial,sans-serif;background:linear-gradient(180deg,#0b3d1a,#1a1a2e);color:#fff;margin:0;padding:20px;min-height:100vh;overflow-x:hidden}
-h1{color:#ffd700;text-shadow:0 0 10px #ff0000; text-align:center}
-h2{color:#fff}
-.card{background:rgba(45,90,63,0.85);padding:20px;border-radius:16px;margin:10px 0;box-shadow:0 8px 24px rgba(0,0,0,.4);border:1px solid rgba(255,215,0,.3)}
-button{padding:12px 24px;font-size:18px;border:none;border-radius:8px;background:linear-gradient(135deg,#ffd700,#ff8c00);color:#1a3a2a;cursor:pointer;margin:5px;font-weight:bold}
-button:hover{transform:scale(1.05)}
-.players{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
-.player{background:rgba(61,122,85,.9);padding:10px;border-radius:8px;border-left:4px solid #ffd700}
-.qr{background:#fff;padding:15px;display:inline-block;border-radius:12px;box-shadow:0 0 20px rgba(255,215,0,.6)}
-.options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.opt{padding:12px;border-radius:8px;background:rgba(61,122,85,.9);border:2px solid transparent}
-.correct{background:#2e7d32;border-color:#ffd700}
-.snow{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
+body{font-family:Inter,'Segoe UI',Arial,sans-serif;background:radial-gradient(ellipse at 12% 0%,#235b3e 0,transparent 38%),linear-gradient(145deg,#091b17,#101c28 72%);color:#f7f8f4;margin:0;padding:clamp(18px,4vw,54px);min-height:100vh;overflow-x:hidden}
+main{max-width:1180px;margin:0 auto;position:relative;z-index:1}
+header{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:0 0 28px}
+.brand{display:flex;align-items:center;gap:14px}.brand-icon{display:grid;place-items:center;width:52px;height:52px;background:rgba(246,200,95,.14);border:1px solid rgba(246,200,95,.28);border-radius:17px;font-size:27px}
+h1,h2,h3,p{margin-top:0}h1{font-size:clamp(25px,4vw,38px);margin:0;letter-spacing:-1px}h2{font-size:23px;margin-bottom:8px}h3{font-size:17px;margin:0}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:2px;color:var(--gold);font-weight:800;margin:0 0 5px}.subtitle,.hint{color:var(--muted);line-height:1.55}.subtitle{margin:5px 0 0}.status{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid var(--line);border-radius:99px;color:#dce8de;font-size:13px}.status:before{content:'';width:8px;height:8px;border-radius:50%;background:#70d69b;box-shadow:0 0 12px #70d69b}
+.card{background:var(--panel);padding:clamp(20px,3vw,32px);border-radius:24px;margin:10px 0;box-shadow:0 24px 70px rgba(0,0,0,.26);border:1px solid var(--line);backdrop-filter:blur(16px)}
+.lobby-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.8fr);gap:20px}.welcome{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}.room-code{display:inline-block;color:var(--gold);font-size:clamp(27px,4vw,38px);font-weight:900;letter-spacing:7px;margin:10px 0 4px}.join-address{overflow-wrap:anywhere;font-size:13px;color:var(--muted);margin:4px 0 22px}.qr-panel{text-align:center}.qr{background:#fff;padding:12px;display:inline-flex;border-radius:18px;box-shadow:0 12px 36px rgba(0,0,0,.25)}.qr img{width:min(220px,55vw);height:auto;display:block}.qr-panel .hint{font-size:13px;margin:14px 0 0}
+.section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:26px 0 14px}.count{display:grid;place-items:center;min-width:34px;height:34px;padding:0 10px;border-radius:99px;background:rgba(246,200,95,.15);color:var(--gold);font-weight:800}.players{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;min-height:74px}.player{display:flex;align-items:center;gap:11px;background:rgba(255,255,255,.055);padding:13px 14px;border-radius:14px;border:1px solid var(--line);font-weight:650;animation:pop .25s ease-out}.avatar{display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:11px;background:rgba(246,200,95,.15);color:var(--gold);font-weight:800}.empty{grid-column:1/-1;display:grid;place-items:center;text-align:center;padding:24px;color:var(--muted);border:1px dashed rgba(255,255,255,.16);border-radius:15px}.empty span{font-size:25px;margin-bottom:5px}.primary{width:100%;padding:15px 20px;border:0;border-radius:14px;background:linear-gradient(135deg,#f6d477,#e9a943);color:#26321e;font-size:16px;font-weight:850;cursor:pointer;box-shadow:0 8px 22px rgba(233,169,67,.2);transition:transform .18s,filter .18s}.primary:hover{transform:translateY(-2px);filter:brightness(1.06)}.primary:disabled{opacity:.48;cursor:not-allowed;transform:none}.tip{font-size:12px;color:var(--muted);text-align:center;margin:12px 0 0}
+#game{min-height:55vh}.options{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0}.opt{padding:17px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-weight:650}.correct{background:rgba(54,159,103,.25);border-color:#70d69b}.game-actions{display:flex;gap:10px;flex-wrap:wrap}.game-actions button{padding:12px 18px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.08);color:white;font-weight:700;cursor:pointer}.snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.35}@keyframes pop{from{transform:translateY(5px);opacity:.3}to{transform:translateY(0);opacity:1}}
+@media(max-width:760px){body{padding:20px}.lobby-layout{grid-template-columns:1fr}.qr-panel{grid-row:1}.qr img{width:170px}header{align-items:flex-start}.status{font-size:11px}.options{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<h1>🎄 Kerstquiz - Presentator</h1>
-<div id="lobby" class="card">
-  <h2>Lobby</h2>
-  <div id="roomcode"></div>
-  <div class="qr" id="qrcode"><img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=https%3A%2F%2Fchristmasquizapplication.onrender.com%2Fplayer%2F%3Froom%3DKERST" alt="QR"></div>
-  <p>Scan de QR-code om mee te doen</p>
-  <h3>Teams in lobby:</h3>
-  <div class="players" id="players"></div>
-  <button id="startBtn">Start spel</button>
-</div>
-<div id="game" class="card" style="display:none">
-  <h2 id="qtext"></h2>
-  <div class="options" id="options"></div>
-  <div class="players" id="gplayers"></div>
-  <button id="revealBtn">Toon antwoord</button>
-  <button id="nextBtn">Volgende vraag</button>
-</div>
+<main>
+  <header>
+    <div class="brand"><div class="brand-icon">🎄</div><div><p class="eyebrow">Kerstquiz • Hostscherm</p><h1>Welkom, presentator</h1><p class="subtitle">Maak je klaar voor een gezellige quiz.</p></div></div>
+    <div class="status">Live verbinding</div>
+  </header>
+  <div id="lobby" class="card">
+    <div class="lobby-layout">
+      <section>
+        <div class="welcome"><div><p class="eyebrow">De lobby is open</p><h2>Laat iedereen aansluiten</h2><p class="hint">Scan de QR-code of gebruik de code op je telefoon.</p></div></div>
+        <div id="roomcode" class="room-code">··</div>
+        <p id="joinAddress" class="join-address">Verbinden met de quiz…</p>
+        <div class="section-heading"><h3>Deelnemers</h3><span class="count" id="playerCount">0</span></div>
+        <div class="players" id="players"><div class="empty"><span>🎅</span><div>Wachten op de eerste deelnemer…</div></div></div>
+        <div style="margin-top:22px"><button class="primary" id="startBtn" disabled>Start de quiz</button><p class="tip">Je kunt starten zodra iedereen klaar is.</p></div>
+      </section>
+      <aside class="qr-panel"><div class="qr" id="qrcode"><img alt="QR-code om mee te doen"></div><p class="hint">Richt je camera op de code<br>en sluit direct aan.</p></aside>
+    </div>
+  </div>
+  <div id="game" class="card" style="display:none">
+    <p class="eyebrow">De quiz is bezig</p><h2 id="qtext"></h2>
+    <div class="options" id="options"></div>
+    <div class="section-heading"><h3>Scorebord</h3></div><div class="players" id="gplayers"></div>
+    <div class="game-actions"><button id="revealBtn">Toon antwoord</button><button id="nextBtn">Volgende vraag</button></div>
+  </div>
+</main>
 <canvas class="snow" id="snow"></canvas>
 <script>
 // snow
@@ -47,19 +54,25 @@ function resize(){c.width=innerWidth;c.height=innerHeight}resize();addEventListe
 const flakes=Array.from({length:80},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*3+1,s:Math.random()*1+0.5}));
 function draw(){ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle='rgba(255,255,255,.8)';flakes.forEach(f=>{ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();f.y+=f.s;f.x+=Math.sin(f.y/30)*.5;if(f.y>c.height){f.y=0;f.x=Math.random()*c.width}});requestAnimationFrame(draw)}draw();
 </script>
+<script src="/socket.io/socket.io.js"></script>
 <script>
 const socket = io();
 let code = null;
 socket.on('connect', () => { socket.emit('presenter:create'); });
 socket.on('room:created', d => {
   code = d.code;
-  document.getElementById('roomcode').innerHTML = '<h2>Code: '+code+'</h2>';
-  if(d.dataUrl){ document.getElementById('qrcode').innerHTML='<img src="'+d.dataUrl+'">'; }
-  else { fetch('/api/room/'+code+'/qr').then(r=>r.json()).then(j=>{document.getElementById('qrcode').innerHTML='<img src="'+j.dataUrl+'">';}); }
+  document.getElementById('roomcode').textContent = code;
+  document.getElementById('joinAddress').textContent = d.url || (location.origin+'/player/?room='+code);
+  if(d.dataUrl){ document.getElementById('qrcode').innerHTML='<img src="'+d.dataUrl+'" alt="QR-code om mee te doen">'; }
+  else { fetch('/api/room/'+code+'/qr').then(r=>r.json()).then(j=>{document.getElementById('qrcode').innerHTML='<img src="'+j.dataUrl+'" alt="QR-code om mee te doen">';}); }
 });
 socket.on('lobby:update', d => {
-  const el=document.getElementById('players'); el.innerHTML='';
-  d.players.forEach(p=>{const div=document.createElement('div');div.className='player';div.textContent=p.name+' ('+p.score+')';el.appendChild(div);});
+  const players=d.players||[], el=document.getElementById('players');
+  document.getElementById('playerCount').textContent=players.length;
+  document.getElementById('startBtn').disabled=players.length===0;
+  el.innerHTML='';
+  if(!players.length){el.innerHTML='<div class="empty"><span>🎅</span><div>Wachten op de eerste deelnemer…</div></div>';return;}
+  players.forEach(p=>{const div=document.createElement('div');div.className='player';const avatar=document.createElement('span');avatar.className='avatar';avatar.textContent=(p.name||'?').trim().charAt(0).toUpperCase();const name=document.createElement('span');name.textContent=p.name+' is erbij';div.append(avatar,name);el.appendChild(div);});
 });
 socket.on('question:new', d => {
   document.getElementById('lobby').style.display='none';

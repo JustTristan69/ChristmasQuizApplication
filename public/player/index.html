@@ -5,28 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Kerstquiz - Speler</title>
 <style>
+:root{color-scheme:dark;--gold:#f6c85f;--muted:#a8b9ad}
 *{box-sizing:border-box}
-body{font-family:'Segoe UI',Arial,sans-serif;background:linear-gradient(180deg,#0b3d1a,#1a1a2e);color:#fff;margin:0;padding:20px;text-align:center;min-height:100vh}
-h1,h2{color:#ffd700;text-shadow:0 0 8px #c00}
-button{width:100%;padding:20px;font-size:20px;margin:8px 0;border:none;border-radius:12px;cursor:pointer;color:#fff;font-weight:bold;box-shadow:0 4px 12px rgba(0,0,0,.3)}
-.b0{background:linear-gradient(135deg,#e53935,#b71c1c)}.b1{background:linear-gradient(135deg,#1e88e5,#0d47a1)}.b2{background:linear-gradient(135deg,#fdd835,#f9a825);color:#000}.b3{background:linear-gradient(135deg,#43a047,#1b5e20)}
-input{padding:12px;font-size:18px;border-radius:8px;border:none;width:80%}
-.card{background:rgba(45,90,63,.85);padding:20px;border-radius:16px;margin:10px 0;box-shadow:0 8px 24px rgba(0,0,0,.4);border:1px solid rgba(255,215,0,.3)}
+body{font-family:Inter,'Segoe UI',Arial,sans-serif;background:radial-gradient(ellipse at 20% 0%,#235b3e 0,transparent 42%),linear-gradient(145deg,#091b17,#101c28 75%);color:#f7f8f4;margin:0;padding:clamp(18px,5vw,42px);min-height:100vh;display:grid;place-items:center}
+main{width:min(100%,560px)}.brand{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:22px}.brand-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:16px;background:rgba(246,200,95,.14);border:1px solid rgba(246,200,95,.25);font-size:25px}h1,h2,p{margin-top:0}h1{font-size:28px;letter-spacing:-.5px;margin-bottom:4px}h2{font-size:25px;line-height:1.25}.eyebrow{text-transform:uppercase;font-size:11px;letter-spacing:2px;font-weight:800;color:var(--gold);margin:0 0 8px}.subtitle,.hint{color:var(--muted);line-height:1.55}.subtitle{font-size:13px;margin:0}.card{background:rgba(15,43,34,.9);padding:clamp(22px,5vw,34px);border-radius:24px;box-shadow:0 24px 70px rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(15px);text-align:center}.field{text-align:left;margin:24px 0 14px}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:9px;color:#e6ece5}input{padding:15px 16px;font-size:17px;border-radius:13px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:white;width:100%;outline:none}input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(246,200,95,.13)}.join-button{width:100%;padding:16px;font-size:17px;border:0;border-radius:13px;cursor:pointer;color:#26321e;font-weight:850;background:linear-gradient(135deg,#f6d477,#e9a943);box-shadow:0 8px 22px rgba(233,169,67,.2);transition:transform .18s}.join-button:hover{transform:translateY(-2px)}.join-button:disabled{opacity:.6}.error{color:#ff9e9e;min-height:22px;margin:12px 0 0;font-size:14px}.waiting-icon{font-size:48px;margin:10px 0 18px}.waiting-pulse{display:inline-block;width:9px;height:9px;background:#70d69b;border-radius:50%;margin-right:8px;box-shadow:0 0 12px #70d69b}.options{display:grid;gap:12px;margin-top:22px}button.answer{width:100%;padding:18px;font-size:17px;border:1px solid rgba(255,255,255,.12);border-radius:14px;cursor:pointer;color:white;font-weight:750;box-shadow:0 7px 18px rgba(0,0,0,.16);transition:transform .15s,filter .15s}.answer:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.08)}.answer:disabled{cursor:default;opacity:.8}.b0{background:linear-gradient(135deg,#dc594e,#a82e36)}.b1{background:linear-gradient(135deg,#477dc3,#31539a)}.b2{background:linear-gradient(135deg,#e5b944,#c88a24);color:#241c0e!important}.b3{background:linear-gradient(135deg,#39996c,#246b51)}#status{color:var(--muted);margin:18px 0 0;min-height:20px}
 </style>
 </head>
 <body>
-<div id="join" class="card">
-  <h1>🎄 Kerstquiz</h1>
-  <input id="name" placeholder="Jouw naam / team" />
-  <br><br>
-  <button onclick="join()">Meedoen</button>
-  <p id="joinmsg"></p>
-</div>
-<div id="game" style="display:none">
-  <h2 id="qtext"></h2>
-  <div id="options"></div>
-  <p id="status"></p>
-</div>
+<main>
+  <div class="brand"><div class="brand-icon">🎄</div><div><h1>Kerstquiz</h1><p class="subtitle">Samen wordt het pas echt gezellig.</p></div></div>
+  <div id="join" class="card">
+    <p class="eyebrow">Je bent uitgenodigd</p><h2>Doe gezellig mee!</h2><p class="hint">Kies je naam of teamnaam en maak je klaar.</p>
+    <div class="field"><label for="name">Naam of team</label><input id="name" placeholder="Bijv. De Rendieren" maxlength="24" autocomplete="name" /></div>
+    <button class="join-button" id="joinBtn" onclick="join()">Meedoen aan de quiz</button>
+    <p class="error" id="joinmsg" role="status"></p>
+  </div>
+  <div id="waiting" class="card" style="display:none">
+    <div class="waiting-icon">🎁</div><p class="eyebrow">Je doet mee!</p><h2 id="welcomeName">Welkom</h2>
+    <p class="hint"><span class="waiting-pulse"></span>Je bent in de lobby. De presentator start de quiz zo.</p>
+  </div>
+  <div id="game" class="card" style="display:none">
+    <p class="eyebrow">Jouw vraag</p><h2 id="qtext"></h2>
+    <div class="options" id="options"></div>
+    <p id="status"></p>
+  </div>
+</main>
 <script src="/socket.io/socket.io.js"></script>
 <script>
 const socket = io();
@@ -34,15 +37,18 @@ const params = new URLSearchParams(location.search);
 const roomCode = params.get('room');
 function join(){
   const name = document.getElementById('name').value.trim();
-  if(!name){document.getElementById('joinmsg').textContent='Vul een naam in';return;}
+  if(!name){document.getElementById('joinmsg').textContent='Vul eerst je naam of teamnaam in.';return;}
+  document.getElementById('joinBtn').disabled=true;
   socket.emit('player:join',{code:roomCode,name});
 }
-socket.on('player:joined', d=>{document.getElementById('join').style.display='none';document.getElementById('game').style.display='block';});
-socket.on('error', m=>{document.getElementById('joinmsg').textContent=m;});
+document.getElementById('name').addEventListener('keydown',e=>{if(e.key==='Enter')join();});
+socket.on('player:joined', d=>{document.getElementById('join').style.display='none';document.getElementById('waiting').style.display='block';document.getElementById('welcomeName').textContent='Welkom, '+d.name+'!';});
+socket.on('error', m=>{document.getElementById('joinBtn').disabled=false;document.getElementById('joinmsg').textContent=m;});
 socket.on('question:new', d=>{
+  document.getElementById('waiting').style.display='none';document.getElementById('game').style.display='block';
   document.getElementById('qtext').textContent=(d.index+1)+'. '+d.question;
   const opts=document.getElementById('options'); opts.innerHTML='';
-  d.options.forEach((o,i)=>{const b=document.createElement('button');b.className='b'+i;b.textContent=o;b.onclick=()=>answer(i,b);opts.appendChild(b);});
+  d.options.forEach((o,i)=>{const b=document.createElement('button');b.className='answer b'+i;b.textContent=o;b.onclick=()=>answer(i,b);opts.appendChild(b);});
   document.getElementById('status').textContent='';
 });
 function answer(i,btn){
