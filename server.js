@@ -37,7 +37,7 @@ app.get('/api/room/:code/qr', async (req, res) => {
 
 io.on('connection', (socket) => {
   socket.on('presenter:create', async () => {
-    const code = genCode();
+    const code = 'KERST';
     rooms[code] = { code, presenter: socket.id, players: {}, state: 'lobby', questionIndex: -1, questions: defaultQuestions() };
     socket.join(code);
     const base = process.env.RENDER_EXTERNAL_URL || process.env.BASE_URL || `http://localhost:${process.env.PORT||3000}`;
