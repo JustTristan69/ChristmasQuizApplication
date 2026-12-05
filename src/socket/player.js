@@ -6,20 +6,38 @@ function handlePlayerJoin(socket, io, { code, name, playerId }) {
   if (!room) return socket.emit('error', 'Room not found');
   if (room.state !== 'lobby') return socket.emit('error', 'Game already started');
 
-  const id = playerId || socket.id;
+  // Always use current socket.id as the key for answer lookup
+  const socketId = socket.id;
   let existingPlayer = null;
-  if (playerId && room.players[playerId]) {
-    existingPlayer = room.players[playerId];
-    existingPlayer.id = id;
+  
+  // Find existing player by persistent playerId
+  if (playerId) {
+    for (const p of Object.values(room.players)) {
+      if (p.persistentId === playerId) {
+        existingPlayer = p;
+        break;
+      }
+    }
+  }
+  
+  if (existingPlayer) {
+    // Re-joining lobby: update to new socket ID
+    delete room.players[existingPlayer.id];
+    existingPlayer.id = socketId;
     existingPlayer.lastAnswerTime = null;
     existingPlayer.lastAnswer = null;
-    console.log(`Player ${name} re-joined lobby with new socket ID: ${id} (was ${playerId})`);
+    room.players[socketId] = existingPlayer;
+    console.log(`Player ${name} re-joined lobby with new socket ID: ${socketId} (persistentId: ${playerId})`);
   } else {
-    room.players[id] = { id, name, score: 0, lastAnswerTime: null, lastAnswer: null };
-    console.log(`New player ${name} joined with socket ID: ${id}`);
+    // New player: create with socket.id as key, persistentId for reconnection
+    room.players[socketId] = { id: socketId, persistentId: socketId, name, score: 0, lastAnswerTime: null, lastAnswer: null };
+    console.log(`New player ${name} joined with socket ID: ${socketId}`);
   }
+  
   socket.join(code);
-  socket.emit('player:joined', { code, name, playerId: id });
+  // Return persistentId so client can store it for future reconnection
+  const player = room.players[socketId];
+  socket.emit('player:joined', { code, name, playerId: player.persistentId });
   io.to(room.presenter).emit('lobby:update', { players: Object.values(room.players) });
 }
 
@@ -28,18 +46,26 @@ function handlePlayerRejoin(socket, io, { code, playerId, socketId }) {
   const room = roomManager.getRoom(code);
   if (!room) return socket.emit('player:rejoined', { state: 'none' });
 
-  const player = room.players[playerId];
+  // Find player by persistentId
+  let player = null;
+  for (const p of Object.values(room.players)) {
+    if (p.persistentId === playerId) {
+      player = p;
+      break;
+    }
+  }
+  
   if (!player) {
-    console.log(`Rejoin failed: player ${playerId} not found in room ${code}`);
+    console.log(`Rejoin failed: player with persistentId ${playerId} not found in room ${code}`);
     return socket.emit('player:rejoined', { state: 'none' });
   }
 
   // Move player to new socket ID key
-  delete room.players[playerId];
+  delete room.players[player.id];
   player.id = socketId;
   room.players[socketId] = player;
   socket.join(code);
-  console.log(`Player ${player.name} re-joined game with new socket ID: ${socketId} (was ${playerId}), score: ${player.score}`);
+  console.log(`Player ${player.name} re-joined game with new socket ID: ${socketId} (persistentId: ${playerId}), score: ${player.score}`);
 
   if (room.state === 'lobby') {
     socket.emit('player:rejoined', { state: 'lobby', name: player.name });
