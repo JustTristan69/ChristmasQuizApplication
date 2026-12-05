@@ -1,8 +1,8 @@
 function getDefaultRounds() {
   return [
     {
-      name: 'Ronde 1: Kerstkennis',
-      description: 'Toon aan dat jij de ultieme kerst-expert bent!',
+      name: 'Ronde 1: Kerstkennis 🎄',
+      description: 'Bewijs dat jij niet alleen de kerstboom opknoopt, maar ook de feiten kent!',
       questions: [
         { question: 'Wat vieren christenen met kerst?', options: ['De geboorte van Jezus Christus','De dood van Jezus Christus','De aankondiging van de geboorte van Jezus Christus','De aankomst van de drie wijzen bij Jezus'], correctIndex: 0, timeLimit: 20 },
         { question: 'Waarom leggen mensen cadeautjes onder de kerstboom?', options: ['Als herinnering aan de geschenken die de drie wijzen aan Jezus gaven','Als symbool voor de cadeaus die de kerstman vroeger aan kinderen gaf','Omdat kerst vroeger het traditionele moment was om elkaar nieuwjaarsgeschenken te geven','Als verwijzing naar de geschenken die Jozef en Maria bij de geboorte kregen'], correctIndex: 0, timeLimit: 20 },
