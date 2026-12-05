@@ -5,16 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Presentator - Kerstquiz</title>
 <style>
-body{font-family:Arial,sans-serif;background:#1a3a2a;color:#fff;margin:0;padding:20px}
-h1{color:#ffd700}
-.card{background:#2d5a3f;padding:20px;border-radius:12px;margin:10px 0}
-button{padding:12px 24px;font-size:18px;border:none;border-radius:8px;background:#ffd700;color:#1a3a2a;cursor:pointer;margin:5px}
+*{box-sizing:border-box}
+body{font-family:'Segoe UI',Arial,sans-serif;background:linear-gradient(180deg,#0b3d1a,#1a1a2e);color:#fff;margin:0;padding:20px;min-height:100vh;overflow-x:hidden}
+h1{color:#ffd700;text-shadow:0 0 10px #ff0000; text-align:center}
+h2{color:#fff}
+.card{background:rgba(45,90,63,0.85);padding:20px;border-radius:16px;margin:10px 0;box-shadow:0 8px 24px rgba(0,0,0,.4);border:1px solid rgba(255,215,0,.3)}
+button{padding:12px 24px;font-size:18px;border:none;border-radius:8px;background:linear-gradient(135deg,#ffd700,#ff8c00);color:#1a3a2a;cursor:pointer;margin:5px;font-weight:bold}
+button:hover{transform:scale(1.05)}
 .players{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
-.player{background:#3d7a55;padding:10px;border-radius:8px}
-.qr{background:#fff;padding:10px;display:inline-block;border-radius:8px}
+.player{background:rgba(61,122,85,.9);padding:10px;border-radius:8px;border-left:4px solid #ffd700}
+.qr{background:#fff;padding:15px;display:inline-block;border-radius:12px;box-shadow:0 0 20px rgba(255,215,0,.6)}
 .options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.opt{padding:10px;border-radius:8px;background:#3d7a55}
-.correct{background:#2e7d32}
+.opt{padding:12px;border-radius:8px;background:rgba(61,122,85,.9);border:2px solid transparent}
+.correct{background:#2e7d32;border-color:#ffd700}
+.snow{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
 </style>
 </head>
 <body>
@@ -35,7 +39,14 @@ button{padding:12px 24px;font-size:18px;border:none;border-radius:8px;background
   <button id="revealBtn">Toon antwoord</button>
   <button id="nextBtn">Volgende vraag</button>
 </div>
-<script src="/socket.io/socket.io.js"></script>
+<canvas class="snow" id="snow"></canvas>
+<script>
+// snow
+const c=document.getElementById('snow'),ctx=c.getContext('2d');
+function resize(){c.width=innerWidth;c.height=innerHeight}resize();addEventListener('resize',resize);
+const flakes=Array.from({length:80},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*3+1,s:Math.random()*1+0.5}));
+function draw(){ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle='rgba(255,255,255,.8)';flakes.forEach(f=>{ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();f.y+=f.s;f.x+=Math.sin(f.y/30)*.5;if(f.y>c.height){f.y=0;f.x=Math.random()*c.width}});requestAnimationFrame(draw)}draw();
+</script>
 <script>
 const socket = io();
 let code = null;
