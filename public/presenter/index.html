@@ -54,7 +54,8 @@ socket.emit('presenter:create');
 socket.on('room:created', d => {
   code = d.code;
   document.getElementById('roomcode').innerHTML = '<h2>Code: '+code+'</h2>';
-  fetch('/api/room/'+code+'/qr').then(r=>r.json()).then(j=>{document.getElementById('qrcode').innerHTML='<img src="'+j.dataUrl+'">';});
+  if(d.dataUrl){ document.getElementById('qrcode').innerHTML='<img src="'+d.dataUrl+'">'; }
+  else { fetch('/api/room/'+code+'/qr').then(r=>r.json()).then(j=>{document.getElementById('qrcode').innerHTML='<img src="'+j.dataUrl+'">';}); }
 });
 socket.on('lobby:update', d => {
   const el=document.getElementById('players'); el.innerHTML='';

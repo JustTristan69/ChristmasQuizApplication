@@ -36,11 +36,15 @@ app.get('/api/room/:code/qr', async (req, res) => {
 });
 
 io.on('connection', (socket) => {
-  socket.on('presenter:create', () => {
+  socket.on('presenter:create', async () => {
     const code = genCode();
     rooms[code] = { code, presenter: socket.id, players: {}, state: 'lobby', questionIndex: -1, questions: defaultQuestions() };
     socket.join(code);
-    socket.emit('room:created', { code });
+    const base = process.env.RENDER_EXTERNAL_URL || process.env.BASE_URL || `http://localhost:${process.env.PORT||3000}`;
+    const url = `${base.replace(/\/$/,'')}/player/?room=${code}`;
+    let dataUrl = '';
+    try { dataUrl = await QRCode.toDataURL(url, { width: 300 }); } catch(e){}
+    socket.emit('room:created', { code, dataUrl, url });
   });
 
   socket.on('player:join', ({ code, name }) => {
