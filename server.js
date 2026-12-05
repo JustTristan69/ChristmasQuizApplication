@@ -41,6 +41,7 @@ io.on('connection', (socket) => {
     const code = 'KERST';
     rooms[code] = { code, presenter: socket.id, players: {}, state: 'lobby', questionIndex: -1, questions: defaultQuestions() };
     socket.join(code);
+    socket.emit('lobby:update', { players: Object.values(rooms[code].players) });
     const base = process.env.RENDER_EXTERNAL_URL || process.env.BASE_URL || `http://localhost:${process.env.PORT||3000}`;
     const url = `${base.replace(/\/$/,'')}/player/?room=${code}`;
     let dataUrl = '';
@@ -149,3 +150,4 @@ function defaultQuestions() {
 
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => console.log('Server running on port', PORT));
+
