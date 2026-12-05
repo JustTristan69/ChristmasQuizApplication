@@ -50,7 +50,7 @@ function draw(){ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle='rgba(255,255,
 <script>
 const socket = io();
 let code = null;
-socket.emit('presenter:create');
+socket.on('connect', () => { socket.emit('presenter:create'); });
 socket.on('room:created', d => {
   code = d.code;
   document.getElementById('roomcode').innerHTML = '<h2>Code: '+code+'</h2>';
