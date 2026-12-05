@@ -60,6 +60,10 @@ function forceRevealQuestion(room, io) {
 function handlePresenterStart(socket, io, { code }) {
   const room = roomManager.getRoom(code);
   if (!room || room.presenter !== socket.id) return;
+  
+  // Reset scores for fresh game
+  Object.values(room.players).forEach(p => { p.score = 0; });
+  
   room.state = 'question';
   room.roundIndex = 0;
   room.questionIndex = 0;

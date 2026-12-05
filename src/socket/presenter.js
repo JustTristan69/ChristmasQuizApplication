@@ -8,7 +8,20 @@ async function handlePresenterCreate(socket, io, { password }) {
   }
 
   const code = config.roomCode;
-  const room = roomManager.createRoom(code, config);
+  // Use getOrCreateRoom to preserve existing room with player scores
+  let room = roomManager.getRoom(code);
+  const isNewRoom = !room;
+  
+  if (isNewRoom) {
+    room = roomManager.createRoom(code, config);
+  } else {
+    // Reset for new game but preserve players
+    room.state = 'lobby';
+    room.roundIndex = -1;
+    room.questionIndex = -1;
+    room.presenter = socket.id;
+  }
+  
   room.presenter = socket.id;
   socket.join(code);
   socket.emit('lobby:update', { players: Object.values(room.players) });
@@ -18,7 +31,7 @@ async function handlePresenterCreate(socket, io, { password }) {
   let dataUrl = '';
   try { dataUrl = await QRCode.toDataURL(url, { width: 300 }); } catch(e){ console.error('QR err', e); }
   
-  socket.emit('room:created', { code, dataUrl, url });
+  socket.emit('room:created', { code, dataUrl, url, isNewRoom });
   socket.emit('presenter:auth', { success: true });
 }
 
