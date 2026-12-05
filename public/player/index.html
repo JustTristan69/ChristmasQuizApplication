@@ -25,10 +25,18 @@ main{width:min(100%,560px)}.brand{display:flex;align-items:center;justify-conten
     <p class="hint"><span class="waiting-pulse"></span>Je bent in de lobby. De presentator start de quiz zo.</p>
   </div>
   <div id="game" class="card" style="display:none">
-    <p class="eyebrow">Jouw vraag</p><h2 id="qtext"></h2>
+    <p class="eyebrow">Jouw opties</p>
     <div class="options" id="options"></div>
     <div id="answerLoading" class="answer-loading" style="display:none" role="status"><span class="spinner"></span><span>Antwoord vastgelegd</span><small>We wachten op de andere deelnemers…</small></div>
     <p id="status" aria-live="polite"></p>
+  </div>
+  <div id="roundStart" class="card" style="display:none;position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(9,27,23,.95);backdrop-filter:blur(10px)">
+    <div style="text-align:center;max-width:90%;transform:scale(0.8);opacity:0;transition:transform .5s cubic-bezier(0.175, 0.885, 0.32, 1.275),opacity .5s">
+      <div style="font-size:80px;line-height:1;margin-bottom:20px;animation:bounce 1s ease-in-out">🎄</div>
+      <p class="eyebrow" style="font-size:14px;margin-bottom:8px" id="roundName"></p>
+      <h2 style="font-size:clamp(24px,6vw,36px);margin-bottom:12px;background:linear-gradient(135deg,#f6d477,#e9a943);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text" id="roundDesc"></h2>
+      <p class="hint" style="font-size:14px" id="roundNumber"></p>
+    </div>
   </div>
 </main>
 <script src="/socket.io/socket.io.js"></script>
@@ -47,7 +55,6 @@ socket.on('player:joined', d=>{document.getElementById('join').style.display='no
 socket.on('error', m=>{document.getElementById('joinBtn').disabled=false;document.getElementById('joinmsg').textContent=m;});
 socket.on('question:new', d=>{
   document.getElementById('waiting').style.display='none';document.getElementById('game').style.display='block';
-  document.getElementById('qtext').textContent=(d.index+1)+'. '+d.question;
   document.getElementById('answerLoading').style.display='none';
   const opts=document.getElementById('options'); opts.innerHTML='';
   d.options.forEach((o,i)=>{const b=document.createElement('button');b.className='answer';b.textContent=o;b.dataset.index=i;b.onclick=()=>answer(i,b);opts.appendChild(b);});
@@ -73,12 +80,23 @@ socket.on('question:reveal', d=>{
   status.textContent=selected?(Number(selected.dataset.index)===d.correctIndex?'Goed gedaan! Jouw antwoord is juist 🎉':'Helaas, dat antwoord is niet juist.'):'De juiste antwoordoptie is groen.';
   status.className=selected?(Number(selected.dataset.index)===d.correctIndex?'result correct-result':'result incorrect-result'):'result';
 });
+socket.on('round:start', d=>{
+  const rs=document.getElementById('roundStart');
+  document.getElementById('roundName').textContent=d.roundName;
+  document.getElementById('roundDesc').textContent=d.roundDescription;
+  document.getElementById('roundNumber').textContent='Ronde '+(d.roundIndex+1)+' van '+d.totalRounds;
+  rs.style.display='flex';
+  rs.querySelector('div').style.transform='scale(0.8)';
+  rs.querySelector('div').style.opacity='0';
+  requestAnimationFrame(()=>{rs.querySelector('div').style.transform='scale(1)';rs.querySelector('div').style.opacity='1';});
+  setTimeout(()=>{rs.style.display='none';document.getElementById('waiting').style.display='none';document.getElementById('game').style.display='block';},3500);
+});
 socket.on('game:finished', d=>{
-  document.getElementById('qtext').textContent='Spel afgelopen!';
   document.getElementById('options').innerHTML='';
   document.getElementById('status').textContent='Bekijk het presentatorscherm voor de uitslag.';
 });
-socket.on('room:closed', ()=>{document.body.innerHTML='<h1>Room gesloten</h1>';});
+  socket.on('room:closed', ()=>{document.body.innerHTML='<h1>Room gesloten</h1>';});
+  socket.on('kicked', msg=>{document.body.innerHTML='<h1 style="color:white;text-align:center;padding:40px;font-family:sans-serif">'+msg+'</h1>';});
 </script>
 </body>
 </html>

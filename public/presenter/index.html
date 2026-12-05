@@ -79,20 +79,24 @@ socket.on('lobby:update', d => {
   document.getElementById('startBtn').disabled=players.length===0;
   el.innerHTML='';
   if(!players.length){el.innerHTML='<div class="empty"><span>🎅</span><div>Wachten op de eerste deelnemer…</div></div>';return;}
-  players.forEach(p=>{const div=document.createElement('div');div.className='player';const avatar=document.createElement('span');avatar.className='avatar';avatar.textContent=(p.name||'?').trim().charAt(0).toUpperCase();const name=document.createElement('span');name.textContent=p.name+' is erbij';div.append(avatar,name);el.appendChild(div);});
+        players.forEach(p=>{const div=document.createElement('div');div.className='player';const avatar=document.createElement('span');avatar.className='avatar';avatar.textContent=(p.name||'?').trim().charAt(0).toUpperCase();const name=document.createElement('span');name.textContent=p.name+' 🎄';const kickBtn=document.createElement('button');kickBtn.textContent='👢';kickBtn.title='Kick speler';kickBtn.style.marginLeft='auto';kickBtn.style.padding='4px 8px';kickBtn.style.fontSize='14px';kickBtn.style.background='rgba(255,100,100,.2)';kickBtn.style.border='1px solid rgba(255,100,100,.5)';kickBtn.style.borderRadius='8px';kickBtn.style.cursor='pointer';kickBtn.onclick=()=>{if(code)socket.emit('presenter:kick',{code,playerId:p.id});};div.append(avatar,name,kickBtn);el.appendChild(div);});
 });
-socket.on('question:new', d => {
-  document.getElementById('lobby').style.display='none';
-  document.getElementById('game').style.display='block';
-  document.getElementById('qtext').textContent = (d.index+1)+'. '+d.question;
-  const audioHost=document.getElementById('audioHost'), audioPlayer=document.getElementById('audioPlayer');
-  audioPlayer.pause();
-  audioHost.style.display=d.isAudioQuestion?'block':'none';
-  if(d.isAudioQuestion) document.getElementById('audioMessage').textContent=document.getElementById('audioFile').files.length?'Speel 10 tot 15 seconden van het fragment af.':'Selecteer eerst het fragment om af te spelen.';
-  const opts=document.getElementById('options'); opts.innerHTML='';
-  d.options.forEach((o,i)=>{const div=document.createElement('div');div.className='opt';div.textContent=o;div.id='opt'+i;opts.appendChild(div);});
-  renderPlayers(d.players);
-});
+  socket.on('question:new', d => {
+    document.getElementById('lobby').style.display='none';
+    document.getElementById('game').style.display='block';
+    document.getElementById('qtext').textContent = (d.index+1)+'. '+d.question;
+    const audioHost=document.getElementById('audioHost'), audioPlayer=document.getElementById('audioPlayer');
+    audioPlayer.pause();
+    audioHost.style.display=d.isAudioQuestion?'block':'none';
+    if (d.isAudioQuestion) {
+      audioPlayer.src = '/last-christmas.mp3';
+      audioPlayer.style.display = 'block';
+      document.getElementById('audioMessage').textContent = 'Fragment geladen. Speel 10 tot 15 seconden af voor de deelnemers.';
+    }
+    const opts=document.getElementById('options'); opts.innerHTML='';
+    d.options.forEach((o,i)=>{const div=document.createElement('div');div.className='opt';div.textContent=o;div.id='opt'+i;opts.appendChild(div);});
+    renderPlayers(d.players);
+  });
 socket.on('answer:update', d => renderPlayers(d.players));
 function renderPlayers(players){
   const el=document.getElementById('gplayers'); el.innerHTML='';
