@@ -46,7 +46,18 @@ function revealQuestion(room, io) {
   room.state = 'reveal';
   const round = room.questions[room.roundIndex];
   const q = round.questions[room.questionIndex];
-  io.to(room.code).emit('question:reveal', { correctIndex: q.correctIndex, leaderboard: leaderboard(room) });
+  Object.entries(room.players).forEach(([socketId, player]) => {
+    io.to(socketId).emit('question:reveal', { 
+      correctIndex: q.correctIndex, 
+      leaderboard: leaderboard(room),
+      answeredIndex: player.lastAnswer,
+      options: q.options
+    });
+  });
+  io.to(room.presenter).emit('question:reveal', { 
+    correctIndex: q.correctIndex, 
+    leaderboard: leaderboard(room) 
+  });
 }
 
 function forceRevealQuestion(room, io) {
@@ -54,7 +65,18 @@ function forceRevealQuestion(room, io) {
   room.state = 'reveal';
   const round = room.questions[room.roundIndex];
   const q = round.questions[room.questionIndex];
-  io.to(room.code).emit('question:reveal', { correctIndex: q.correctIndex, leaderboard: leaderboard(room) });
+  Object.entries(room.players).forEach(([socketId, player]) => {
+    io.to(socketId).emit('question:reveal', { 
+      correctIndex: q.correctIndex, 
+      leaderboard: leaderboard(room),
+      answeredIndex: player.lastAnswer,
+      options: q.options
+    });
+  });
+  io.to(room.presenter).emit('question:reveal', { 
+    correctIndex: q.correctIndex, 
+    leaderboard: leaderboard(room) 
+  });
 }
 
 function handlePresenterStart(socket, io, { code }) {
@@ -145,10 +167,7 @@ function handlePlayerAnswer(socket, io, { code, answerIndex }) {
   }
   
   io.to(room.presenter).emit('answer:update', { players: Object.values(room.players) });
-  const players = Object.values(room.players);
-  if (players.length > 0 && players.every(player => player.lastAnswer !== null)) {
-    forceRevealQuestion(room, io);
-  }
+  // Don't auto-reveal - wait for presenter to click "Toon antwoord"
 }
 
 function handleDisconnect(socket, io) {
@@ -161,13 +180,11 @@ function handleDisconnect(socket, io) {
     if (room.players[socket.id]) {
       delete room.players[socket.id];
       const players = Object.values(room.players);
-      if (room.presenter) {
-        io.to(room.presenter).emit('lobby:update', { players });
-        if (room.state === 'question') io.to(room.presenter).emit('answer:update', { players });
-      }
-      if (room.state === 'question' && players.length > 0 && players.every(player => player.lastAnswer !== null)) {
-        forceRevealQuestion(room, io);
-      }
+    if (room.presenter) {
+      io.to(room.presenter).emit('lobby:update', { players });
+      if (room.state === 'question') io.to(room.presenter).emit('answer:update', { players });
+    }
+    // Don't auto-reveal on disconnect either - wait for presenter
     }
   }
 }

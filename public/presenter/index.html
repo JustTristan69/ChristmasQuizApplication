@@ -60,7 +60,7 @@ h1,h2,h3,p{margin-top:0}h1{font-size:clamp(25px,4vw,38px);margin:0;letter-spacin
       </div>
       <div class="options" id="options"></div>
       <div class="section-heading"><h3>Scorebord</h3></div><div class="players" id="gplayers"></div>
-      <div class="game-actions"><button id="revealBtn">Toon antwoord</button><button id="nextBtn">Volgende vraag</button></div>
+      <div class="game-actions"><button id="revealBtn">Toon antwoord</button><button id="nextBtn" style="display:none">Volgende vraag</button></div>
     </div>
   </div>
 </main>
@@ -171,6 +171,9 @@ socket.on('presenter:rejoined', d => {
     q.options.forEach((o,i) => { const div = document.createElement('div'); div.className = 'opt'; div.textContent = o; div.id = 'opt'+i; opts.appendChild(div); });
     if (d.state === 'reveal' && d.correctIndex !== undefined) {
       document.getElementById('opt'+d.correctIndex).classList.add('correct');
+      document.getElementById('nextBtn').style.display = 'inline-block';
+    } else {
+      document.getElementById('nextBtn').style.display = 'none';
     }
     renderPlayers(d.players);
   }
@@ -194,6 +197,7 @@ socket.on('lobby:update', d => {
   });
 });
 socket.on('question:new', d => {
+  document.getElementById('nextBtn').style.display = 'none';
   document.getElementById('lobby').style.display='none';
   document.getElementById('game').style.display='block';
   document.getElementById('qtext').textContent = (d.index+1)+'. '+d.question;
@@ -217,6 +221,7 @@ function renderPlayers(players){
 socket.on('question:reveal', d => {
   d.correctIndex !== undefined && (document.getElementById('opt'+d.correctIndex).classList.add('correct'));
   renderPlayers(d.leaderboard);
+  document.getElementById('nextBtn').style.display = 'inline-block';
 });
 socket.on('game:finished', d => {
   document.getElementById('qtext').textContent = 'Spel afgelopen!';
