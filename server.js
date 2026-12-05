@@ -12,6 +12,7 @@ app.use(express.json());
 
 // In-memory rooms
 const rooms = {};
+rooms['KERST'] = { code: 'KERST', presenter: null, players: {}, state: 'lobby', questionIndex: -1, questions: defaultQuestions() };
 
 function genCode() {
   return Math.random().toString(36).substring(2, 8).toUpperCase();
@@ -112,8 +113,7 @@ io.on('connection', (socket) => {
     for (const code in rooms) {
       const room = rooms[code];
       if (room.presenter === socket.id) {
-        io.to(code).emit('room:closed');
-        delete rooms[code];
+        room.presenter = null;
         return;
       }
       if (room.players[socket.id]) {
