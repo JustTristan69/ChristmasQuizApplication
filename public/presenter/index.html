@@ -54,10 +54,9 @@ h1,h2,h3,p{margin-top:0}h1{font-size:clamp(25px,4vw,38px);margin:0;letter-spacin
       <p class="eyebrow">De quiz is bezig</p><h2 id="qtext"></h2>
       <div id="audioHost" class="audio-host" style="display:none">
         <p class="eyebrow">Alleen voor de presentator</p><h3>🎵 Speel het audiofragment af</h3>
-        <p>Kies een audiobestand op dit apparaat en speel 10 tot 15 seconden af. Het geluid wordt niet naar de telefoons van deelnemers gestuurd.</p>
-        <label for="audioFile">Audiobestand kiezen</label><input id="audioFile" type="file" accept="audio/*">
-        <p id="audioMessage" class="audio-message">Selecteer eerst het fragment om af te spelen.</p>
-        <audio id="audioPlayer" controls preload="none" style="display:none"></audio>
+        <p>Speel 10 tot 15 seconden af voor de deelnemers. Het geluid wordt niet naar de telefoons gestuurd.</p>
+        <audio id="audioPlayer" controls preload="auto" style="width:100%"></audio>
+        <p id="audioMessage" class="audio-message">Fragment geladen. Speel 10 tot 15 seconden af voor de deelnemers.</p>
       </div>
       <div class="options" id="options"></div>
       <div class="section-heading"><h3>Scorebord</h3></div><div class="players" id="gplayers"></div>
@@ -223,13 +222,6 @@ socket.on('game:finished', d => {
   document.getElementById('qtext').textContent = 'Spel afgelopen!';
   renderPlayers(d.leaderboard);
   clearPresenterState();
-});
-document.getElementById('audioFile').addEventListener('change', event => {
-  const file = event.target.files[0], player = document.getElementById('audioPlayer');
-  if (!file) { player.pause(); player.removeAttribute('src'); player.style.display = 'none'; return; }
-  player.src = URL.createObjectURL(file);
-  player.style.display = 'block';
-  document.getElementById('audioMessage').textContent = 'Fragment klaar. Speel 10 tot 15 seconden af voor de deelnemers.';
 });
 document.getElementById('startBtn').onclick = () => { if(code) socket.emit('presenter:start', {code}); };
 document.getElementById('revealBtn').onclick = () => { if(code) socket.emit('presenter:reveal', {code}); };

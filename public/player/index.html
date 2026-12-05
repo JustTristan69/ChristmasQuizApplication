@@ -64,6 +64,9 @@ const savedName = localStorage.getItem('quiz_playerName');
 const savedPlayerId = localStorage.getItem('quiz_playerId');
 const savedState = localStorage.getItem('quiz_state');
 
+let justRejoined = false;
+let rejoinedTimeout = null;
+
 function saveState(state) {
   localStorage.setItem('quiz_roomCode', roomCode);
   localStorage.setItem('quiz_state', state);
@@ -119,26 +122,38 @@ function showResult(correct, answeredIndex, correctIndex) {
   const subtext = document.getElementById('resultSubtext');
   
   const funnyCorrect = [
-    '🎉 Boem! Je bent de kerstbaas!',
-    '✨ Correct! Sinterklaas zou trots zijn!',
-    '🎄 Nailed it! Mag je een extra koekje eten.',
-    '🦌 Rudolph knippert met zijn neus: GOED!'
+    '🎉 Boem! Je bent de kerstbaas - zelfs de Kerstman neemt notities!',
+    '✨ Correct! De Kerstman zou trots zijn... en dat wil wat zeggen.',
+    '🎄 Nailed it! Mag je een extra koekje eten. Of twee. We tellen niet.',
+    '🦌 Rudolph knippert met zijn neus: GOED!',
+    '🎅 Juist! De Kerstman overweegt je als vervanger voor volgende jaar.',
+    '⭐ Perfect! Je kerstkennis schittert sterker dan de ster van Betlehem.',
+    '🎁 Goed zo! Je verdient een cadeautje... of misschien twee.',
+    '🏆 Correct! Zelf de elfen applaudisseren voor je kennis.',
   ];
   const funnyWrong = [
     '🤦‍♂️ Fout! Zelf mijn oma had dit geweten... en die gelooft nog in de kerstman.',
-    '🎅 Helaas! De Kerstman laat je deze cadeaus DEZE keer liggen.',
-    '❌ Fout! Je kerstkennis is zo dun als oud-en-nieuw-appelmoes.',
-    '😬 Oeps... Rudolph lacht je uit met zijn rode neus.',
-    '🎄 Dat was zo verkeerd dat de kerstboom zijn naaldjes verliest.',
+    '🎅 Helaas! De Kerstman denkt dat je op de stoute lijst hoort.',
+    '❌ Fout! Zelf de sneeuwpoppen lachen je uit.',
+    '😬 Oeps... verkeerd geklikt? De Kerstman is teleurgesteld.',
+    '🎄 Dat was zo verkeerd dat zelf de kerstboom zich schaamt.',
     '🤷‍♀️ Fout! Je scoort lager dan de temperatuur op de Noordpool.',
     '🎁 De Kerstman vraagt zich af of jij wel braaf geweest bent.',
-    '🤦‍♀️ Fout! Waarom haal je kerstkennis uit een kerstkoekje?'
+    '🤦‍♀️ Fout! Zelf de elfen schudden hun hoofd over je antwoord.',
+    '🤡 Fout! als je kersttrui zo lelijk was als je antwoord, zou hij in de prullenbak liggen.',
+    '❄️ Fout! Wat een koude misser! Zelfs de sneeuwvlokken vallen van verbazing.',
+    '🦌 Fout! Zelf de elfen schamen zich voor je kerstkennis.',
+    '🎄 Fout! Zelfs de kerstlichtjes zijn meer helder dan jij',
   ];
   const funnyLate = [
     '⏰ Te laat! Je was waarschijnlijk nog bezig met kerstpakketten.',
     '🕐 De klok slaat twaalf... je antwoord komt niet meer aan.',
     '🎁 Te lang nagedacht! De kerstman is al weg.',
-    '⏳ Tijd om! Volgende keer sneller als een rendier.'
+    '⏳ Tijd om! Volgende keer snel reageren, anders krijg je een lege sok.',
+    '⏰ Te laat! Zelf een slak had sneller geantwoord.',
+    '🕐 Tijd is op! Je was waarschijnlijk nog bezig met het ontknopen van de verlichting.',
+    '⏳ Te lang! De Kerstman heeft al zijn slee geparkeerd en gaat naar bed.',
+    '🎅 Te laat! Je had je antwoord nog beter met een postduif kunnen sturen.'
   ];
   
   if (answeredIndex !== null) {
@@ -156,6 +171,17 @@ function showResult(correct, answeredIndex, correctIndex) {
   }
 }
 socket.on('question:reveal', d=>{
+  if (justRejoined) {
+    // Just rejoined during question phase, don't show "te laat" - show question instead
+    justRejoined = false;
+    if (rejoinedTimeout) clearTimeout(rejoinedTimeout);
+    hideAllScreens();
+    document.getElementById('game').style.display='block';
+    document.getElementById('answerLoading').style.display='none';
+    const opts=document.getElementById('options'); opts.innerHTML='';
+    d.options.forEach((o,i)=>{const b=document.createElement('button');b.className='answer';b.textContent=o;b.dataset.index=i;b.onclick=()=>answer(i,b);opts.appendChild(b);});
+    return;
+  }
   const answeredIndex = d.answeredIndex !== undefined ? d.answeredIndex : 
     (document.querySelector('#options button.selected') ? parseInt(document.querySelector('#options button.selected').dataset.index) : null);
   const correct = answeredIndex !== null ? answeredIndex === d.correctIndex : false;
@@ -193,6 +219,9 @@ socket.on('player:rejoined', d=>{
     hideAllScreens();
     document.getElementById('join').style.display='none';document.getElementById('waiting').style.display='block';document.getElementById('welcomeName').textContent='Welkom, '+d.name+'!';
   } else if (d.state === 'question') {
+    justRejoined = true;
+    if (rejoinedTimeout) clearTimeout(rejoinedTimeout);
+    rejoinedTimeout = setTimeout(() => { justRejoined = false; }, 3000);
     if (d.answeredIndex !== null) {
       showWaitingOthers();
     } else {

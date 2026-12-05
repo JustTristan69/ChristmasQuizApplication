@@ -29,7 +29,10 @@ function handlePlayerRejoin(socket, io, { code, playerId, socketId }) {
   const player = room.players[playerId];
   if (!player) return socket.emit('player:rejoined', { state: 'none' });
 
+  // Move player to new socket ID key
+  delete room.players[playerId];
   player.id = socketId;
+  room.players[socketId] = player;
   socket.join(code);
 
   if (room.state === 'lobby') {
