@@ -1,0 +1,169 @@
+const roomManager = require('../rooms/manager');
+
+function leaderboard(room) {
+  return Object.values(room.players)
+    .sort((a,b) => b.score - a.score)
+    .map(p => ({ name: p.name, score: p.score, lastAnswer: p.lastAnswer, lastAnswerTime: p.lastAnswerTime }));
+}
+
+function broadcastQuestion(room, io) {
+  const round = room.questions[room.roundIndex];
+  const q = round.questions[room.questionIndex];
+  room.questionStart = Date.now();
+  Object.values(room.players).forEach(p => { p.lastAnswer = null; p.lastAnswerTime = null; });
+  
+  const payload = { 
+    index: room.questionIndex, 
+    total: round.questions.length, 
+    question: q.question, 
+    options: q.options, 
+    timeLimit: q.timeLimit, 
+    isAudioQuestion: Boolean(q.isAudioQuestion), 
+    roundName: round.name, 
+    roundDescription: round.description 
+  };
+  io.to(room.code).emit('question:new', payload);
+  io.to(room.presenter).emit('question:new', { ...payload, correctIndex: q.correctIndex, players: Object.values(room.players) });
+}
+
+function broadcastRoundStart(room, io) {
+  const round = room.questions[room.roundIndex];
+  io.to(room.code).emit('round:start', { 
+    roundIndex: room.roundIndex, 
+    roundName: round.name, 
+    roundDescription: round.description, 
+    totalRounds: room.questions.length 
+  });
+}
+
+function revealQuestion(room, io) {
+  if (!room || room.state !== 'question') return;
+  const players = Object.values(room.players);
+  if (players.length === 0 || !players.every(player => player.lastAnswer !== null)) return;
+  room.state = 'reveal';
+  const round = room.questions[room.roundIndex];
+  const q = round.questions[room.questionIndex];
+  io.to(room.code).emit('question:reveal', { correctIndex: q.correctIndex, leaderboard: leaderboard(room) });
+}
+
+function forceRevealQuestion(room, io) {
+  if (!room || room.state !== 'question') return;
+  room.state = 'reveal';
+  const round = room.questions[room.roundIndex];
+  const q = round.questions[room.questionIndex];
+  io.to(room.code).emit('question:reveal', { correctIndex: q.correctIndex, leaderboard: leaderboard(room) });
+}
+
+function handlePresenterStart(socket, io, { code }) {
+  const room = roomManager.getRoom(code);
+  if (!room || room.presenter !== socket.id) return;
+  room.state = 'question';
+  room.roundIndex = 0;
+  room.questionIndex = 0;
+  broadcastRoundStart(room, io);
+  setTimeout(() => broadcastQuestion(room, io), 3500);
+}
+
+function handlePresenterNext(socket, io, { code }) {
+  const room = roomManager.getRoom(code);
+  if (!room || room.presenter !== socket.id) return;
+  
+  room.questionIndex++;
+  const currentRound = room.questions[room.roundIndex];
+  
+  if (room.questionIndex >= currentRound.questions.length) {
+    room.roundIndex++;
+    if (room.roundIndex >= room.questions.length) {
+      room.state = 'finished';
+      io.to(code).emit('game:finished', { leaderboard: leaderboard(room) });
+      io.to(room.presenter).emit('game:finished', { leaderboard: leaderboard(room) });
+      return;
+    }
+    room.questionIndex = 0;
+    broadcastRoundStart(room, io);
+    setTimeout(() => broadcastQuestion(room, io), 3500);
+    return;
+  }
+  
+  room.state = 'question';
+  Object.values(room.players).forEach(p => { p.lastAnswer = null; p.lastAnswerTime = null; });
+  broadcastQuestion(room, io);
+}
+
+function handlePresenterReveal(socket, io, { code }) {
+  const room = roomManager.getRoom(code);
+  if (!room || room.presenter !== socket.id) return;
+  forceRevealQuestion(room, io);
+}
+
+function handlePresenterKick(socket, io, { code, playerId }) {
+  const room = roomManager.getRoom(code);
+  if (!room || room.presenter !== socket.id) return;
+  
+  const playerSocket = io.sockets.sockets.get(playerId);
+  if (playerSocket) {
+    playerSocket.emit('kicked', 'Je bent gekicked door de presentator');
+    playerSocket.leave(code);
+    playerSocket.disconnect(true);
+  }
+  delete room.players[playerId];
+  const players = Object.values(room.players);
+  io.to(room.presenter).emit('lobby:update', { players });
+  if (room.state === 'question') io.to(room.presenter).emit('answer:update', { players });
+}
+
+function handlePlayerAnswer(socket, io, { code, answerIndex }) {
+  const room = roomManager.getRoom(code);
+  if (!room || room.state !== 'question') return;
+  
+  const p = room.players[socket.id];
+  if (!p || p.lastAnswer !== null) return;
+  
+  p.lastAnswer = answerIndex;
+  p.lastAnswerTime = Date.now();
+  
+  const round = room.questions[room.roundIndex];
+  const q = round.questions[room.questionIndex];
+  
+  if (answerIndex === q.correctIndex) {
+    const elapsed = (Date.now() - room.questionStart) / 1000;
+    const points = Math.max(100, Math.round(1000 - elapsed * 50));
+    p.score += points;
+  }
+  
+  io.to(room.presenter).emit('answer:update', { players: Object.values(room.players) });
+  const players = Object.values(room.players);
+  if (players.length > 0 && players.every(player => player.lastAnswer !== null)) {
+    forceRevealQuestion(room, io);
+  }
+}
+
+function handleDisconnect(socket, io) {
+  for (const code in roomManager.getAllRooms()) {
+    const room = roomManager.getRoom(code);
+    if (room.presenter === socket.id) {
+      room.presenter = null;
+      return;
+    }
+    if (room.players[socket.id]) {
+      delete room.players[socket.id];
+      const players = Object.values(room.players);
+      if (room.presenter) {
+        io.to(room.presenter).emit('lobby:update', { players });
+        if (room.state === 'question') io.to(room.presenter).emit('answer:update', { players });
+      }
+      if (room.state === 'question' && players.length > 0 && players.every(player => player.lastAnswer !== null)) {
+        forceRevealQuestion(room, io);
+      }
+    }
+  }
+}
+
+module.exports = {
+  handlePresenterStart,
+  handlePresenterNext,
+  handlePresenterReveal,
+  handlePresenterKick,
+  handlePlayerAnswer,
+  handleDisconnect
+};

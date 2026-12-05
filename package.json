@@ -8,8 +8,9 @@
     "dev": "node server.js"
   },
   "dependencies": {
+    "dotenv": "^18.0.10",
     "express": "^4.19.2",
-    "socket.io": "^4.7.5",
-    "qrcode": "^1.5.3"
+    "qrcode": "^1.5.3",
+    "socket.io": "^4.7.5"
   }
 }

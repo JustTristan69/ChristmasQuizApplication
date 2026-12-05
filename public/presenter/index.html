@@ -18,39 +18,51 @@ h1,h2,h3,p{margin-top:0}h1{font-size:clamp(25px,4vw,38px);margin:0;letter-spacin
 .section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:26px 0 14px}.count{display:grid;place-items:center;min-width:34px;height:34px;padding:0 10px;border-radius:99px;background:rgba(246,200,95,.15);color:var(--gold);font-weight:800}.players{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;min-height:74px}.player{display:flex;align-items:center;gap:11px;background:rgba(255,255,255,.055);padding:13px 14px;border-radius:14px;border:1px solid var(--line);font-weight:650;animation:pop .25s ease-out}.avatar{display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:11px;background:rgba(246,200,95,.15);color:var(--gold);font-weight:800}.empty{grid-column:1/-1;display:grid;place-items:center;text-align:center;padding:24px;color:var(--muted);border:1px dashed rgba(255,255,255,.16);border-radius:15px}.empty span{font-size:25px;margin-bottom:5px}.primary{width:100%;padding:15px 20px;border:0;border-radius:14px;background:linear-gradient(135deg,#f6d477,#e9a943);color:#26321e;font-size:16px;font-weight:850;cursor:pointer;box-shadow:0 8px 22px rgba(233,169,67,.2);transition:transform .18s,filter .18s}.primary:hover{transform:translateY(-2px);filter:brightness(1.06)}.primary:disabled{opacity:.48;cursor:not-allowed;transform:none}.tip{font-size:12px;color:var(--muted);text-align:center;margin:12px 0 0}
 #game{min-height:55vh}.options{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0}.opt{padding:17px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-weight:650}.correct{background:rgba(54,159,103,.25);border-color:#70d69b}.audio-host{margin:18px 0 22px;padding:18px;border:1px solid rgba(246,200,95,.22);border-radius:16px;background:rgba(246,200,95,.07)}.audio-host p{color:var(--muted);font-size:13px;line-height:1.5}.audio-host label{display:block;font-weight:700;margin:12px 0 8px}.audio-host input{max-width:100%;color:#eaf0eb}.audio-host audio{display:block;width:100%;margin-top:14px}.audio-message{margin:10px 0 0;color:var(--gold)!important}.game-actions{display:flex;gap:10px;flex-wrap:wrap}.game-actions button{padding:12px 18px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.08);color:white;font-weight:700;cursor:pointer}.snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.35}@keyframes pop{from{transform:translateY(5px);opacity:.3}to{transform:translateY(0);opacity:1}}
 @media(max-width:760px){body{padding:20px}.lobby-layout{grid-template-columns:1fr}.qr-panel{grid-row:1}.qr img{width:170px}header{align-items:flex-start}.status{font-size:11px}.options{grid-template-columns:1fr}}
+.auth-card{width:100%;max-width:400px;margin:0 auto;text-align:center}
+.auth-card input{width:100%;padding:15px 16px;font-size:17px;border-radius:13px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:white;margin-bottom:16px}
+.auth-card .error{color:#ff9e9e;min-height:22px;margin:12px 0 0;font-size:14px}
 </style>
 </head>
 <body>
 <main>
-  <header>
-    <div class="brand"><div class="brand-icon">🎄</div><div><p class="eyebrow">Kerstquiz • Hostscherm</p><h1>Welkom, presentator</h1><p class="subtitle">Maak je klaar voor een gezellige quiz.</p></div></div>
-    <div class="status">Live verbinding</div>
-  </header>
-  <div id="lobby" class="card">
-    <div class="lobby-layout">
-      <section>
-        <div class="welcome"><div><p class="eyebrow">De lobby is open</p><h2>Laat iedereen aansluiten</h2><p class="hint">Scan de QR-code of gebruik de code op je telefoon.</p></div></div>
-        <div id="roomcode" class="room-code">··</div>
-        <p id="joinAddress" class="join-address">Verbinden met de quiz…</p>
-        <div class="section-heading"><h3>Deelnemers</h3><span class="count" id="playerCount">0</span></div>
-        <div class="players" id="players"><div class="empty"><span>🎅</span><div>Wachten op de eerste deelnemer…</div></div></div>
-        <div style="margin-top:22px"><button class="primary" id="startBtn" disabled>Start de quiz</button><p class="tip">Je kunt starten zodra iedereen klaar is.</p></div>
-      </section>
-      <aside class="qr-panel"><div class="qr" id="qrcode"><img alt="QR-code om mee te doen"></div><p class="hint">Richt je camera op de code<br>en sluit direct aan.</p></aside>
-    </div>
+  <div id="authScreen" class="card auth-card" style="display:block">
+    <div class="brand"><div class="brand-icon">🎄</div><div><p class="eyebrow">Kerstquiz • Hostscherm</p><h1>Wachtwoord vereist</h1><p class="subtitle">Voer het presentatorwachtwoord in om door te gaan.</p></div></div>
+    <div class="field"><label for="password">Wachtwoord</label><input id="password" type="password" placeholder="Wachtwoord" autocomplete="current-password" /></div>
+    <button class="primary" id="authBtn" onclick="authenticate()">Inloggen</button>
+    <p class="error" id="authMsg" role="status"></p>
   </div>
-  <div id="game" class="card" style="display:none">
-    <p class="eyebrow">De quiz is bezig</p><h2 id="qtext"></h2>
-    <div id="audioHost" class="audio-host" style="display:none">
-      <p class="eyebrow">Alleen voor de presentator</p><h3>🎵 Speel het audiofragment af</h3>
-      <p>Kies een audiobestand op dit apparaat en speel 10 tot 15 seconden af. Het geluid wordt niet naar de telefoons van deelnemers gestuurd.</p>
-      <label for="audioFile">Audiobestand kiezen</label><input id="audioFile" type="file" accept="audio/*">
-      <p id="audioMessage" class="audio-message">Selecteer eerst het fragment om af te spelen.</p>
-      <audio id="audioPlayer" controls preload="none" style="display:none"></audio>
+
+  <div id="app" style="display:none">
+    <header>
+      <div class="brand"><div class="brand-icon">🎄</div><div><p class="eyebrow">Kerstquiz • Hostscherm</p><h1>Welkom, presentator</h1><p class="subtitle">Maak je klaar voor een gezellige quiz.</p></div></div>
+      <div class="status">Live verbinding</div>
+    </header>
+    <div id="lobby" class="card">
+      <div class="lobby-layout">
+        <section>
+          <div class="welcome"><div><p class="eyebrow">De lobby is open</p><h2>Laat iedereen aansluiten</h2><p class="hint">Scan de QR-code of gebruik de code op je telefoon.</p></div></div>
+          <div id="roomcode" class="room-code">··</div>
+          <p id="joinAddress" class="join-address">Verbinden met de quiz…</p>
+          <div class="section-heading"><h3>Deelnemers</h3><span class="count" id="playerCount">0</span></div>
+          <div class="players" id="players"><div class="empty"><span>🎅</span><div>Wachten op de eerste deelnemer…</div></div></div>
+          <div style="margin-top:22px"><button class="primary" id="startBtn" disabled>Start de quiz</button><p class="tip">Je kunt starten zodra iedereen klaar is.</p></div>
+        </section>
+        <aside class="qr-panel"><div class="qr" id="qrcode"><img alt="QR-code om mee te doen"></div><p class="hint">Richt je camera op de code<br>en sluit direct aan.</p></aside>
+      </div>
     </div>
-    <div class="options" id="options"></div>
-    <div class="section-heading"><h3>Scorebord</h3></div><div class="players" id="gplayers"></div>
-    <div class="game-actions"><button id="revealBtn">Toon antwoord</button><button id="nextBtn">Volgende vraag</button></div>
+    <div id="game" class="card" style="display:none">
+      <p class="eyebrow">De quiz is bezig</p><h2 id="qtext"></h2>
+      <div id="audioHost" class="audio-host" style="display:none">
+        <p class="eyebrow">Alleen voor de presentator</p><h3>🎵 Speel het audiofragment af</h3>
+        <p>Kies een audiobestand op dit apparaat en speel 10 tot 15 seconden af. Het geluid wordt niet naar de telefoons van deelnemers gestuurd.</p>
+        <label for="audioFile">Audiobestand kiezen</label><input id="audioFile" type="file" accept="audio/*">
+        <p id="audioMessage" class="audio-message">Selecteer eerst het fragment om af te spelen.</p>
+        <audio id="audioPlayer" controls preload="none" style="display:none"></audio>
+      </div>
+      <div class="options" id="options"></div>
+      <div class="section-heading"><h3>Scorebord</h3></div><div class="players" id="gplayers"></div>
+      <div class="game-actions"><button id="revealBtn">Toon antwoord</button><button id="nextBtn">Volgende vraag</button></div>
+    </div>
   </div>
 </main>
 <canvas class="snow" id="snow"></canvas>
@@ -59,67 +71,170 @@ h1,h2,h3,p{margin-top:0}h1{font-size:clamp(25px,4vw,38px);margin:0;letter-spacin
 const c=document.getElementById('snow'),ctx=c.getContext('2d');
 function resize(){c.width=innerWidth;c.height=innerHeight}resize();addEventListener('resize',resize);
 const flakes=Array.from({length:80},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*3+1,s:Math.random()*1+0.5}));
-function draw(){ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle='rgba(255,255,255,.8)';flakes.forEach(f=>{ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();f.y+=f.s;f.x+=Math.sin(f.y/30)*.5;if(f.y>c.height){f.y=0;f.x=Math.random()*c.width}});requestAnimationFrame(draw)}draw();
+function draw(){ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle='rgba(255,255,255,.8)';flakes.forEach(f=>{ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();f.y+=f.s;f.x+=Math.sin(f.y/30)*.5;if(f.y>c.height){f.y=0;f.x=Math.random()*innerWidth}});requestAnimationFrame(draw)}draw();
 </script>
 <script src="/socket.io/socket.io.js"></script>
 <script>
 const socket = io();
 let code = null;
-socket.on('connect', () => { socket.emit('presenter:create'); });
+const savedCode = localStorage.getItem('quiz_presenter_code');
+const savedSocketId = localStorage.getItem('quiz_presenter_socketId');
+
+function savePresenterState(c, sId) {
+  localStorage.setItem('quiz_presenter_code', c);
+  localStorage.setItem('quiz_presenter_socketId', sId);
+}
+function clearPresenterState() {
+  localStorage.removeItem('quiz_presenter_code');
+  localStorage.removeItem('quiz_presenter_socketId');
+}
+
+function authenticate() {
+  const password = document.getElementById('password').value;
+  if (!password) {
+    document.getElementById('authMsg').textContent = 'Voer een wachtwoord in';
+    return;
+  }
+  document.getElementById('authBtn').disabled = true;
+  socket.emit('presenter:create', { password });
+}
+
+socket.on('presenter:auth', d => {
+  if (d.success) {
+    document.getElementById('authScreen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    if (savedCode && savedSocketId) {
+      socket.emit('presenter:rejoin', {code: savedCode, socketId: savedSocketId, newSocketId: socket.id});
+    }
+  } else {
+    document.getElementById('authMsg').textContent = d.message || 'Onjuist wachtwoord';
+    document.getElementById('authBtn').disabled = false;
+    document.getElementById('password').value = '';
+  }
+});
+
+socket.on('connect', () => {
+  // Wait for authentication first
+});
+
 socket.on('room:created', d => {
   code = d.code;
+  savePresenterState(code, socket.id);
   document.getElementById('roomcode').textContent = code;
   document.getElementById('joinAddress').textContent = d.url || (location.origin+'/player/?room='+code);
   if(d.dataUrl){ document.getElementById('qrcode').innerHTML='<img src="'+d.dataUrl+'" alt="QR-code om mee te doen">'; }
   else { fetch('/api/room/'+code+'/qr').then(r=>r.json()).then(j=>{document.getElementById('qrcode').innerHTML='<img src="'+j.dataUrl+'" alt="QR-code om mee te doen">';}); }
 });
-socket.on('lobby:update', d => {
-  const players=d.players||[], el=document.getElementById('players');
-  document.getElementById('playerCount').textContent=players.length;
-  document.getElementById('startBtn').disabled=players.length===0;
-  el.innerHTML='';
-  if(!players.length){el.innerHTML='<div class="empty"><span>🎅</span><div>Wachten op de eerste deelnemer…</div></div>';return;}
-        players.forEach(p=>{const div=document.createElement('div');div.className='player';const avatar=document.createElement('span');avatar.className='avatar';avatar.textContent=(p.name||'?').trim().charAt(0).toUpperCase();const name=document.createElement('span');name.textContent=p.name+' 🎄';const kickBtn=document.createElement('button');kickBtn.textContent='👢';kickBtn.title='Kick speler';kickBtn.style.marginLeft='auto';kickBtn.style.padding='4px 8px';kickBtn.style.fontSize='14px';kickBtn.style.background='rgba(255,100,100,.2)';kickBtn.style.border='1px solid rgba(255,100,100,.5)';kickBtn.style.borderRadius='8px';kickBtn.style.cursor='pointer';kickBtn.onclick=()=>{if(code)socket.emit('presenter:kick',{code,playerId:p.id});};div.append(avatar,name,kickBtn);el.appendChild(div);});
-});
-  socket.on('question:new', d => {
+socket.on('presenter:rejoined', d => {
+  code = d.code;
+  savePresenterState(code, socket.id);
+  document.getElementById('authScreen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('roomcode').textContent = code;
+  document.getElementById('joinAddress').textContent = location.origin+'/player/?room='+code;
+  if (d.state === 'lobby') {
+    document.getElementById('lobby').style.display='block';
+    document.getElementById('game').style.display='none';
+    document.getElementById('playerCount').textContent = d.players.length;
+    document.getElementById('startBtn').disabled = d.players.length === 0;
+    const el = document.getElementById('players');
+    el.innerHTML = '';
+    if (!d.players.length) {
+      el.innerHTML = '<div class="empty"><span>🎅</span><div>Wachten op de eerste deelnemer…</div></div>';
+    } else {
+      d.players.forEach(p => {
+        const div = document.createElement('div'); div.className = 'player';
+        const avatar = document.createElement('span'); avatar.className = 'avatar'; avatar.textContent = (p.name||'?').trim().charAt(0).toUpperCase();
+        const name = document.createElement('span'); name.textContent = p.name + ' 🎄';
+        const kickBtn = document.createElement('button'); kickBtn.textContent = '👢'; kickBtn.title = 'Kick speler';
+        kickBtn.style.marginLeft = 'auto'; kickBtn.style.padding = '4px 8px'; kickBtn.style.fontSize = '14px';
+        kickBtn.style.background = 'rgba(255,100,100,.2)'; kickBtn.style.border = '1px solid rgba(255,100,100,.5)';
+        kickBtn.style.borderRadius = '8px'; kickBtn.style.cursor = 'pointer';
+        kickBtn.onclick = () => { if(code) socket.emit('presenter:kick', {code, playerId: p.id}); };
+        div.append(avatar, name, kickBtn); el.appendChild(div);
+      });
+    }
+  } else if (d.state === 'question' || d.state === 'reveal') {
     document.getElementById('lobby').style.display='none';
     document.getElementById('game').style.display='block';
-    document.getElementById('qtext').textContent = (d.index+1)+'. '+d.question;
-    const audioHost=document.getElementById('audioHost'), audioPlayer=document.getElementById('audioPlayer');
+    const round = d.round;
+    const q = round.questions[d.questionIndex];
+    document.getElementById('qtext').textContent = (d.questionIndex+1)+'. '+q.question;
+    const audioHost = document.getElementById('audioHost'), audioPlayer = document.getElementById('audioPlayer');
     audioPlayer.pause();
-    audioHost.style.display=d.isAudioQuestion?'block':'none';
-    if (d.isAudioQuestion) {
+    audioHost.style.display = q.isAudioQuestion ? 'block' : 'none';
+    if (q.isAudioQuestion) {
       audioPlayer.src = '/last-christmas.mp3';
       audioPlayer.style.display = 'block';
       document.getElementById('audioMessage').textContent = 'Fragment geladen. Speel 10 tot 15 seconden af voor de deelnemers.';
     }
-    const opts=document.getElementById('options'); opts.innerHTML='';
-    d.options.forEach((o,i)=>{const div=document.createElement('div');div.className='opt';div.textContent=o;div.id='opt'+i;opts.appendChild(div);});
+    const opts = document.getElementById('options'); opts.innerHTML = '';
+    q.options.forEach((o,i) => { const div = document.createElement('div'); div.className = 'opt'; div.textContent = o; div.id = 'opt'+i; opts.appendChild(div); });
+    if (d.state === 'reveal' && d.correctIndex !== undefined) {
+      document.getElementById('opt'+d.correctIndex).classList.add('correct');
+    }
     renderPlayers(d.players);
+  }
+});
+socket.on('lobby:update', d => {
+  const players = d.players || [], el = document.getElementById('players');
+  document.getElementById('playerCount').textContent = players.length;
+  document.getElementById('startBtn').disabled = players.length === 0;
+  el.innerHTML = '';
+  if (!players.length) { el.innerHTML = '<div class="empty"><span>🎅</span><div>Wachten op de eerste deelnemer…</div></div>'; return; }
+  players.forEach(p => {
+    const div = document.createElement('div'); div.className = 'player';
+    const avatar = document.createElement('span'); avatar.className = 'avatar'; avatar.textContent = (p.name||'?').trim().charAt(0).toUpperCase();
+    const name = document.createElement('span'); name.textContent = p.name + ' 🎄';
+    const kickBtn = document.createElement('button'); kickBtn.textContent = '👢'; kickBtn.title = 'Kick speler';
+    kickBtn.style.marginLeft = 'auto'; kickBtn.style.padding = '4px 8px'; kickBtn.style.fontSize = '14px';
+    kickBtn.style.background = 'rgba(255,100,100,.2)'; kickBtn.style.border = '1px solid rgba(255,100,100,.5)';
+    kickBtn.style.borderRadius = '8px'; kickBtn.style.cursor = 'pointer';
+    kickBtn.onclick = () => { if(code) socket.emit('presenter:kick', {code, playerId: p.id}); };
+    div.append(avatar, name, kickBtn); el.appendChild(div);
   });
+});
+socket.on('question:new', d => {
+  document.getElementById('lobby').style.display='none';
+  document.getElementById('game').style.display='block';
+  document.getElementById('qtext').textContent = (d.index+1)+'. '+d.question;
+  const audioHost = document.getElementById('audioHost'), audioPlayer = document.getElementById('audioPlayer');
+  audioPlayer.pause();
+  audioHost.style.display = d.isAudioQuestion ? 'block' : 'none';
+  if (d.isAudioQuestion) {
+    audioPlayer.src = '/last-christmas.mp3';
+    audioPlayer.style.display = 'block';
+    document.getElementById('audioMessage').textContent = 'Fragment geladen. Speel 10 tot 15 seconden af voor de deelnemers.';
+  }
+  const opts = document.getElementById('options'); opts.innerHTML = '';
+  d.options.forEach((o,i) => { const div = document.createElement('div'); div.className = 'opt'; div.textContent = o; div.id = 'opt'+i; opts.appendChild(div); });
+  renderPlayers(d.players);
+});
 socket.on('answer:update', d => renderPlayers(d.players));
 function renderPlayers(players){
-  const el=document.getElementById('gplayers'); el.innerHTML='';
-  (players||[]).forEach(p=>{const div=document.createElement('div');div.className='player';div.textContent=p.name+' - '+p.score+'pt'+(p.lastAnswer!==null?' ✓':'');el.appendChild(div);});
+  const el = document.getElementById('gplayers'); el.innerHTML = '';
+  (players||[]).forEach(p => { const div = document.createElement('div'); div.className = 'player'; div.textContent = p.name + ' - ' + p.score + 'pt' + (p.lastAnswer !== null ? ' ✓' : ''); el.appendChild(div); });
 }
 socket.on('question:reveal', d => {
-  d.correctIndex!==undefined && (document.getElementById('opt'+d.correctIndex).classList.add('correct'));
+  d.correctIndex !== undefined && (document.getElementById('opt'+d.correctIndex).classList.add('correct'));
   renderPlayers(d.leaderboard);
 });
 socket.on('game:finished', d => {
-  document.getElementById('qtext').textContent='Spel afgelopen!';
+  document.getElementById('qtext').textContent = 'Spel afgelopen!';
   renderPlayers(d.leaderboard);
+  clearPresenterState();
 });
-document.getElementById('audioFile').addEventListener('change',event=>{
-  const file=event.target.files[0], player=document.getElementById('audioPlayer');
-  if(!file){player.pause();player.removeAttribute('src');player.style.display='none';return;}
-  player.src=URL.createObjectURL(file);
-  player.style.display='block';
-  document.getElementById('audioMessage').textContent='Fragment klaar. Speel 10 tot 15 seconden af voor de deelnemers.';
+document.getElementById('audioFile').addEventListener('change', event => {
+  const file = event.target.files[0], player = document.getElementById('audioPlayer');
+  if (!file) { player.pause(); player.removeAttribute('src'); player.style.display = 'none'; return; }
+  player.src = URL.createObjectURL(file);
+  player.style.display = 'block';
+  document.getElementById('audioMessage').textContent = 'Fragment klaar. Speel 10 tot 15 seconden af voor de deelnemers.';
 });
-document.getElementById('startBtn').onclick=()=>{if(code) socket.emit('presenter:start',{code});};
-document.getElementById('revealBtn').onclick=()=>{if(code) socket.emit('presenter:reveal',{code});};
-document.getElementById('nextBtn').onclick=()=>{if(code) socket.emit('presenter:next',{code});};
+document.getElementById('startBtn').onclick = () => { if(code) socket.emit('presenter:start', {code}); };
+document.getElementById('revealBtn').onclick = () => { if(code) socket.emit('presenter:reveal', {code}); };
+document.getElementById('nextBtn').onclick = () => { if(code) socket.emit('presenter:next', {code}); };
+document.getElementById('password').addEventListener('keydown', e => { if(e.key==='Enter') authenticate(); });
 </script>
 </body>
 </html>

@@ -1,0 +1,51 @@
+const QRCode = require('qrcode');
+const config = require('../config');
+const roomManager = require('../rooms/manager');
+
+async function handlePresenterCreate(socket, io, { password }) {
+  if (password !== config.presenterPassword) {
+    return socket.emit('presenter:auth', { success: false, message: 'Onjuist wachtwoord' });
+  }
+
+  const code = config.roomCode;
+  const room = roomManager.createRoom(code, config);
+  room.presenter = socket.id;
+  socket.join(code);
+  socket.emit('lobby:update', { players: Object.values(room.players) });
+
+  const base = process.env.RENDER_EXTERNAL_URL || process.env.BASE_URL || `http://localhost:${config.port}`;
+  const url = `${base.replace(/\/$/,'')}/player/?room=${code}`;
+  let dataUrl = '';
+  try { dataUrl = await QRCode.toDataURL(url, { width: 300 }); } catch(e){ console.error('QR err', e); }
+  
+  socket.emit('room:created', { code, dataUrl, url });
+  socket.emit('presenter:auth', { success: true });
+}
+
+async function handlePresenterRejoin(socket, io, { code, socketId, newSocketId }) {
+  code = (code || '').toUpperCase();
+  const room = roomManager.getRoom(code);
+  if (!room) return socket.emit('presenter:rejoined', { state: 'none' });
+
+  room.presenter = newSocketId;
+  socket.join(code);
+
+  if (room.state === 'lobby') {
+    socket.emit('presenter:rejoined', { state: 'lobby', code: room.code, players: Object.values(room.players) });
+  } else if (room.state === 'question' || room.state === 'reveal') {
+    const round = room.questions[room.roundIndex];
+    const q = round.questions[room.questionIndex];
+    socket.emit('presenter:rejoined', {
+      state: room.state,
+      code: room.code,
+      questionIndex: room.questionIndex,
+      round: round,
+      players: Object.values(room.players),
+      correctIndex: room.state === 'reveal' ? q.correctIndex : undefined
+    });
+  } else {
+    socket.emit('presenter:rejoined', { state: 'none' });
+  }
+}
+
+module.exports = { handlePresenterCreate, handlePresenterRejoin };
