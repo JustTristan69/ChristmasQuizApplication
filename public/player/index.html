@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kerstquiz - Speler</title>
+<style>
+body{font-family:Arial,sans-serif;background:#1a3a2a;color:#fff;margin:0;padding:20px;text-align:center}
+h1{color:#ffd700}
+button{width:100%;padding:20px;font-size:20px;margin:8px 0;border:none;border-radius:12px;cursor:pointer;color:#fff}
+.b0{background:#e53935}.b1{background:#1e88e5}.b2{background:#fdd835;color:#000}.b3{background:#43a047}
+input{padding:12px;font-size:18px;border-radius:8px;border:none;width:80%}
+.card{background:#2d5a3f;padding:20px;border-radius:12px;margin:10px 0}
+</style>
+</head>
+<body>
+<div id="join" class="card">
+  <h1>🎄 Kerstquiz</h1>
+  <input id="name" placeholder="Jouw naam / team" />
+  <br><br>
+  <button onclick="join()">Meedoen</button>
+  <p id="joinmsg"></p>
+</div>
+<div id="game" style="display:none">
+  <h2 id="qtext"></h2>
+  <div id="options"></div>
+  <p id="status"></p>
+</div>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io();
+const params = new URLSearchParams(location.search);
+const roomCode = params.get('room');
+function join(){
+  const name = document.getElementById('name').value.trim();
+  if(!name){document.getElementById('joinmsg').textContent='Vul een naam in';return;}
+  socket.emit('player:join',{code:roomCode,name});
+}
+socket.on('player:joined', d=>{document.getElementById('join').style.display='none';document.getElementById('game').style.display='block';});
+socket.on('error', m=>{document.getElementById('joinmsg').textContent=m;});
+socket.on('question:new', d=>{
+  document.getElementById('qtext').textContent=(d.index+1)+'. '+d.question;
+  const opts=document.getElementById('options'); opts.innerHTML='';
+  d.options.forEach((o,i)=>{const b=document.createElement('button');b.className='b'+i;b.textContent=o;b.onclick=()=>answer(i,b);opts.appendChild(b);});
+  document.getElementById('status').textContent='';
+});
+function answer(i,btn){
+  document.querySelectorAll('#options button').forEach(b=>b.disabled=true);
+  btn.style.outline='4px solid #fff';
+  const code = roomCode;
+  socket.emit('player:answer',{code,answerIndex:i});
+  document.getElementById('status').textContent='Antwoord verstuurd!';
+}
+socket.on('question:reveal', d=>{
+  document.getElementById('status').textContent = d.correctIndex!==undefined?'Juiste antwoord getoond':'';
+});
+socket.on('game:finished', d=>{
+  document.getElementById('qtext').textContent='Spel afgelopen!';
+  document.getElementById('options').innerHTML='';
+  document.getElementById('status').textContent='Bekijk het presentatorscherm voor de uitslag.';
+});
+socket.on('room:closed', ()=>{document.body.innerHTML='<h1>Room gesloten</h1>';});
+</script>
+</body>
+</html>

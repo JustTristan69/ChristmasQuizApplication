@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Presentator - Kerstquiz</title>
+<style>
+body{font-family:Arial,sans-serif;background:#1a3a2a;color:#fff;margin:0;padding:20px}
+h1{color:#ffd700}
+.card{background:#2d5a3f;padding:20px;border-radius:12px;margin:10px 0}
+button{padding:12px 24px;font-size:18px;border:none;border-radius:8px;background:#ffd700;color:#1a3a2a;cursor:pointer;margin:5px}
+.players{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.player{background:#3d7a55;padding:10px;border-radius:8px}
+.qr{background:#fff;padding:10px;display:inline-block;border-radius:8px}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.opt{padding:10px;border-radius:8px;background:#3d7a55}
+.correct{background:#2e7d32}
+</style>
+</head>
+<body>
+<h1>🎄 Kerstquiz - Presentator</h1>
+<div id="lobby" class="card">
+  <h2>Lobby</h2>
+  <div id="roomcode"></div>
+  <div class="qr" id="qrcode"></div>
+  <p>Scan de QR-code om mee te doen</p>
+  <h3>Teams in lobby:</h3>
+  <div class="players" id="players"></div>
+  <button id="startBtn">Start spel</button>
+</div>
+<div id="game" class="card" style="display:none">
+  <h2 id="qtext"></h2>
+  <div class="options" id="options"></div>
+  <div class="players" id="gplayers"></div>
+  <button id="revealBtn">Toon antwoord</button>
+  <button id="nextBtn">Volgende vraag</button>
+</div>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io();
+let code = null;
+socket.emit('presenter:create');
+socket.on('room:created', d => {
+  code = d.code;
+  document.getElementById('roomcode').innerHTML = '<h2>Code: '+code+'</h2>';
+  fetch('/api/room/'+code+'/qr').then(r=>r.json()).then(j=>{document.getElementById('qrcode').innerHTML='<img src="'+j.dataUrl+'">';});
+});
+socket.on('lobby:update', d => {
+  const el=document.getElementById('players'); el.innerHTML='';
+  d.players.forEach(p=>{const div=document.createElement('div');div.className='player';div.textContent=p.name+' ('+p.score+')';el.appendChild(div);});
+});
+socket.on('question:new', d => {
+  document.getElementById('lobby').style.display='none';
+  document.getElementById('game').style.display='block';
+  document.getElementById('qtext').textContent = (d.index+1)+'. '+d.question;
+  const opts=document.getElementById('options'); opts.innerHTML='';
+  d.options.forEach((o,i)=>{const div=document.createElement('div');div.className='opt';div.textContent=o;div.id='opt'+i;opts.appendChild(div);});
+  renderPlayers(d.players);
+});
+socket.on('answer:update', d => renderPlayers(d.players));
+function renderPlayers(players){
+  const el=document.getElementById('gplayers'); el.innerHTML='';
+  (players||[]).forEach(p=>{const div=document.createElement('div');div.className='player';div.textContent=p.name+' - '+p.score+'pt'+(p.lastAnswer!==null?' ✓':'');el.appendChild(div);});
+}
+socket.on('question:reveal', d => {
+  d.correctIndex!==undefined && (document.getElementById('opt'+d.correctIndex).classList.add('correct'));
+  renderPlayers(d.leaderboard);
+});
+socket.on('game:finished', d => {
+  document.getElementById('qtext').textContent='Spel afgelopen!';
+  renderPlayers(d.leaderboard);
+});
+document.getElementById('startBtn').onclick=()=>{if(code) socket.emit('presenter:start',{code});};
+document.getElementById('revealBtn').onclick=()=>{if(code) socket.emit('presenter:reveal',{code});};
+document.getElementById('nextBtn').onclick=()=>{if(code) socket.emit('presenter:next',{code});};
+</script>
+</body>
+</html>
