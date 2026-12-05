@@ -13,8 +13,10 @@ function handlePlayerJoin(socket, io, { code, name, playerId }) {
     existingPlayer.id = id;
     existingPlayer.lastAnswerTime = null;
     existingPlayer.lastAnswer = null;
+    console.log(`Player ${name} re-joined lobby with new socket ID: ${id} (was ${playerId})`);
   } else {
     room.players[id] = { id, name, score: 0, lastAnswerTime: null, lastAnswer: null };
+    console.log(`New player ${name} joined with socket ID: ${id}`);
   }
   socket.join(code);
   socket.emit('player:joined', { code, name, playerId: id });
@@ -27,13 +29,17 @@ function handlePlayerRejoin(socket, io, { code, playerId, socketId }) {
   if (!room) return socket.emit('player:rejoined', { state: 'none' });
 
   const player = room.players[playerId];
-  if (!player) return socket.emit('player:rejoined', { state: 'none' });
+  if (!player) {
+    console.log(`Rejoin failed: player ${playerId} not found in room ${code}`);
+    return socket.emit('player:rejoined', { state: 'none' });
+  }
 
   // Move player to new socket ID key
   delete room.players[playerId];
   player.id = socketId;
   room.players[socketId] = player;
   socket.join(code);
+  console.log(`Player ${player.name} re-joined game with new socket ID: ${socketId} (was ${playerId}), score: ${player.score}`);
 
   if (room.state === 'lobby') {
     socket.emit('player:rejoined', { state: 'lobby', name: player.name });

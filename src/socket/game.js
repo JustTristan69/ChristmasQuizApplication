@@ -1,15 +1,18 @@
 const roomManager = require('../rooms/manager');
 
 function leaderboard(room) {
-  return Object.values(room.players)
-    .sort((a,b) => b.score - a.score)
-    .map(p => ({ name: p.name, score: p.score, lastAnswer: p.lastAnswer, lastAnswerTime: p.lastAnswerTime }));
+  const lb = Object.values(room.players)
+    .sort((a,b) => (b.score || 0) - (a.score || 0))
+    .map(p => ({ name: p.name, score: p.score || 0, lastAnswer: p.lastAnswer, lastAnswerTime: p.lastAnswerTime }));
+  console.log('Leaderboard:', lb);
+  return lb;
 }
 
 function broadcastQuestion(room, io) {
   const round = room.questions[room.roundIndex];
   const q = round.questions[room.questionIndex];
   room.questionStart = Date.now();
+  console.log(`Broadcasting question ${room.questionIndex} of round ${room.roundIndex}, questionStart set to: ${room.questionStart}`);
   Object.values(room.players).forEach(p => { p.lastAnswer = null; p.lastAnswerTime = null; });
   
   const payload = { 
@@ -125,10 +128,16 @@ function handlePlayerAnswer(socket, io, { code, answerIndex }) {
   const round = room.questions[room.roundIndex];
   const q = round.questions[room.questionIndex];
   
+  console.log(`questionStart: ${room.questionStart}, now: ${Date.now()}, state: ${room.state}, qIndex: ${room.questionIndex}, roundIndex: ${room.roundIndex}`);
+  
   if (answerIndex === q.correctIndex) {
-    const elapsed = (Date.now() - room.questionStart) / 1000;
+    const elapsed = (Date.now() - (room.questionStart || Date.now())) / 1000;
     const points = Math.max(100, Math.round(1000 - elapsed * 50));
+    console.log(`Player ${p.name} answered correctly! elapsed: ${elapsed}s, points: ${points}, old score: ${p.score}, questionStart: ${room.questionStart}`);
     p.score += points;
+    console.log(`New score for ${p.name}: ${p.score}`);
+  } else {
+    console.log(`Player ${p.name} answered incorrectly. Score unchanged: ${p.score}`);
   }
   
   io.to(room.presenter).emit('answer:update', { players: Object.values(room.players) });
