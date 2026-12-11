@@ -57,6 +57,16 @@ async function handlePresenterRejoin(socket, io, { code, socketId, newSocketId }
       players: Object.values(room.players),
       correctIndex: room.state === 'reveal' ? q.correctIndex : undefined
     });
+  } else if (room.state === 'roundIntro') {
+    const round = room.questions[room.roundIndex];
+    socket.emit('presenter:rejoined', {
+      state: room.state,
+      code: room.code,
+      roundIndex: room.roundIndex,
+      roundName: round.name,
+      roundDescription: round.description,
+      totalRounds: room.questions.length
+    });
   } else if (room.state === 'roundEnd' || room.state === 'finished') {
     const finishedRound = room.questions[room.roundIndex];
     socket.emit('presenter:rejoined', {

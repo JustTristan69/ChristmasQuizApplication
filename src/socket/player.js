@@ -78,11 +78,22 @@ function handlePlayerRejoin(socket, io, { code, playerId, socketId }) {
       state: room.state,
       name: player.name,
       options: q.options,
+      photo: q.photo || undefined,
       correctIndex: room.state === 'reveal' ? q.correctIndex : undefined,
       answeredIndex,
       roundName: round.name,
       roundDescription: round.description,
       roundIndex: room.roundIndex,
+      totalRounds: room.questions.length
+    });
+  } else if (room.state === 'roundIntro') {
+    const round = room.questions[room.roundIndex];
+    socket.emit('player:rejoined', {
+      state: room.state,
+      name: player.name,
+      roundIndex: room.roundIndex,
+      roundName: round.name,
+      roundDescription: round.description,
       totalRounds: room.questions.length
     });
   } else if (room.state === 'roundEnd' || room.state === 'finished') {

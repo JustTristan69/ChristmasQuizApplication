@@ -49,25 +49,39 @@ Server draait op **http://localhost:3000**
 
 ```
 ChristmasQuizApplication/
-├── server.js                 # Entry point (25 regels!)
+├── server.js                 # Entry point: web + socket server, serves round assets
 ├── .env                      # Wachtwoord & config
 ├── package.json
 ├── public/
-│   ├── last-christmas.mp3    # Audio voor vraag 5
 │   ├── presenter/
 │   │   └── index.html        # Host scherm met wachtwoord
 │   └── player/
 │       └── index.html        # Speler interface
 └── src/
     ├── config/index.js       # Configuratie
-    ├── questions/index.js    # Vragen & rondes
+    ├── questions/            # Alle rondes: data + assets per ronde in eigen map
+    │   ├── csv.js            # CSV-parser
+    │   ├── index.js          # Loader (leest elke ronde-map, valideert assets)
+    │   ├── round-1-kerstkennis/
+    │   │   ├── round.csv         # Naam + uitleg startscherm
+    │   │   ├── questions.csv     # Vragen, opties, correct antwoord (A-D)
+    │   │   └── assets/last-christmas.mp3   # Audio voor vraag 5
+    │   ├── round-2-who-said-that/          # Citatenronde (alleen CSV's)
+    │   └── round-3-fotoronde/
+    │       ├── round.csv
+    │       ├── questions.csv     # Kolom 'asset' = foto in assets/
+    │       └── assets/q01-...svg t/m q15-...svg   # 15 (nep)foto's
     ├── rooms/manager.js      # Room state management
     └── socket/
         ├── index.js          # Socket setup
         ├── presenter.js      # Presentator auth & rejoin
         ├── player.js         # Speler join & rejoin
-        └── game.js           # Game logic (punten, rondes, reveal)
+        └── game.js           # Game logic (punten, rondes, reveal, leaderboard)
 ```
+
+Een nieuwe ronde maken? Maak een map `src/questions/round-N-naam/` met `round.csv` en
+`questions.csv`. Bestanden (audio/foto's) horen in `assets/` in diezelfde map en worden
+verwezen via de `asset`-kolom. Start de server opnieuw na het bewerken van een CSV.
 
 ## ⚙️ Configuratie (.env)
 
@@ -78,7 +92,7 @@ PORT=3000
 
 ## 🎯 Punten Systeem
 
-- **Juist antwoord**: 100 - 1000 punten (afhankelijk van snelheid)
+- **Juist antwoord**: 50 punten voor het snelste goede antwoord, daarna 40 / 30 / 20 / 10 (vaste stappen van 10, minstens 10 voor elk goed antwoord)
 - **Fout antwoord**: 0 punten
 - **Te laat**: 0 punten + witty kerst-insult
 

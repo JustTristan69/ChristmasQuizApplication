@@ -1,0 +1,16 @@
+question,asset,option_a,option_b,option_c,option_d,correct,time_limit
+Wat zie je op deze foto?,assets/q01-kerstboom.svg,Een sneeuwpop,Een kerstboom,Een slee,Een rendier,B,20
+Wie zie je op deze foto?,assets/q02-sneeuwpop.svg,Een elf,De Kerstman,Een sneeuwpop,Een herder,C,20
+Welk rendier zie je op deze foto?,assets/q03-rudolph.svg,Bliksem,Danser,Rudolph,Comet,C,20
+Wat zie je bovenaan op deze foto?,assets/q04-kerstster.svg,Een bel,Een kaars,Een sneeuwvlok,Een ster,D,20
+Wat zie je op deze foto?,assets/q05-cadeau.svg,Een cadeau met een strik,Een boek,Een sok,Een mand,A,20
+Wat brandt er op deze foto?,assets/q06-kaars.svg,Een lamp,Een vuurkorf,Een kaars,Een ster,C,20
+Wat zie je aan de lucht op deze foto?,assets/q07-sneeuwvlok.svg,Regen,Sneeuwvlokken,Hagel,Bladeren,B,20
+Welke vorm hangt er aan de tak?,assets/q08-kerstbal.svg,Een hart,Een ster,Een bel,Een kerstbal,D,20
+Waar hangen de sokken op deze foto?,assets/q09-haard-sokken.svg,Aan de kerstboom,Boven de haard,Aan de deur,Op het raam,B,20
+Wat voor huisje zie je op deze foto?,assets/q10-peperkoekhuisje.svg,Een blokhut,Een kasteel,Een iglo,Een peperkoekhuisje,D,20
+Wat zie je op deze foto?,assets/q11-bel.svg,Een bel,Een kaars,Een ster,Een bal,A,20
+Wie zie je op deze foto?,assets/q12-engel.svg,Een elf,De Kerstman,Maria,Een engel,D,20
+Welke figuur zie je op deze foto?,assets/q13-notenkraker.svg,Een notenkraker-soldaat,Een pinguin,Een rendier,Een sneeuwpop,A,20
+Wat hangt er aan de deur op deze foto?,assets/q14-kerstkrans.svg,Een hoed,Een vlag,Een krans,Een klok,C,20
+Welk vervoermiddel zie je op deze foto?,assets/q15-slee.svg,Een trein,Een helikopter,Een luchtballon,Een slee,D,20

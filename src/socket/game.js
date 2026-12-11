@@ -21,7 +21,9 @@ function broadcastQuestion(room, io) {
     question: q.question, 
     options: q.options, 
     timeLimit: q.timeLimit, 
-    isAudioQuestion: Boolean(q.isAudioQuestion), 
+    isAudioQuestion: Boolean(q.isAudioQuestion),
+    photo: q.photo || undefined,
+    audio: q.audio || undefined, 
     roundName: round.name, 
     roundDescription: round.description 
   };
@@ -30,6 +32,7 @@ function broadcastQuestion(room, io) {
 }
 
 function broadcastRoundStart(room, io) {
+  room.state = 'roundIntro';
   const round = room.questions[room.roundIndex];
   io.to(room.code).emit('round:start', { 
     roundIndex: room.roundIndex, 
@@ -65,7 +68,8 @@ function revealQuestion(room, io) {
       correctIndex: q.correctIndex, 
       leaderboard: leaderboard(room),
       answeredIndex: player.lastAnswer,
-      options: q.options
+      options: q.options,
+      photo: q.photo || undefined
     });
   });
   io.to(room.presenter).emit('question:reveal', { 
@@ -84,7 +88,8 @@ function forceRevealQuestion(room, io) {
       correctIndex: q.correctIndex, 
       leaderboard: leaderboard(room),
       answeredIndex: player.lastAnswer,
-      options: q.options
+      options: q.options,
+      photo: q.photo || undefined
     });
   });
   io.to(room.presenter).emit('question:reveal', { 
@@ -100,25 +105,28 @@ function handlePresenterStart(socket, io, { code }) {
   // Reset scores for fresh game
   Object.values(room.players).forEach(p => { p.score = 0; });
   
-  room.state = 'question';
   room.roundIndex = 0;
   room.questionIndex = 0;
   broadcastRoundStart(room, io);
-  setTimeout(() => broadcastQuestion(room, io), 3500);
 }
 
 function handlePresenterNext(socket, io, { code }) {
   const room = roomManager.getRoom(code);
   if (!room || room.presenter !== socket.id) return;
   
+  // Presenter dismisses the round intro screen and starts the first question
+  if (room.state === 'roundIntro') {
+    room.state = 'question';
+    broadcastQuestion(room, io);
+    return;
+  }
+  
   // Presenter continues from the round leaderboard to the next round
   if (room.state === 'roundEnd') {
     room.roundIndex++;
     room.questionIndex = 0;
-    room.state = 'question';
     Object.values(room.players).forEach(p => { p.lastAnswer = null; p.lastAnswerTime = null; });
     broadcastRoundStart(room, io);
-    setTimeout(() => broadcastQuestion(room, io), 3500);
     return;
   }
   

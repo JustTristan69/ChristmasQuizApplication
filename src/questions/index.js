@@ -40,8 +40,25 @@ function loadRound(dir) {
       correctIndex,
       timeLimit: Number.isNaN(parsedLimit) ? 20 : parsedLimit
     };
-    if (/^(true|1|yes|ja)$/i.test((row.is_audio || '').trim())) {
-      q.isAudioQuestion = true;
+    const asset = (row.asset || '').trim().replace(/^\/+/, '');
+    if (asset) {
+      const assetFile = path.resolve(dir, asset);
+      if (!assetFile.startsWith(path.resolve(dir) + path.sep)) {
+        throw new Error(`Asset path escapes the round folder in ${questionsFile} line ${line}`);
+      }
+      if (!fs.existsSync(assetFile)) {
+        throw new Error(`Asset not found (${asset}) in ${questionsFile} line ${line}`);
+      }
+      const url = '/rounds/' + [path.basename(dir), ...asset.split('/')].map(encodeURIComponent).join('/');
+      const ext = path.extname(asset).toLowerCase();
+      if (['.mp3', '.wav', '.ogg', '.m4a'].includes(ext)) {
+        q.audio = url;
+        q.isAudioQuestion = true;
+      } else if (['.jpg', '.jpeg', '.png', '.gif', '.svg', '.webp'].includes(ext)) {
+        q.photo = url;
+      } else {
+        throw new Error(`Unknown asset type (${ext}) in ${questionsFile} line ${line}`);
+      }
     }
     return q;
   });

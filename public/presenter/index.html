@@ -58,6 +58,7 @@ h1,h2,h3,p{margin-top:0}h1{font-size:clamp(25px,4vw,38px);margin:0;letter-spacin
         <audio id="audioPlayer" controls preload="auto" style="width:100%"></audio>
         <p id="audioMessage" class="audio-message">Fragment geladen. Speel 10 tot 15 seconden af voor de deelnemers.</p>
       </div>
+      <div id="photoHost" style="display:none;margin:14px 0 18px;text-align:center"><img id="questionPhotoPresenter" alt="Foto bij de vraag" style="max-width:100%;max-height:360px;border-radius:16px;border:1px solid var(--line)"></div>
       <div class="options" id="options"></div>
       <div class="section-heading"><h3>Scorebord</h3></div><div class="players" id="gplayers"></div>
       <div class="game-actions"><button id="revealBtn">Toon antwoord</button><button id="nextBtn" style="display:none">Volgende vraag</button></div>
@@ -69,6 +70,15 @@ h1,h2,h3,p{margin-top:0}h1{font-size:clamp(25px,4vw,38px);margin:0;letter-spacin
       <div id="lbPodium" class="lb-podium"></div>
       <div id="lbList" class="lb-list"></div>
       <button id="nextRoundBtn" class="primary lb-next" style="display:none">Start volgende ronde 🎄</button>
+    </div>
+    <div id="roundIntro" class="card" style="display:none;position:fixed;inset:0;z-index:100;margin:0;border-radius:0;padding:20px;background:rgba(9,27,23,.96);backdrop-filter:blur(10px);overflow-y:auto">
+      <div style="min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;max-width:640px;margin:0 auto">
+        <div style="font-size:64px;line-height:1;margin-bottom:14px">🎄</div>
+        <p class="eyebrow" id="introEyebrow">Ronde 1 van 3</p>
+        <h2 id="introTitle" style="font-size:clamp(26px,5vw,42px)"></h2>
+        <p class="hint" id="introDesc" style="font-size:16px;max-width:520px"></p>
+        <button id="introStartBtn" class="primary" style="width:auto;margin-top:18px;padding:14px 30px">Start de ronde 🎄</button>
+      </div>
     </div>
   </div>
 </main>
@@ -144,6 +154,7 @@ socket.on('presenter:rejoined', d => {
     document.getElementById('lobby').style.display='block';
     document.getElementById('game').style.display='none';
     document.getElementById('roundLeaderboard').style.display='none';
+    hidePresenterIntro();
     document.getElementById('playerCount').textContent = d.players.length;
     document.getElementById('startBtn').disabled = d.players.length === 0;
     const el = document.getElementById('players');
@@ -165,6 +176,7 @@ socket.on('presenter:rejoined', d => {
     }
   } else if (d.state === 'question' || d.state === 'reveal') {
     document.getElementById('roundLeaderboard').style.display='none';
+    hidePresenterIntro();
     document.getElementById('lobby').style.display='none';
     document.getElementById('game').style.display='block';
     const round = d.round;
@@ -175,11 +187,12 @@ socket.on('presenter:rejoined', d => {
     audioPlayer.pause();
     audioHost.style.display = q.isAudioQuestion ? 'block' : 'none';
     if (q.isAudioQuestion) {
-      audioPlayer.src = '/last-christmas.mp3';
+      audioPlayer.src = q.audio || '';
       audioPlayer.style.display = 'block';
       document.getElementById('audioMessage').textContent = 'Fragment geladen. Speel 10 tot 15 seconden af voor de deelnemers.';
     }
     const opts = document.getElementById('options'); opts.innerHTML = '';
+    setPresenterPhoto(q.photo);
     q.options.forEach((o,i) => { const div = document.createElement('div'); div.className = 'opt'; div.textContent = o; div.id = 'opt'+i; opts.appendChild(div); });
     if (d.state === 'reveal' && d.correctIndex !== undefined) {
       document.getElementById('opt'+d.correctIndex).classList.add('correct');
@@ -188,6 +201,8 @@ socket.on('presenter:rejoined', d => {
       document.getElementById('nextBtn').style.display = 'none';
     }
     renderPlayers(d.players);
+  } else if (d.state === 'roundIntro') {
+    showPresenterIntro(d);
   } else if (d.state === 'roundEnd' || d.state === 'finished') {
     showRoundLeaderboard(d);
   }
@@ -210,8 +225,15 @@ socket.on('lobby:update', d => {
     div.append(avatar, name, kickBtn); el.appendChild(div);
   });
 });
+function setPresenterPhoto(url){
+  const host=document.getElementById('photoHost'), img=document.getElementById('questionPhotoPresenter');
+  if(url){ img.src=url; host.style.display='block'; }
+  else { img.removeAttribute('src'); host.style.display='none'; }
+}
 socket.on('question:new', d => {
   document.getElementById('roundLeaderboard').style.display='none';
+  hidePresenterIntro();
+  setPresenterPhoto(d.photo);
   currentCorrectIndex = d.correctIndex !== undefined ? d.correctIndex : null;
   document.getElementById('nextBtn').style.display = 'none';
   document.getElementById('lobby').style.display='none';
@@ -221,7 +243,7 @@ socket.on('question:new', d => {
   audioPlayer.pause();
   audioHost.style.display = d.isAudioQuestion ? 'block' : 'none';
   if (d.isAudioQuestion) {
-    audioPlayer.src = '/last-christmas.mp3';
+    audioPlayer.src = d.audio || '';
     audioPlayer.style.display = 'block';
     document.getElementById('audioMessage').textContent = 'Fragment geladen. Speel 10 tot 15 seconden af voor de deelnemers.';
   }
@@ -253,6 +275,7 @@ socket.on('question:reveal', d => {
   document.getElementById('nextBtn').style.display = 'inline-block';
 });
 function showRoundLeaderboard(d){
+  hidePresenterIntro();
   const lb = d.leaderboard || [];
   document.getElementById('lobby').style.display='none';
   document.getElementById('game').style.display='none';
@@ -287,13 +310,19 @@ function showRoundLeaderboard(d){
   if (!d.isFinal) btn.textContent = 'Start ronde '+(d.roundIndex+2)+' 🎄';
 }
 socket.on('round:leaderboard', d => showRoundLeaderboard(d));
-socket.on('round:start', d => {
-  document.getElementById('roundLeaderboard').style.display='none';
+function showPresenterIntro(d){
   document.getElementById('lobby').style.display='none';
-  document.getElementById('game').style.display='block';
-  document.getElementById('nextBtn').style.display='none';
-  document.getElementById('qtext').textContent = '🎄 '+d.roundName+' — '+d.roundDescription;
-});
+  document.getElementById('roundLeaderboard').style.display='none';
+  document.getElementById('game').style.display='none';
+  document.getElementById('introEyebrow').textContent = '🎄 Ronde '+(d.roundIndex+1)+' van '+d.totalRounds;
+  document.getElementById('introTitle').textContent = d.roundName;
+  document.getElementById('introDesc').textContent = d.roundDescription;
+  document.getElementById('roundIntro').style.display='block';
+}
+function hidePresenterIntro(){
+  document.getElementById('roundIntro').style.display='none';
+}
+socket.on('round:start', d => showPresenterIntro(d));
 socket.on('game:finished', d => {
   clearPresenterState();
   if (document.getElementById('roundLeaderboard').style.display === 'block') return;
@@ -310,6 +339,14 @@ document.getElementById('nextRoundBtn').onclick = () => {
   document.getElementById('roundLeaderboard').style.display='none';
   document.getElementById('game').style.display='block';
   document.getElementById('qtext').textContent = '🎄 Volgende ronde start zo…';
+  socket.emit('presenter:next', {code});
+};
+document.getElementById('introStartBtn').onclick = () => {
+  if (!code) return;
+  hidePresenterIntro();
+  document.getElementById('lobby').style.display='none';
+  document.getElementById('game').style.display='block';
+  document.getElementById('qtext').textContent = '🎄 Daar gaan we…';
   socket.emit('presenter:next', {code});
 };
 document.getElementById('password').addEventListener('keydown', e => { if(e.key==='Enter') authenticate(); });

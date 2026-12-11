@@ -1,5 +1,7 @@
 require('dotenv').config();
 const express = require('express');
+const fs = require('fs');
+const path = require('path');
 const http = require('http');
 const { Server } = require('socket.io');
 const QRCode = require('qrcode');
@@ -12,6 +14,15 @@ const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: config.corsOrigin } });
 
 app.use(express.static('public'));
+const questionsDir = path.join(__dirname, 'src/questions');
+fs.readdirSync(questionsDir, { withFileTypes: true })
+  .filter(entry => entry.isDirectory())
+  .forEach(entry => {
+    const assetsDir = path.join(questionsDir, entry.name, 'assets');
+    if (fs.existsSync(assetsDir)) {
+      app.use('/rounds/' + entry.name + '/assets', express.static(assetsDir));
+    }
+  });
 app.use(express.json());
 
 app.get('/api/room/:code/qr', async (req, res) => {
