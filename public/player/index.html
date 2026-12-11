@@ -10,7 +10,7 @@
 body{font-family:Inter,'Segoe UI',Arial,sans-serif;background:radial-gradient(ellipse at 20% 0%,#235b3e 0,transparent 42%),linear-gradient(145deg,#091b17,#101c28 75%);color:#f7f8f4;margin:0;padding:clamp(18px,5vw,42px);min-height:100vh;display:grid;place-items:center}
 main{width:min(100%,560px)}.brand{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:22px}.brand-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:16px;background:rgba(246,200,95,.14);border:1px solid rgba(246,200,95,.25);font-size:25px}h1,h2,p{margin-top:0}h1{font-size:28px;letter-spacing:-.5px;margin-bottom:4px}h2{font-size:25px;line-height:1.25}.eyebrow{text-transform:uppercase;font-size:11px;letter-spacing:2px;font-weight:800;color:var(--gold);margin:0 0 8px}.subtitle,.hint{color:var(--muted);line-height:1.55}.subtitle{font-size:13px;margin:0}.card{background:rgba(15,43,34,.9);padding:clamp(22px,5vw,34px);border-radius:24px;box-shadow:0 24px 70px rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(15px);text-align:center}.field{text-align:left;margin:24px 0 14px}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:9px;color:#e6ece5}input{padding:15px 16px;font-size:17px;border-radius:13px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:white;width:100%;outline:none}input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(246,200,95,.13)}.join-button{width:100%;padding:16px;font-size:17px;border:0;border-radius:13px;cursor:pointer;color:#26321e;font-weight:850;background:linear-gradient(135deg,#f6d477,#e9a943);box-shadow:0 8px 22px rgba(233,169,67,.2);transition:transform .18s}.join-button:hover{transform:translateY(-2px)}.join-button:disabled{opacity:.6}.error{color:#ff9e9e;min-height:22px;margin:12px 0 0;font-size:14px}.waiting-icon{font-size:48px;margin:10px 0 18px}.waiting-pulse{display:inline-block;width:9px;height:9px;background:#70d69b;border-radius:50%;margin-right:8px;box-shadow:0 0 12px #70d69b}.options{display:grid;gap:12px;margin-top:22px}button.answer,button.answer:disabled{width:100%;padding:18px;font-size:17px;border:1px solid rgba(255,255,255,.12);border-radius:14px;cursor:pointer;color:white!important;font-weight:750;background:rgba(255,255,255,.06);transition:transform .15s,background .15s,border-color .15s}.answer:hover{transform:translateY(-2px);background:rgba(255,255,255,.12)}.answer:disabled{opacity:.5;cursor:not-allowed}.answer.selected{border-color:var(--gold);background:rgba(246,200,95,.15)}.answer.correct{border-color:#70d69b;background:rgba(112,214,155,.2)}.answer.incorrect{border-color:#ff6b6b;background:rgba(255,107,107,.2)}.answer-loading{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px;color:var(--gold)}.spinner{width:24px;height:24px;border:3px solid rgba(246,200,95,.3);border-top-color:var(--gold);border-radius:50%;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-15px)}}#roundStart[style*="display: flex"] div{transform:scale(1)!important;opacity:1!important}.result{margin-top:16px;font-weight:700;font-size:16px}.correct-result{color:#70d69b}.incorrect-result{color:#ff6b6b}
 .waiting-screen{display:flex;flex-direction:column;align-items:center;gap:16px;padding:40px 20px}.waiting-screen .spinner{width:32px;height:32px;border-width:4px}.waiting-screen h2{margin:0;font-size:22px}.waiting-screen p{color:var(--muted);margin:0}
-.result-screen{display:flex;flex-direction:column;align-items:center;gap:16px;padding:40px 20px;text-align:center}.result-screen h2{margin:0;font-size:28px}.result-screen .result-text{font-size:18px;font-weight:600}.result-screen .subtext{color:var(--muted);font-size:14px}
+.result-screen{display:flex;flex-direction:column;align-items:center;gap:16px;padding:40px 20px;text-align:center}.result-screen h2{margin:0;font-size:28px}.result-screen .result-text{font-size:18px;font-weight:600}.result-screen .subtext{color:var(--muted);font-size:14px}.lb-screen{text-align:center}.lb-hero{font-size:54px;line-height:1;margin-bottom:8px}.lb-list-player{display:grid;gap:8px;margin-top:20px;text-align:left}.lb-row-p{display:flex;align-items:center;gap:11px;min-width:0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:11px 13px;animation:lbInP .35s ease-out both}.lb-row-p.mine{border-color:rgba(246,200,95,.7);background:rgba(246,200,95,.14);box-shadow:0 6px 20px rgba(246,200,95,.12)}.lb-rank-p{flex:0 0 auto;min-width:2em;text-align:center;font-weight:900;color:#f6c85f;font-size:17px}.lb-name-p{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;word-break:break-word;line-height:1.3;font-weight:700}.lb-you{flex:0 0 auto;background:linear-gradient(135deg,#f6d477,#e9a943);color:#26321e;font-size:11px;font-weight:900;padding:3px 8px;border-radius:99px}.lb-score-p{flex:0 0 auto;color:#f6c85f;font-weight:900;white-space:nowrap}@keyframes lbInP{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -44,6 +44,16 @@ main{width:min(100%,560px)}.brand{display:flex;align-items:center;justify-conten
       <h2 id="resultTitle"></h2>
       <p class="result-text" id="resultText"></p>
       <p class="subtext" id="resultSubtext"></p>
+    </div>
+  </div>
+  <div id="roundLeaderboardScreen" class="card" style="display:none">
+    <div class="lb-screen">
+      <div class="lb-hero">🏆</div>
+      <p class="eyebrow" id="plbEyebrow">🏆 Tussenstand</p>
+      <h2 id="plbTitle">Stand na ronde 1</h2>
+      <p class="hint" id="plbSubtitle"></p>
+      <div id="plbList" class="lb-list-player"></div>
+      <p class="hint" id="plbWaiting" style="margin-top:18px">De presentator start zo de volgende ronde… 🎄</p>
     </div>
   </div>
   <div id="roundStart" class="card" style="display:none;position:fixed;inset:0;z-index:100;padding:20px;background:rgba(9,27,23,.95);backdrop-filter:blur(10px)">
@@ -188,6 +198,7 @@ socket.on('question:reveal', d=>{
   showResult(correct, answeredIndex, d.correctIndex);
 });
 socket.on('round:start', d=>{
+  hideAllScreens();
   const rs=document.getElementById('roundStart');
   document.getElementById('roundName').textContent=d.roundName;
   document.getElementById('roundDesc').textContent=d.roundDescription;
@@ -198,14 +209,41 @@ socket.on('round:start', d=>{
   rs.querySelector('div').style.transform='scale(0.8)';
   rs.querySelector('div').style.opacity='0';
   requestAnimationFrame(()=>{rs.querySelector('div').style.transform='scale(1)';rs.querySelector('div').style.opacity='1';});
-  setTimeout(()=>{rs.style.display='none';document.getElementById('waiting').style.display='none';document.getElementById('game').style.display='block';},3500);
+  setTimeout(()=>{rs.style.display='none';hideAllScreens();document.getElementById('game').style.display='block';},3500);
 });
+function showPlayerLeaderboard(d){
+  hideAllScreens();
+  document.getElementById('roundLeaderboardScreen').style.display='block';
+  document.getElementById('plbEyebrow').textContent = d.isFinal ? '🎊 Quiz afgelopen' : '🏆 Tussenstand';
+  document.getElementById('plbTitle').textContent = d.isFinal ? 'Eindstand' : 'Stand na ronde '+(d.roundIndex+1);
+  document.getElementById('plbSubtitle').textContent = d.roundName || '';
+  document.getElementById('plbWaiting').textContent = d.isFinal ? '🎉 Bekijk het presentatorscherm voor de eindstand!' : 'De presentator start zo de volgende ronde… 🎄';
+  const lb = d.leaderboard || [];
+  const medals = ['🥇','🥈','🥉'];
+  const myId = localStorage.getItem('quiz_playerId');
+  const list = document.getElementById('plbList'); list.innerHTML='';
+  lb.forEach((p,i) => {
+    const mine = !!(myId && p.persistentId && p.persistentId === myId);
+    const row = document.createElement('div'); row.className = 'lb-row-p'+(mine?' mine':''); row.style.animationDelay = (i*70)+'ms';
+    const rank = document.createElement('span'); rank.className = 'lb-rank-p'; rank.textContent = medals[i] || (i+1);
+    const nm = document.createElement('span'); nm.className = 'lb-name-p'; nm.textContent = p.name+' 🎄';
+    row.append(rank, nm);
+    if (mine) { const you = document.createElement('span'); you.className = 'lb-you'; you.textContent = 'Jij'; row.appendChild(you); }
+    const sc = document.createElement('span'); sc.className = 'lb-score-p'; sc.textContent = (p.score||0)+'pt';
+    row.appendChild(sc);
+    list.appendChild(row);
+  });
+  if (!lb.length) list.innerHTML = '<p class="hint" style="text-align:center">Nog geen scores bekend.</p>';
+}
+socket.on('round:leaderboard', d => showPlayerLeaderboard(d));
 socket.on('game:finished', d=>{
+  const lbVisible = document.getElementById('roundLeaderboardScreen').style.display === 'block';
+  clearState();
+  if (lbVisible) return;
   hideAllScreens();
   document.getElementById('game').style.display='block';
   document.getElementById('options').innerHTML='';
   document.getElementById('status').textContent='🎊 Quiz afgelopen! Bekijk het presentatorscherm voor de eindstand.';
-  clearState();
 });
 function hideAllScreens() {
   document.getElementById('join').style.display='none';
@@ -213,6 +251,7 @@ function hideAllScreens() {
   document.getElementById('game').style.display='none';
   document.getElementById('waitingOthers').style.display='none';
   document.getElementById('resultScreen').style.display='none';
+  document.getElementById('roundLeaderboardScreen').style.display='none';
 }
 socket.on('player:rejoined', d=>{
   if (d.state === 'lobby') {
@@ -234,6 +273,8 @@ socket.on('player:rejoined', d=>{
   } else if (d.state === 'reveal') {
     const correct = d.answeredIndex !== null ? d.answeredIndex === d.correctIndex : false;
     showResult(correct, d.answeredIndex, d.correctIndex);
+  } else if (d.state === 'roundEnd' || d.state === 'finished') {
+    showPlayerLeaderboard(d);
   }
 });
   socket.on('room:closed', ()=>{document.body.innerHTML='<h1>Room gesloten</h1>';clearState();});

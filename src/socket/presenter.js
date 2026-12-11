@@ -1,6 +1,7 @@
 const QRCode = require('qrcode');
 const config = require('../config');
 const roomManager = require('../rooms/manager');
+const { leaderboard } = require('./game');
 
 async function handlePresenterCreate(socket, io, { password }) {
   if (password !== config.presenterPassword) {
@@ -55,6 +56,18 @@ async function handlePresenterRejoin(socket, io, { code, socketId, newSocketId }
       round: round,
       players: Object.values(room.players),
       correctIndex: room.state === 'reveal' ? q.correctIndex : undefined
+    });
+  } else if (room.state === 'roundEnd' || room.state === 'finished') {
+    const finishedRound = room.questions[room.roundIndex];
+    socket.emit('presenter:rejoined', {
+      state: room.state,
+      code: room.code,
+      roundIndex: room.roundIndex,
+      roundName: finishedRound ? finishedRound.name : '',
+      roundDescription: finishedRound ? finishedRound.description : '',
+      leaderboard: leaderboard(room),
+      totalRounds: room.questions.length,
+      isFinal: room.state === 'finished'
     });
   } else {
     socket.emit('presenter:rejoined', { state: 'none' });

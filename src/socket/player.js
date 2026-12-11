@@ -1,4 +1,5 @@
 const roomManager = require('../rooms/manager');
+const { leaderboard } = require('./game');
 
 function handlePlayerJoin(socket, io, { code, name, playerId }) {
   code = (code || '').toUpperCase();
@@ -83,6 +84,18 @@ function handlePlayerRejoin(socket, io, { code, playerId, socketId }) {
       roundDescription: round.description,
       roundIndex: room.roundIndex,
       totalRounds: room.questions.length
+    });
+  } else if (room.state === 'roundEnd' || room.state === 'finished') {
+    const finishedRound = room.questions[room.roundIndex];
+    socket.emit('player:rejoined', {
+      state: room.state,
+      name: player.name,
+      roundIndex: room.roundIndex,
+      roundName: finishedRound ? finishedRound.name : '',
+      roundDescription: finishedRound ? finishedRound.description : '',
+      leaderboard: leaderboard(room),
+      totalRounds: room.questions.length,
+      isFinal: room.state === 'finished'
     });
   } else {
     socket.emit('player:rejoined', { state: 'none' });

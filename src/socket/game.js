@@ -3,7 +3,7 @@ const roomManager = require('../rooms/manager');
 function leaderboard(room) {
   const lb = Object.values(room.players)
     .sort((a,b) => (b.score || 0) - (a.score || 0))
-    .map(p => ({ name: p.name, score: p.score || 0, lastAnswer: p.lastAnswer, lastAnswerTime: p.lastAnswerTime }));
+    .map(p => ({ name: p.name, score: p.score || 0, lastAnswer: p.lastAnswer, lastAnswerTime: p.lastAnswerTime, persistentId: p.persistentId || p.id }));
   console.log('Leaderboard:', lb);
   return lb;
 }
@@ -37,6 +37,20 @@ function broadcastRoundStart(room, io) {
     roundDescription: round.description, 
     totalRounds: room.questions.length 
   });
+}
+
+function emitRoundLeaderboard(room, io, finishedRoundIndex, isFinal) {
+  const finishedRound = room.questions[finishedRoundIndex];
+  const payload = {
+    roundIndex: finishedRoundIndex,
+    roundName: finishedRound.name,
+    roundDescription: finishedRound.description,
+    leaderboard: leaderboard(room),
+    totalRounds: room.questions.length,
+    isFinal
+  };
+  io.to(room.code).emit('round:leaderboard', payload);
+  return payload;
 }
 
 function revealQuestion(room, io) {
@@ -97,20 +111,34 @@ function handlePresenterNext(socket, io, { code }) {
   const room = roomManager.getRoom(code);
   if (!room || room.presenter !== socket.id) return;
   
+  // Presenter continues from the round leaderboard to the next round
+  if (room.state === 'roundEnd') {
+    room.roundIndex++;
+    room.questionIndex = 0;
+    room.state = 'question';
+    Object.values(room.players).forEach(p => { p.lastAnswer = null; p.lastAnswerTime = null; });
+    broadcastRoundStart(room, io);
+    setTimeout(() => broadcastQuestion(room, io), 3500);
+    return;
+  }
+  
+  if (room.state !== 'reveal') return;
+  
   room.questionIndex++;
   const currentRound = room.questions[room.roundIndex];
   
   if (room.questionIndex >= currentRound.questions.length) {
-    room.roundIndex++;
-    if (room.roundIndex >= room.questions.length) {
+    const finishedRoundIndex = room.roundIndex;
+    const isFinal = finishedRoundIndex >= room.questions.length - 1;
+    if (isFinal) {
       room.state = 'finished';
+      emitRoundLeaderboard(room, io, finishedRoundIndex, true);
       io.to(code).emit('game:finished', { leaderboard: leaderboard(room) });
-      io.to(room.presenter).emit('game:finished', { leaderboard: leaderboard(room) });
       return;
     }
-    room.questionIndex = 0;
-    broadcastRoundStart(room, io);
-    setTimeout(() => broadcastQuestion(room, io), 3500);
+    // Show the standings first; presenter starts the next round from there
+    room.state = 'roundEnd';
+    emitRoundLeaderboard(room, io, finishedRoundIndex, false);
     return;
   }
   
@@ -190,6 +218,7 @@ function handleDisconnect(socket, io) {
 }
 
 module.exports = {
+  leaderboard,
   handlePresenterStart,
   handlePresenterNext,
   handlePresenterReveal,
