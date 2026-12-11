@@ -16,7 +16,7 @@ h1,h2,h3,p{margin-top:0}h1{font-size:clamp(25px,4vw,38px);margin:0;letter-spacin
 .card{background:var(--panel);padding:clamp(20px,3vw,32px);border-radius:24px;margin:10px 0;box-shadow:0 24px 70px rgba(0,0,0,.26);border:1px solid var(--line);backdrop-filter:blur(16px)}
 .lobby-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.8fr);gap:20px}.welcome{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}.room-code{display:inline-block;color:var(--gold);font-size:clamp(27px,4vw,38px);font-weight:900;letter-spacing:7px;margin:10px 0 4px}.join-address{overflow-wrap:anywhere;font-size:13px;color:var(--muted);margin:4px 0 22px}.qr-panel{text-align:center}.qr{background:#fff;padding:12px;display:inline-flex;border-radius:18px;box-shadow:0 12px 36px rgba(0,0,0,.25)}.qr img{width:min(220px,55vw);height:auto;display:block}.qr-panel .hint{font-size:13px;margin:14px 0 0}
 .section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:26px 0 14px}.count{display:grid;place-items:center;min-width:34px;height:34px;padding:0 10px;border-radius:99px;background:rgba(246,200,95,.15);color:var(--gold);font-weight:800}.players{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;min-height:74px}.player{display:flex;align-items:center;gap:11px;background:rgba(255,255,255,.055);padding:13px 14px;border-radius:14px;border:1px solid var(--line);font-weight:650;animation:pop .25s ease-out}.avatar{display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:11px;background:rgba(246,200,95,.15);color:var(--gold);font-weight:800}.empty{grid-column:1/-1;display:grid;place-items:center;text-align:center;padding:24px;color:var(--muted);border:1px dashed rgba(255,255,255,.16);border-radius:15px}.empty span{font-size:25px;margin-bottom:5px}.primary{width:100%;padding:15px 20px;border:0;border-radius:14px;background:linear-gradient(135deg,#f6d477,#e9a943);color:#26321e;font-size:16px;font-weight:850;cursor:pointer;box-shadow:0 8px 22px rgba(233,169,67,.2);transition:transform .18s,filter .18s}.primary:hover{transform:translateY(-2px);filter:brightness(1.06)}.primary:disabled{opacity:.48;cursor:not-allowed;transform:none}.tip{font-size:12px;color:var(--muted);text-align:center;margin:12px 0 0}
-#game{min-height:55vh}.options{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0}.opt{padding:17px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-weight:650}.correct{background:rgba(54,159,103,.25);border-color:#70d69b}.audio-host{margin:18px 0 22px;padding:18px;border:1px solid rgba(246,200,95,.22);border-radius:16px;background:rgba(246,200,95,.07)}.audio-host p{color:var(--muted);font-size:13px;line-height:1.5}.audio-host label{display:block;font-weight:700;margin:12px 0 8px}.audio-host input{max-width:100%;color:#eaf0eb}.audio-host audio{display:block;width:100%;margin-top:14px}.audio-message{margin:10px 0 0;color:var(--gold)!important}.game-actions{display:flex;gap:10px;flex-wrap:wrap}.game-actions button{padding:12px 18px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.08);color:white;font-weight:700;cursor:pointer}.snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.35}@keyframes pop{from{transform:translateY(5px);opacity:.3}to{transform:translateY(0);opacity:1}}
+#game{min-height:55vh}.options{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0}.opt{padding:17px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-weight:650}.correct{background:rgba(54,159,103,.25);border-color:#70d69b}.player-status{font-size:20px;line-height:1;flex:0 0 auto}.player-name{overflow-wrap:anywhere}.player-score{margin-left:auto;color:var(--gold);font-weight:800;white-space:nowrap}.status-thinking{opacity:.85}.status-correct{border-color:rgba(112,214,155,.55);background:rgba(54,159,103,.16)}.status-wrong{border-color:rgba(255,120,120,.45);background:rgba(200,60,60,.12)}.audio-host{margin:18px 0 22px;padding:18px;border:1px solid rgba(246,200,95,.22);border-radius:16px;background:rgba(246,200,95,.07)}.audio-host p{color:var(--muted);font-size:13px;line-height:1.5}.audio-host label{display:block;font-weight:700;margin:12px 0 8px}.audio-host input{max-width:100%;color:#eaf0eb}.audio-host audio{display:block;width:100%;margin-top:14px}.audio-message{margin:10px 0 0;color:var(--gold)!important}.game-actions{display:flex;gap:10px;flex-wrap:wrap}.game-actions button{padding:12px 18px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.08);color:white;font-weight:700;cursor:pointer}.snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.35}@keyframes pop{from{transform:translateY(5px);opacity:.3}to{transform:translateY(0);opacity:1}}
 @media(max-width:760px){body{padding:20px}.lobby-layout{grid-template-columns:1fr}.qr-panel{grid-row:1}.qr img{width:170px}header{align-items:flex-start}.status{font-size:11px}.options{grid-template-columns:1fr}}
 .auth-card{width:100%;max-width:400px;margin:0 auto;text-align:center}
 .auth-card input{width:100%;padding:15px 16px;font-size:17px;border-radius:13px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:white;margin-bottom:16px}
@@ -76,6 +76,7 @@ function draw(){ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle='rgba(255,255,
 <script>
 const socket = io();
 let code = null;
+let currentCorrectIndex = null;
 const savedCode = localStorage.getItem('quiz_presenter_code');
 const savedSocketId = localStorage.getItem('quiz_presenter_socketId');
 
@@ -158,6 +159,7 @@ socket.on('presenter:rejoined', d => {
     document.getElementById('game').style.display='block';
     const round = d.round;
     const q = round.questions[d.questionIndex];
+    currentCorrectIndex = q.correctIndex;
     document.getElementById('qtext').textContent = (d.questionIndex+1)+'. '+q.question;
     const audioHost = document.getElementById('audioHost'), audioPlayer = document.getElementById('audioPlayer');
     audioPlayer.pause();
@@ -197,6 +199,7 @@ socket.on('lobby:update', d => {
   });
 });
 socket.on('question:new', d => {
+  currentCorrectIndex = d.correctIndex !== undefined ? d.correctIndex : null;
   document.getElementById('nextBtn').style.display = 'none';
   document.getElementById('lobby').style.display='none';
   document.getElementById('game').style.display='block';
@@ -216,9 +219,22 @@ socket.on('question:new', d => {
 socket.on('answer:update', d => renderPlayers(d.players));
 function renderPlayers(players){
   const el = document.getElementById('gplayers'); el.innerHTML = '';
-  (players||[]).forEach(p => { const div = document.createElement('div'); div.className = 'player'; div.textContent = p.name + ' - ' + p.score + 'pt' + (p.lastAnswer !== null ? ' ✓' : ''); el.appendChild(div); });
+  (players||[]).forEach(p => {
+    const div = document.createElement('div');
+    const answered = p.lastAnswer !== null && p.lastAnswer !== undefined;
+    const correct = answered && p.lastAnswer === currentCorrectIndex;
+    const status = !answered ? '🤔' : (correct ? '✅' : '❌');
+    const label = !answered ? 'Nog aan het denken' : (correct ? 'Goed antwoord' : 'Fout antwoord');
+    div.className = 'player ' + (!answered ? 'status-thinking' : (correct ? 'status-correct' : 'status-wrong'));
+    div.title = label;
+    const icon = document.createElement('span'); icon.className = 'player-status'; icon.textContent = status; icon.setAttribute('aria-label', label);
+    const name = document.createElement('span'); name.className = 'player-name'; name.textContent = p.name + ' 🎄';
+    const score = document.createElement('span'); score.className = 'player-score'; score.textContent = (p.score || 0) + 'pt';
+    div.append(icon, name, score); el.appendChild(div);
+  });
 }
 socket.on('question:reveal', d => {
+  if (d.correctIndex !== undefined) currentCorrectIndex = d.correctIndex;
   d.correctIndex !== undefined && (document.getElementById('opt'+d.correctIndex).classList.add('correct'));
   renderPlayers(d.leaderboard);
   document.getElementById('nextBtn').style.display = 'inline-block';
