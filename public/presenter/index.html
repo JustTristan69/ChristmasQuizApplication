@@ -292,7 +292,7 @@ socket.on('round:start', d => {
   document.getElementById('lobby').style.display='none';
   document.getElementById('game').style.display='block';
   document.getElementById('nextBtn').style.display='none';
-  document.getElementById('qtext').textContent = '🎄 '+d.roundName;
+  document.getElementById('qtext').textContent = '🎄 '+d.roundName+' — '+d.roundDescription;
 });
 socket.on('game:finished', d => {
   clearPresenterState();

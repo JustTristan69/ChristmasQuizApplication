@@ -182,14 +182,14 @@ function handlePlayerAnswer(socket, io, { code, answerIndex }) {
   const round = room.questions[room.roundIndex];
   const q = round.questions[room.questionIndex];
   
-  console.log(`questionStart: ${room.questionStart}, now: ${Date.now()}, state: ${room.state}, qIndex: ${room.questionIndex}, roundIndex: ${room.roundIndex}`);
-  
   if (answerIndex === q.correctIndex) {
-    const elapsed = (Date.now() - (room.questionStart || Date.now())) / 1000;
-    const points = Math.max(100, Math.round(1000 - elapsed * 50));
-    console.log(`Player ${p.name} answered correctly! elapsed: ${elapsed}s, points: ${points}, old score: ${p.score}, questionStart: ${room.questionStart}`);
+    // Points by finishing order among correct answers: 50, 40, 30, 20, 10, then 10.
+    // The step down is always 10, no matter how many players/teams there are.
+    const correctBefore = Object.values(room.players).filter(other => other !== p && other.lastAnswer === q.correctIndex).length;
+    const rank = correctBefore + 1;
+    const points = Math.max(10, 50 - (rank - 1) * 10);
     p.score += points;
-    console.log(`New score for ${p.name}: ${p.score}`);
+    console.log(`Player ${p.name} answered correctly! rank: ${rank}, points: ${points}, new score: ${p.score}`);
   } else {
     console.log(`Player ${p.name} answered incorrectly. Score unchanged: ${p.score}`);
   }

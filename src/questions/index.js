@@ -1,22 +1,70 @@
-function getDefaultRounds() {
-  return [
-    {
-      name: 'Ronde 1: Kerstkennis 🎄',
-      description: 'Bewijs dat jij niet alleen de kerstboom opknoopt, maar ook de feiten kent!',
-      questions: [
-        { question: 'Wat vieren christenen met kerst?', options: ['De geboorte van Jezus Christus','De dood van Jezus Christus','De aankondiging van de geboorte van Jezus Christus','De aankomst van de drie wijzen bij Jezus'], correctIndex: 0, timeLimit: 20 },
-        { question: 'Waarom leggen mensen cadeautjes onder de kerstboom?', options: ['Als herinnering aan de geschenken die de drie wijzen aan Jezus gaven','Als symbool voor de cadeaus die de kerstman vroeger aan kinderen gaf','Omdat kerst vroeger het traditionele moment was om elkaar nieuwjaarsgeschenken te geven','Als verwijzing naar de geschenken die Jozef en Maria bij de geboorte kregen'], correctIndex: 0, timeLimit: 20 },
-        { question: 'Hoe heet de plant waaronder mensen elkaar traditioneel mogen kussen met kerst?', options: ['Hulst','Maretak','Kerstroos','Klimop'], correctIndex: 1, timeLimit: 20 },
-        { question: 'Wat wordt traditioneel boven op de kerstboom geplaatst?', options: ['Een engel of een ster','Een bel of een kaars','Een kerstkrans of een hulsttak','Een sneeuwvlok of een rendier'], correctIndex: 0, timeLimit: 20 },
-        { question: 'Welk kerstlied wordt afgespeeld? Luister naar het audiofragment.', options: ['Last Christmas','All I Want for Christmas Is You',`Do They Know It's Christmas?`,'Merry Christmas Everyone'], correctIndex: 0, timeLimit: 20, isAudioQuestion: true },
-        { question: 'Hoe heet het rendier met de rode neus?', options: ['Dasher','Blitzen','Rudolph','Comet'], correctIndex: 2, timeLimit: 20 },
-        { question: 'Hoeveel rendieren trekken de slee van de Kerstman als je Rudolph meetelt?', options: ['6','8','9','12'], correctIndex: 2, timeLimit: 20 },
-        { question: 'Wat zit er traditioneel in een kerststol?', options: ['Amandelspijs','Banketbakkersroom','Marsepein','Vanillepudding'], correctIndex: 0, timeLimit: 20 },
-        { question: 'Hoe heet de periode van vier zondagen vóór kerst?', options: ['Advent','Epifanie','Kersttijd','Midwinter'], correctIndex: 0, timeLimit: 20 },
-        { question: 'Welke kleur had de kerstman vroeger in sommige oude afbeeldingen, voordat rood zijn bekende kleur werd?', options: ['Groen','Paars','Blauw','Zwart'], correctIndex: 0, timeLimit: 20 }
-      ]
-    }
-  ];
+const fs = require('fs');
+const path = require('path');
+const { parseCsvObjects } = require('./csv');
+
+const LETTERS = ['A', 'B', 'C', 'D'];
+
+function readObjects(file) {
+  return parseCsvObjects(fs.readFileSync(file, 'utf8'));
 }
 
-module.exports = { getDefaultRounds };
+function loadRound(dir) {
+  const roundFile = path.join(dir, 'round.csv');
+  const metaRows = readObjects(roundFile);
+  if (metaRows.length !== 1) {
+    throw new Error(`Expected exactly 1 data row in ${roundFile}, found ${metaRows.length}`);
+  }
+  const meta = metaRows[0];
+  const name = (meta.name || '').trim();
+  const description = (meta.description || '').trim();
+  if (!name || !description) {
+    throw new Error(`Missing name or description in ${roundFile}`);
+  }
+
+  const questionsFile = path.join(dir, 'questions.csv');
+  const questions = readObjects(questionsFile).map((row, i) => {
+    const line = i + 2;
+    const question = (row.question || '').trim();
+    const options = ['option_a', 'option_b', 'option_c', 'option_d'].map(key => (row[key] || '').trim());
+    const correctIndex = LETTERS.indexOf((row.correct || '').trim().toUpperCase());
+    if (!question || options.some(o => !o)) {
+      throw new Error(`Missing question or option in ${questionsFile} line ${line}`);
+    }
+    if (correctIndex === -1) {
+      throw new Error(`Invalid correct answer (use A, B, C or D) in ${questionsFile} line ${line}`);
+    }
+    const parsedLimit = parseInt(row.time_limit, 10);
+    const q = {
+      question,
+      options,
+      correctIndex,
+      timeLimit: Number.isNaN(parsedLimit) ? 20 : parsedLimit
+    };
+    if (/^(true|1|yes|ja)$/i.test((row.is_audio || '').trim())) {
+      q.isAudioQuestion = true;
+    }
+    return q;
+  });
+  if (questions.length === 0) {
+    throw new Error(`No questions found in ${questionsFile}`);
+  }
+
+  return { name, description, questions };
+}
+
+function loadRounds() {
+  const dirs = fs.readdirSync(__dirname, { withFileTypes: true })
+    .filter(entry => entry.isDirectory())
+    .map(entry => entry.name)
+    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  if (dirs.length === 0) {
+    throw new Error(`No round folders found in ${__dirname}`);
+  }
+  return dirs.map(dir => loadRound(path.join(__dirname, dir)));
+}
+
+function getDefaultRounds() {
+  return loadRounds();
+}
+
+module.exports = { getDefaultRounds, loadRounds };
