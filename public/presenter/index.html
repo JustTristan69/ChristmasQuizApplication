@@ -21,6 +21,7 @@ h1,h2,h3,p{margin-top:0}h1{font-size:clamp(25px,4vw,38px);margin:0;letter-spacin
 .auth-card{width:100%;max-width:400px;margin:0 auto;text-align:center}
 .auth-card input{width:100%;padding:15px 16px;font-size:17px;border-radius:13px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:white;margin-bottom:16px}
 .auth-card .error{color:#ff9e9e;min-height:22px;margin:12px 0 0;font-size:14px}
+.feud-answer{display:flex;flex-direction:column;gap:8px;background:rgba(255,255,255,.055);border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}.feud-answer.revealed{border-color:rgba(112,214,155,.55);background:rgba(54,159,103,.16)}.feud-answer.hidden{border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.04)}.feud-num{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:800}.feud-text{font-size:18px;font-weight:700;min-height:1.4em}.feud-text.hidden{color:transparent;background:linear-gradient(90deg,#3a5a4a,#2d4a3e,#3a5a4a);background-size:200% 100%;animation:shimmer 2s infinite;-webkit-background-clip:text}.feud-team{font-size:12px;font-weight:700;color:var(--gold)}.feud-team-none{color:var(--muted);font-style:italic}.feud-reveal{padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.08);color:white;font-weight:700;cursor:pointer;font-size:13px}.feud-reveal:disabled{opacity:.5;cursor:not-allowed}.feud-reveal.revealed{background:rgba(112,214,155,.2);border-color:rgba(112,214,155,.5);cursor:default}.feud-team-select{width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:white;font-size:13px;margin-top:4px}@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
 </style>
 </head>
 <body>
@@ -62,6 +63,12 @@ h1,h2,h3,p{margin-top:0}h1{font-size:clamp(25px,4vw,38px);margin:0;letter-spacin
       <div class="options" id="options"></div>
       <div class="section-heading"><h3>Scorebord</h3></div><div class="players" id="gplayers"></div>
       <div class="game-actions"><button id="revealBtn">Toon antwoord</button><button id="nextBtn" style="display:none">Volgende vraag</button></div>
+    </div>
+    <div id="feudScreen" class="card" style="display:none">
+      <p class="eyebrow">🤝 Familie Feud</p>
+      <h2 id="feudQuestion"></h2>
+      <div id="feudAnswers" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:20px 0"></div>
+      <div class="game-actions" style="justify-content:center"><button id="feudNextBtn">Volgende vraag</button></div>
     </div>
     <div id="roundLeaderboard" class="card leaderboard-card" style="display:none">
       <p class="eyebrow" id="lbEyebrow">🏆 Tussenstand</p>
@@ -203,6 +210,17 @@ socket.on('presenter:rejoined', d => {
     renderPlayers(d.players);
   } else if (d.state === 'roundIntro') {
     showPresenterIntro(d);
+  } else if (d.state === 'feud') {
+    document.getElementById('roundLeaderboard').style.display='none';
+    hidePresenterIntro();
+    document.getElementById('lobby').style.display='none';
+    document.getElementById('game').style.display='none';
+    document.getElementById('feudScreen').style.display='block';
+    document.getElementById('feudQuestion').textContent = (d.questionIndex+1)+'. '+d.round.questions[d.questionIndex].question;
+    feudAnswers = d.feud ? d.feud.answers : [];
+    renderFeudAnswers(d.players || []);
+    const allRevealed = feudAnswers.every(a => a.revealed);
+    document.getElementById('feudNextBtn').style.display = allRevealed ? 'inline-block' : 'none';
   } else if (d.state === 'roundEnd' || d.state === 'finished') {
     showRoundLeaderboard(d);
   }
@@ -350,6 +368,49 @@ document.getElementById('introStartBtn').onclick = () => {
   socket.emit('presenter:next', {code});
 };
 document.getElementById('password').addEventListener('keydown', e => { if(e.key==='Enter') authenticate(); });
+let feudAnswers = [];
+socket.on('feud:question', d => {
+  document.getElementById('roundLeaderboard').style.display='none';
+  hidePresenterIntro();
+  document.getElementById('lobby').style.display='none';
+  document.getElementById('game').style.display='none';
+  document.getElementById('feudScreen').style.display='block';
+  document.getElementById('feudQuestion').textContent = (d.index+1)+'. '+d.question;
+  feudAnswers = d.answers || [];
+  renderFeudAnswers(d.players || []);
+  document.getElementById('feudNextBtn').style.display = 'none';
+});
+socket.on('feud:answer:revealed', d => {
+  if (d.answers) feudAnswers = d.answers;
+  if (d.answerIndex !== undefined) {
+    const el = document.getElementById('feud-answer-'+d.answerIndex);
+    if (el) {
+      el.classList.remove('hidden'); el.classList.add('revealed');
+      const txt = el.querySelector('.feud-text'); if(txt) txt.textContent = d.text; txt.classList.remove('hidden');
+      const team = el.querySelector('.feud-team'); if(team) { team.textContent = d.teamName ? ('✅ '+d.teamName) : '—'; team.className = 'feud-team'; }
+      const btn = el.querySelector('.feud-reveal'); if(btn) { btn.disabled=true; btn.textContent='Getoond'; btn.classList.add('revealed'); }
+      const sel = el.querySelector('.feud-team-select'); if(sel) sel.disabled=true;
+    }
+  }
+  const allRevealed = feudAnswers.every(a => a.revealed);
+  document.getElementById('feudNextBtn').style.display = allRevealed ? 'inline-block' : 'none';
+});
+function renderFeudAnswers(players){
+  const el = document.getElementById('feudAnswers'); el.innerHTML='';
+  feudAnswers.forEach((a,i) => {
+    const div = document.createElement('div'); div.className = 'feud-answer'+(a.revealed?' revealed':' hidden'); div.id='feud-answer-'+i;
+    const num = document.createElement('div'); num.className='feud-num'; num.textContent='Antwoord '+(i+1);
+    const txt = document.createElement('div'); txt.className='feud-text'+(a.revealed?'':' hidden'); txt.textContent = a.revealed ? a.text : '?';
+    const team = document.createElement('div'); team.className='feud-team'+(a.revealed && a.teamName ? '' : ' -none'); team.textContent = (a.revealed && a.teamName ? '✅ '+a.teamName : '—');
+    const sel = document.createElement('select'); sel.className='feud-team-select'; sel.disabled = a.revealed;
+    const empty = document.createElement('option'); empty.value=''; empty.textContent='-- kies team --'; sel.appendChild(empty);
+    (players||[]).forEach(p => { const o=document.createElement('option'); o.value=p.id; o.textContent=p.name; sel.appendChild(o); });
+    const btn = document.createElement('button'); btn.className='feud-reveal'+(a.revealed?' revealed':''); btn.textContent = a.revealed ? 'Getoond' : 'Toon antwoord'; btn.disabled = a.revealed;
+    btn.onclick = () => { if(!a.revealed && code) socket.emit('presenter:revealFeudAnswer', {code, answerIndex:i, teamId:sel.value}); };
+    div.append(num, txt, team, sel, btn); el.appendChild(div);
+  });
+}
+document.getElementById('feudNextBtn').onclick = () => { if(code) socket.emit('presenter:next', {code}); };
 </script>
 </body>
 </html>

@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { parseCsvObjects } = require('./csv');
 
-const LETTERS = ['A', 'B', 'C', 'D'];
+const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
 function readObjects(file) {
   return parseCsvObjects(fs.readFileSync(file, 'utf8'));
@@ -25,13 +25,16 @@ function loadRound(dir) {
   const questions = readObjects(questionsFile).map((row, i) => {
     const line = i + 2;
     const question = (row.question || '').trim();
-    const options = ['option_a', 'option_b', 'option_c', 'option_d'].map(key => (row[key] || '').trim());
-    const correctIndex = LETTERS.indexOf((row.correct || '').trim().toUpperCase());
-    if (!question || options.some(o => !o)) {
+    const options = ['option_a', 'option_b', 'option_c', 'option_d', 'option_e', 'option_f']
+      .map(key => (row[key] || '').trim())
+      .filter(o => o !== '');
+    const correctRaw = (row.correct || '').trim().toUpperCase();
+    const correctIndex = correctRaw ? LETTERS.indexOf(correctRaw) : -1;
+    if (!question || options.length === 0) {
       throw new Error(`Missing question or option in ${questionsFile} line ${line}`);
     }
-    if (correctIndex === -1) {
-      throw new Error(`Invalid correct answer (use A, B, C or D) in ${questionsFile} line ${line}`);
+    if (correctIndex === -1 && correctRaw !== '') {
+      throw new Error(`Invalid correct answer (use A-F) in ${questionsFile} line ${line}`);
     }
     const parsedLimit = parseInt(row.time_limit, 10);
     const q = {

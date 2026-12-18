@@ -4,6 +4,7 @@ const {
   handlePresenterStart, 
   handlePresenterNext, 
   handlePresenterReveal, 
+  handlePresenterRevealFeudAnswer,
   handlePresenterKick, 
   handlePlayerAnswer, 
   handleDisconnect 
@@ -17,6 +18,7 @@ function setupSocketHandlers(io) {
     socket.on('presenter:start', (data) => handlePresenterStart(socket, io, data));
     socket.on('presenter:next', (data) => handlePresenterNext(socket, io, data));
     socket.on('presenter:reveal', (data) => handlePresenterReveal(socket, io, data));
+    socket.on('presenter:revealFeudAnswer', (data) => handlePresenterRevealFeudAnswer(socket, io, data));
     socket.on('presenter:kick', (data) => handlePresenterKick(socket, io, data));
 
     // Player events

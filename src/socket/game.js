@@ -11,21 +11,43 @@ function leaderboard(room) {
 function broadcastQuestion(room, io) {
   const round = room.questions[room.roundIndex];
   const q = round.questions[room.questionIndex];
+
+  // Round 4 is Family Feud style - enter feud state
+  if (room.roundIndex === 3) {
+    room.state = 'feud';
+    room.feud = {
+      questionIndex: room.questionIndex,
+      answers: q.options.map(text => ({ text, revealed: false, teamId: null, teamName: null }))
+    };
+    const payload = {
+      index: room.questionIndex,
+      total: round.questions.length,
+      question: q.question,
+      options: q.options,
+      roundName: round.name,
+      roundDescription: round.description,
+      answers: room.feud.answers,
+      players: Object.values(room.players)
+    };
+    io.to(room.code).emit('feud:question', payload);
+    return;
+  }
+
   room.questionStart = Date.now();
   console.log(`Broadcasting question ${room.questionIndex} of round ${room.roundIndex}, questionStart set to: ${room.questionStart}`);
   Object.values(room.players).forEach(p => { p.lastAnswer = null; p.lastAnswerTime = null; });
-  
-  const payload = { 
-    index: room.questionIndex, 
-    total: round.questions.length, 
-    question: q.question, 
-    options: q.options, 
-    timeLimit: q.timeLimit, 
+
+  const payload = {
+    index: room.questionIndex,
+    total: round.questions.length,
+    question: q.question,
+    options: q.options,
+    timeLimit: q.timeLimit,
     isAudioQuestion: Boolean(q.isAudioQuestion),
     photo: q.photo || undefined,
-    audio: q.audio || undefined, 
-    roundName: round.name, 
-    roundDescription: round.description 
+    audio: q.audio || undefined,
+    roundName: round.name,
+    roundDescription: round.description
   };
   io.to(room.code).emit('question:new', payload);
   io.to(room.presenter).emit('question:new', { ...payload, correctIndex: q.correctIndex, players: Object.values(room.players) });
@@ -129,7 +151,28 @@ function handlePresenterNext(socket, io, { code }) {
     broadcastRoundStart(room, io);
     return;
   }
-  
+
+  // In feud round: move to next feud question or end round
+  if (room.state === 'feud') {
+    room.questionIndex++;
+    const currentRound = room.questions[room.roundIndex];
+    if (room.questionIndex >= currentRound.questions.length) {
+      const finishedRoundIndex = room.roundIndex;
+      const isFinal = finishedRoundIndex >= room.questions.length - 1;
+      if (isFinal) {
+        room.state = 'finished';
+        emitRoundLeaderboard(room, io, finishedRoundIndex, true);
+        io.to(code).emit('game:finished', { leaderboard: leaderboard(room) });
+        return;
+      }
+      room.state = 'roundEnd';
+      emitRoundLeaderboard(room, io, finishedRoundIndex, false);
+      return;
+    }
+    broadcastQuestion(room, io);
+    return;
+  }
+
   if (room.state !== 'reveal') return;
   
   room.questionIndex++;
@@ -159,6 +202,29 @@ function handlePresenterReveal(socket, io, { code }) {
   const room = roomManager.getRoom(code);
   if (!room || room.presenter !== socket.id) return;
   forceRevealQuestion(room, io);
+}
+
+function handlePresenterRevealFeudAnswer(socket, io, { code, answerIndex, teamId }) {
+  const room = roomManager.getRoom(code);
+  if (!room || room.presenter !== socket.id) return;
+  if (room.state !== 'feud' || !room.feud) return;
+  if (answerIndex < 0 || answerIndex >= room.feud.answers.length) return;
+  if (room.feud.answers[answerIndex].revealed) return;
+
+  const team = room.players[teamId];
+  const teamName = team ? team.name : 'Onbekend team';
+  room.feud.answers[answerIndex].revealed = true;
+  room.feud.answers[answerIndex].teamId = teamId;
+  room.feud.answers[answerIndex].teamName = teamName;
+
+  io.to(room.code).emit('feud:answer:revealed', {
+    answerIndex,
+    text: room.feud.answers[answerIndex].text,
+    teamId,
+    teamName,
+    answers: room.feud.answers,
+    players: Object.values(room.players)
+  });
 }
 
 function handlePresenterKick(socket, io, { code, playerId }) {
@@ -230,6 +296,7 @@ module.exports = {
   handlePresenterStart,
   handlePresenterNext,
   handlePresenterReveal,
+  handlePresenterRevealFeudAnswer,
   handlePresenterKick,
   handlePlayerAnswer,
   handleDisconnect

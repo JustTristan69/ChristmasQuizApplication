@@ -67,6 +67,18 @@ async function handlePresenterRejoin(socket, io, { code, socketId, newSocketId }
       roundDescription: round.description,
       totalRounds: room.questions.length
     });
+  } else if (room.state === 'feud') {
+    const round = room.questions[room.roundIndex];
+    const q = round.questions[room.questionIndex];
+    socket.emit('presenter:rejoined', {
+      state: room.state,
+      code: room.code,
+      roundIndex: room.roundIndex,
+      questionIndex: room.questionIndex,
+      round: round,
+      players: Object.values(room.players),
+      feud: room.feud
+    });
   } else if (room.state === 'roundEnd' || room.state === 'finished') {
     const finishedRound = room.questions[room.roundIndex];
     socket.emit('presenter:rejoined', {
