@@ -260,6 +260,31 @@ function handlePresenterResetFeudAnswer(socket, io, { code, answerIndex }) {
   });
 }
 
+function handlePresenterRevealAllFeudAnswers(socket, io, { code }) {
+  const room = roomManager.getRoom(code);
+  if (!room || room.presenter !== socket.id) return;
+  if (room.state !== 'feud' || !room.feud) return;
+
+  room.feud.answers.forEach(ans => {
+    if (!ans.revealed) {
+      ans.revealed = true;
+      ans.teamId = null;
+      ans.teamName = null;
+    }
+  });
+
+  io.to(room.code).emit('feud:answer:revealed', {
+    answerIndex: null,
+    text: null,
+    teamId: null,
+    teamName: null,
+    answers: room.feud.answers,
+    players: Object.values(room.players),
+    revealed: true,
+    revealAll: true
+  });
+}
+
 function handlePresenterKick(socket, io, { code, playerId }) {
   const room = roomManager.getRoom(code);
   if (!room || room.presenter !== socket.id) return;

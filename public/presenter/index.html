@@ -68,7 +68,7 @@ h1,h2,h3,p{margin-top:0}h1{font-size:clamp(25px,4vw,38px);margin:0;letter-spacin
       <p class="eyebrow">🤝 Familie Feud</p>
       <h2 id="feudQuestion"></h2>
       <div id="feudAnswers" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:20px 0"></div>
-      <div class="game-actions" style="justify-content:center"><button id="feudNextBtn">Volgende vraag</button></div>
+      <div class="game-actions" style="justify-content:center"><button id="feudRevealAllBtn" style="display:none">Toon alle antwoorden</button><button id="feudNextBtn">Volgende vraag</button></div>
     </div>
     <div id="roundLeaderboard" class="card leaderboard-card" style="display:none">
       <p class="eyebrow" id="lbEyebrow">🏆 Tussenstand</p>
@@ -452,7 +452,15 @@ socket.on('feud:answer:revealed', d => {
     }
   }
   const allRevealed = feudAnswers.every(a => a.revealed);
-  document.getElementById('feudNextBtn').style.display = allRevealed ? 'inline-block' : 'none';
+  const revealAllBtn = document.getElementById('feudRevealAllBtn');
+  const nextBtn = document.getElementById('feudNextBtn');
+  if (allRevealed) {
+    revealAllBtn.style.display = 'none';
+    nextBtn.style.display = 'inline-block';
+  } else {
+    revealAllBtn.style.display = 'inline-block';
+    nextBtn.style.display = 'none';
+  }
 });
 function renderFeudAnswers(players){
   const el = document.getElementById('feudAnswers'); el.innerHTML='';
@@ -473,6 +481,7 @@ function renderFeudAnswers(players){
   });
 }
 document.getElementById('feudNextBtn').onclick = () => { if(code) socket.emit('presenter:next', {code}); };
+document.getElementById('feudRevealAllBtn').onclick = () => { if(code) socket.emit('presenter:revealAllFeudAnswers', {code}); };
 </script>
 </body>
 </html>

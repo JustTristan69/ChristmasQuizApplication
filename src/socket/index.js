@@ -21,6 +21,7 @@ function setupSocketHandlers(io) {
     socket.on('presenter:reveal', (data) => handlePresenterReveal(socket, io, data));
     socket.on('presenter:revealFeudAnswer', (data) => handlePresenterRevealFeudAnswer(socket, io, data));
     socket.on('presenter:resetFeudAnswer', (data) => handlePresenterResetFeudAnswer(socket, io, data));
+    socket.on('presenter:revealAllFeudAnswers', (data) => handlePresenterRevealAllFeudAnswers(socket, io, data));
     socket.on('presenter:kick', (data) => handlePresenterKick(socket, io, data));
 
     // Player events
