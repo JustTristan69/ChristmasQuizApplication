@@ -95,6 +95,7 @@ function handlePlayerRejoin(socket, io, { code, playerId, socketId }) {
       roundIndex: room.roundIndex,
       roundName: round.name,
       roundDescription: round.description,
+      emoji: round.emoji,
       totalRounds: room.questions.length
     });
   } else if (room.state === 'feud') {

@@ -62,6 +62,7 @@ async function handlePresenterRejoin(socket, io, { code, socketId, newSocketId }
       roundIndex: room.roundIndex,
       roundName: round.name,
       roundDescription: round.description,
+      emoji: round.emoji,
       totalRounds: room.questions.length
     });
   } else if (room.state === 'feud') {

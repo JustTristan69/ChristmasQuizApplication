@@ -17,6 +17,7 @@ function loadRound(dir) {
   const meta = metaRows[0];
   const name = (meta.name || '').trim();
   const description = (meta.description || '').trim();
+  const emoji = (meta.emoji || '🎄').trim();
   if (!name || !description) {
     throw new Error(`Missing name or description in ${roundFile}`);
   }
@@ -69,7 +70,7 @@ function loadRound(dir) {
     throw new Error(`No questions found in ${questionsFile}`);
   }
 
-  return { name, description, questions };
+  return { name, description, emoji, questions };
 }
 
 function loadRounds() {

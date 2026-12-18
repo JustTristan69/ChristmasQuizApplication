@@ -59,7 +59,8 @@ function broadcastRoundStart(room, io) {
   io.to(room.code).emit('round:start', { 
     roundIndex: room.roundIndex, 
     roundName: round.name, 
-    roundDescription: round.description, 
+    roundDescription: round.description,
+    emoji: round.emoji,
     totalRounds: room.questions.length 
   });
 }
@@ -212,6 +213,7 @@ function handlePresenterRevealFeudAnswer(socket, io, { code, answerIndex, teamId
   if (room.feud.answers[answerIndex].revealed) return;
 
   // Geen team / "niemand" geselecteerd -> antwoord onthuld zonder toekennende speler
+  let teamName;
   if (!teamId || teamId === 'none') {
     teamId = null;
     teamName = null;
