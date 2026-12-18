@@ -89,17 +89,20 @@ h1,h2,h3,p{margin-top:0}h1{font-size:clamp(25px,4vw,38px);margin:0;letter-spacin
     </div>
   </div>
 </main>
-<canvas class="snow" id="snow"></canvas>
+<canvas class="snow" id="snow" style="display:none"></canvas>
 <script>
-// snow
+// snow (lighter: fewer flakes, pauses when hidden)
 const c=document.getElementById('snow'),ctx=c.getContext('2d');
+let raf=null;
 function resize(){c.width=innerWidth;c.height=innerHeight}resize();addEventListener('resize',resize);
-const flakes=Array.from({length:80},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*3+1,s:Math.random()*1+0.5}));
-function draw(){ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle='rgba(255,255,255,.8)';flakes.forEach(f=>{ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();f.y+=f.s;f.x+=Math.sin(f.y/30)*.5;if(f.y>c.height){f.y=0;f.x=Math.random()*innerWidth}});requestAnimationFrame(draw)}draw();
+const flakes=Array.from({length:40},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*3+1,s:Math.random()*1+0.5}));
+let visible=true;
+addEventListener('visibilitychange',()=>{visible=!document.hidden;if(visible)draw();});
+function draw(){if(!visible){if(raf)cancelAnimationFrame(raf);return;}ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle='rgba(255,255,255,.8)';flakes.forEach(f=>{ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();f.y+=f.s;f.x+=Math.sin(f.y/30)*.5;if(f.y>c.height){f.y=0;f.x=Math.random()*innerWidth}});raf=requestAnimationFrame(draw)}draw();
 </script>
 <script src="/socket.io/socket.io.js"></script>
 <script>
-const socket = io();
+const socket = io(location.protocol === 'file:' ? 'http://localhost:3000' : undefined);
 let code = null;
 let currentCorrectIndex = null;
 let presenterAuthTimeout = null;

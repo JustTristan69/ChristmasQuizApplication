@@ -75,7 +75,7 @@ main{width:min(100%,560px)}.brand{display:flex;align-items:center;justify-conten
 </main>
 <script src="/socket.io/socket.io.js"></script>
 <script>
-const socket = io();
+const socket = io(location.protocol === 'file:' ? 'http://localhost:3000' : undefined);
 const params = new URLSearchParams(location.search);
 const roomCode = params.get('room') || localStorage.getItem('quiz_roomCode') || 'KERST';
 const savedName = localStorage.getItem('quiz_playerName');
