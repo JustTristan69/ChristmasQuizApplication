@@ -70,6 +70,7 @@ function handlePlayerRejoin(socket, io, { code, playerId, socketId }) {
 
   if (room.state === 'lobby') {
     socket.emit('player:rejoined', { state: 'lobby', name: player.name });
+    io.to(room.presenter).emit('lobby:update', { players: Object.values(room.players) });
   } else if (room.state === 'question' || room.state === 'reveal') {
     const round = room.questions[room.roundIndex];
     const q = round.questions[room.questionIndex];

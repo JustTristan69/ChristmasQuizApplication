@@ -211,8 +211,15 @@ function handlePresenterRevealFeudAnswer(socket, io, { code, answerIndex, teamId
   if (answerIndex < 0 || answerIndex >= room.feud.answers.length) return;
   if (room.feud.answers[answerIndex].revealed) return;
 
-  const team = room.players[teamId];
-  const teamName = team ? team.name : 'Onbekend team';
+  // Geen team / "niemand" geselecteerd -> antwoord onthuld zonder toekennende speler
+  if (!teamId || teamId === 'none') {
+    teamId = null;
+    teamName = null;
+  } else {
+    const team = room.players[teamId];
+    teamName = team ? team.name : 'Onbekend team';
+  }
+
   room.feud.answers[answerIndex].revealed = true;
   room.feud.answers[answerIndex].teamId = teamId;
   room.feud.answers[answerIndex].teamName = teamName;
@@ -223,7 +230,31 @@ function handlePresenterRevealFeudAnswer(socket, io, { code, answerIndex, teamId
     teamId,
     teamName,
     answers: room.feud.answers,
-    players: Object.values(room.players)
+    players: Object.values(room.players),
+    revealed: true
+  });
+}
+
+function handlePresenterResetFeudAnswer(socket, io, { code, answerIndex }) {
+  const room = roomManager.getRoom(code);
+  if (!room || room.presenter !== socket.id) return;
+  if (room.state !== 'feud' || !room.feud) return;
+  if (answerIndex < 0 || answerIndex >= room.feud.answers.length) return;
+
+  const ans = room.feud.answers[answerIndex];
+  ans.revealed = false;
+  ans.teamId = null;
+  ans.teamName = null;
+
+  io.to(room.code).emit('feud:answer:revealed', {
+    answerIndex,
+    text: null,
+    teamId: null,
+    teamName: null,
+    answers: room.feud.answers,
+    players: Object.values(room.players),
+    revealed: false,
+    reset: true
   });
 }
 

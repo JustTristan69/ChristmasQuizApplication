@@ -1,4 +1,3 @@
-const QRCode = require('qrcode');
 const config = require('../config');
 const roomManager = require('../rooms/manager');
 const { leaderboard } = require('./game');
@@ -29,10 +28,8 @@ async function handlePresenterCreate(socket, io, { password }) {
 
   const base = process.env.RENDER_EXTERNAL_URL || process.env.BASE_URL || `http://localhost:${config.port}`;
   const url = `${base.replace(/\/$/,'')}/player/?room=${code}`;
-  let dataUrl = '';
-  try { dataUrl = await QRCode.toDataURL(url, { width: 300 }); } catch(e){ console.error('QR err', e); }
   
-  socket.emit('room:created', { code, dataUrl, url, isNewRoom });
+  socket.emit('room:created', { code, url, isNewRoom });
   socket.emit('presenter:auth', { success: true });
 }
 
