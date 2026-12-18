@@ -103,13 +103,21 @@ function draw(){if(!visible){if(raf)cancelAnimationFrame(raf);return;}ctx.clearR
 <script src="/socket.io/socket.io.js"></script>
 <script>
 const socket = io(location.protocol === 'file:' ? 'http://localhost:3000' : undefined, {
-  transports: ['polling', 'websocket'],
+  transports: ['websocket', 'polling'],
   timeout: 15000
 });
+if (location.protocol !== 'file:') {
+  const keepalive = () => fetch('/healthz', { cache: 'no-store' }).catch(() => {});
+  keepalive();
+  setInterval(keepalive, 240000);
+}
 let code = null;
 let currentCorrectIndex = null;
 let presenterAuthTimeout = null;
 let authPending = false;
+let authPassword = '';
+let authEmitted = false;
+let authenticated = false;
 const savedCode = localStorage.getItem('quiz_presenter_code');
 const savedSocketId = localStorage.getItem('quiz_presenter_socketId');
 
@@ -134,8 +142,13 @@ function authenticate() {
   authMsg.textContent = 'Aan het inloggen…';
   authMsg.style.color = 'var(--muted)';
   spinner.style.display = 'inline-block';
+  authPassword = password;
   authPending = true;
-  socket.emit('presenter:create', { password });
+  authEmitted = false;
+  if (socket.connected) {
+    socket.emit('presenter:create', { password });
+    authEmitted = true;
+  }
   if (presenterAuthTimeout) clearTimeout(presenterAuthTimeout);
   presenterAuthTimeout = setTimeout(() => {
     presenterAuthTimeout = null;
@@ -144,14 +157,16 @@ function authenticate() {
     spinner.style.display = 'none';
     authMsg.textContent = 'De server reageert nog niet. Als dit lang duurt, is de server mogelijk even aan het opstarten; probeer het opnieuw.';
     authMsg.style.color = '#ff9e9e';
-  }, 60000);
+  }, 90000);
 }
 
 socket.on('presenter:auth', d => {
   authPending = false;
+  authEmitted = false;
   if (presenterAuthTimeout) { clearTimeout(presenterAuthTimeout); presenterAuthTimeout = null; }
   document.getElementById('authSpinner').style.display = 'none';
   if (d.success) {
+    authenticated = true;
     document.getElementById('authScreen').style.display = 'none';
     document.getElementById('app').style.display = 'block';
     if (savedCode && savedSocketId) {
@@ -179,9 +194,20 @@ socket.on('connect_timeout', () => {
   authMsg.style.color = 'var(--muted)';
 });
 
+socket.on('connect', () => {
+  if (authPending && !authEmitted) {
+    socket.emit('presenter:create', { password: authPassword });
+    authEmitted = true;
+  } else if (authenticated && savedCode && savedSocketId) {
+    socket.emit('presenter:rejoin', {code: savedCode, socketId: savedSocketId, newSocketId: socket.id});
+  }
+});
+
 socket.on('error', m => {
   if (!authPending) return;
   authPending = false;
+  authEmitted = false;
+  authenticated = false;
   if (presenterAuthTimeout) { clearTimeout(presenterAuthTimeout); presenterAuthTimeout = null; }
   document.getElementById('authBtn').disabled = false;
   const authMsg = document.getElementById('authMsg');

@@ -85,9 +85,14 @@ main{width:min(100%,560px)}.brand{display:flex;align-items:center;justify-conten
 <script src="/socket.io/socket.io.js"></script>
 <script>
 const socket = io(location.protocol === 'file:' ? 'http://localhost:3000' : undefined, {
-  transports: ['polling', 'websocket'],
+  transports: ['websocket', 'polling'],
   timeout: 15000
 });
+if (location.protocol !== 'file:') {
+  const keepalive = () => fetch('/healthz', { cache: 'no-store' }).catch(() => {});
+  keepalive();
+  setInterval(keepalive, 240000);
+}
 const params = new URLSearchParams(location.search);
 const roomCode = params.get('room') || localStorage.getItem('quiz_roomCode') || 'KERST';
 const savedName = localStorage.getItem('quiz_playerName');
@@ -97,6 +102,8 @@ const savedState = localStorage.getItem('quiz_state');
 let justRejoined = false;
 let rejoinedTimeout = null;
 let joinTimeout = null;
+let joinPending = false;
+let joinEmitted = false;
 
 function saveState(state) {
   localStorage.setItem('quiz_roomCode', roomCode);
@@ -119,15 +126,26 @@ function join(){
   if (joinTimeout) clearTimeout(joinTimeout);
   joinTimeout = setTimeout(() => {
     joinTimeout = null;
+    joinPending = false;
+    joinEmitted = false;
     document.getElementById('joinBtn').disabled=false;
     msg.textContent='De server reageert nog niet. Als dit lang duurt, is de server mogelijk even aan het opstarten; probeer het opnieuw.';
     msg.style.color='#ff9e9e';
-  }, 60000);
-  socket.emit('player:join',{code:roomCode,name,playerId:savedPlayerId});
+  }, 90000);
+  joinPending = true;
+  joinEmitted = false;
+  if (socket.connected) {
+    socket.emit('player:join',{code:roomCode,name,playerId:savedPlayerId});
+    joinEmitted = true;
+  }
 }
 document.getElementById('name').addEventListener('keydown',e=>{if(e.key==='Enter')join();});
 socket.on('connect', () => {
-  if (savedPlayerId && savedState === 'playing') {
+  if (joinPending && !joinEmitted) {
+    const name = document.getElementById('name').value.trim() || savedName;
+    socket.emit('player:join',{code:roomCode,name,playerId:savedPlayerId});
+    joinEmitted = true;
+  } else if (savedPlayerId && savedState === 'playing') {
     socket.emit('player:rejoin', {code:roomCode,playerId:savedPlayerId,socketId:socket.id});
   }
 });
@@ -143,11 +161,13 @@ socket.on('connect_timeout', ()=>{
 });
 socket.on('player:joined', d=>{
   if (joinTimeout) { clearTimeout(joinTimeout); joinTimeout = null; }
+  joinPending = false;
+  joinEmitted = false;
   localStorage.setItem('quiz_playerId', d.playerId);
   saveState('playing');
   document.getElementById('join').style.display='none';document.getElementById('waiting').style.display='block';document.getElementById('welcomeName').textContent='Welkom, '+d.name+'!';
 });
-socket.on('error', m=>{ if (joinTimeout) { clearTimeout(joinTimeout); joinTimeout = null; } document.getElementById('joinBtn').disabled=false; document.getElementById('joinmsg').textContent=m;});
+socket.on('error', m=>{ if (joinTimeout) { clearTimeout(joinTimeout); joinTimeout = null; } joinPending = false; joinEmitted = false; document.getElementById('joinBtn').disabled=false; document.getElementById('joinmsg').textContent=m;});
 function setQuestionPhoto(url){
   const wrap=document.getElementById('photoWrap'), img=document.getElementById('questionPhoto');
   if(url){ img.src=url; wrap.style.display='block'; }
