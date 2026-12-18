@@ -29,7 +29,7 @@ h1,h2,h3,p{margin-top:0}h1{font-size:clamp(25px,4vw,38px);margin:0;letter-spacin
   <div id="authScreen" class="card auth-card" style="display:block">
     <div class="brand"><div class="brand-icon">🎄</div><div><p class="eyebrow">Kerstquiz • Hostscherm</p><h1>Wachtwoord vereist</h1><p class="subtitle">Voer het presentatorwachtwoord in om door te gaan.</p></div></div>
     <div class="field"><label for="password">Wachtwoord</label><input id="password" type="password" placeholder="Wachtwoord" autocomplete="current-password" /></div>
-    <button class="primary" id="authBtn" onclick="authenticate()">Inloggen</button>
+    <button class="primary" id="authBtn" onclick="authenticate()">Inloggen <span id="authSpinner" style="display:none;margin-left:8px">⏳</span></button>
     <p class="error" id="authMsg" role="status"></p>
   </div>
 
@@ -102,6 +102,7 @@ function draw(){ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle='rgba(255,255,
 const socket = io();
 let code = null;
 let currentCorrectIndex = null;
+let presenterAuthTimeout = null;
 const savedCode = localStorage.getItem('quiz_presenter_code');
 const savedSocketId = localStorage.getItem('quiz_presenter_socketId');
 
@@ -121,10 +122,25 @@ function authenticate() {
     return;
   }
   document.getElementById('authBtn').disabled = true;
+  const authMsg = document.getElementById('authMsg');
+  const spinner = document.getElementById('authSpinner');
+  authMsg.textContent = 'Aan het inloggen…';
+  authMsg.style.color = 'var(--muted)';
+  spinner.style.display = 'inline-block';
   socket.emit('presenter:create', { password });
+  if (presenterAuthTimeout) clearTimeout(presenterAuthTimeout);
+  presenterAuthTimeout = setTimeout(() => {
+    presenterAuthTimeout = null;
+    document.getElementById('authBtn').disabled = false;
+    spinner.style.display = 'none';
+    authMsg.textContent = 'Er is geen antwoord van de presentator-server. Controleer je verbinding en probeer het opnieuw.';
+    authMsg.style.color = '#ff9e9e';
+  }, 5000);
 }
 
 socket.on('presenter:auth', d => {
+  if (presenterAuthTimeout) { clearTimeout(presenterAuthTimeout); presenterAuthTimeout = null; }
+  document.getElementById('authSpinner').style.display = 'none';
   if (d.success) {
     document.getElementById('authScreen').style.display = 'none';
     document.getElementById('app').style.display = 'block';
@@ -132,10 +148,35 @@ socket.on('presenter:auth', d => {
       socket.emit('presenter:rejoin', {code: savedCode, socketId: savedSocketId, newSocketId: socket.id});
     }
   } else {
-    document.getElementById('authMsg').textContent = d.message || 'Onjuist wachtwoord';
     document.getElementById('authBtn').disabled = false;
+    document.getElementById('authMsg').textContent = d.message || 'Onjuist wachtwoord';
+    document.getElementById('authMsg').style.color = '#ff9e9e';
     document.getElementById('password').value = '';
   }
+});
+
+socket.on('connect_error', () => {
+  if (presenterAuthTimeout) { clearTimeout(presenterAuthTimeout); presenterAuthTimeout = null; }
+  document.getElementById('authBtn').disabled = false;
+  const authMsg = document.getElementById('authMsg');
+  authMsg.textContent = 'Kan geen verbinding maken met de presentator-server. Zorg dat de server online is en probeer het opnieuw.';
+  authMsg.style.color = '#ff9e9e';
+});
+
+socket.on('connect_timeout', () => {
+  if (presenterAuthTimeout) { clearTimeout(presenterAuthTimeout); presenterAuthTimeout = null; }
+  document.getElementById('authBtn').disabled = false;
+  const authMsg = document.getElementById('authMsg');
+  authMsg.textContent = 'De verbinding met de presentator-server duurt te lang. Probeer het opnieuw.';
+  authMsg.style.color = '#ff9e9e';
+});
+
+socket.on('error', m => {
+  if (presenterAuthTimeout) { clearTimeout(presenterAuthTimeout); presenterAuthTimeout = null; }
+  document.getElementById('authBtn').disabled = false;
+  const authMsg = document.getElementById('authMsg');
+  authMsg.textContent = m || 'Er is een fout opgetreden bij de verbinding.';
+  authMsg.style.color = '#ff9e9e';
 });
 
 socket.on('connect', () => {
@@ -147,8 +188,10 @@ socket.on('room:created', d => {
   savePresenterState(code, socket.id);
   document.getElementById('roomcode').textContent = code;
   document.getElementById('joinAddress').textContent = d.url || (location.origin+'/player/?room='+code);
+});
+socket.on('room:qr', d => {
   if(d.dataUrl){ document.getElementById('qrcode').innerHTML='<img src="'+d.dataUrl+'" alt="QR-code om mee te doen">'; }
-  else { fetch('/api/room/'+code+'/qr').then(r=>r.json()).then(j=>{document.getElementById('qrcode').innerHTML='<img src="'+j.dataUrl+'" alt="QR-code om mee te doen">';}); }
+  else { fetch('/api/room/'+code+'/qr').then(r=>r.json()).then(j=>{document.getElementById('qrcode').innerHTML='<img src="'+j.dataUrl+'" alt="QR-code om mee te doen">';}).catch(e=>{document.getElementById('qrcode').innerHTML='<div class="empty"><span>📱</span><div>QR-code niet beschikbaar. Gebruik de link hierboven.</div></div>'; console.error('QR fetch failed', e); }); }
 });
 socket.on('presenter:rejoined', d => {
   code = d.code;

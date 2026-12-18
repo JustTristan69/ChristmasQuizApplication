@@ -1,6 +1,7 @@
 const config = require('../config');
 const roomManager = require('../rooms/manager');
 const { leaderboard } = require('./game');
+const QRCode = require('qrcode');
 
 async function handlePresenterCreate(socket, io, { password }) {
   if (password !== config.presenterPassword) {
@@ -31,6 +32,13 @@ async function handlePresenterCreate(socket, io, { password }) {
   
   socket.emit('room:created', { code, url, isNewRoom });
   socket.emit('presenter:auth', { success: true });
+
+  // QR code asynchroon genereren zodat auth niet geblokkeerd wordt
+  QRCode.toDataURL(url, { width: 300 }).then(dataUrl => {
+    socket.emit('room:qr', { code, dataUrl });
+  }).catch(e => {
+    console.error('QR code generation failed:', e.message);
+  });
 }
 
 async function handlePresenterRejoin(socket, io, { code, socketId, newSocketId }) {
