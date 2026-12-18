@@ -355,6 +355,8 @@ module.exports = {
   handlePresenterNext,
   handlePresenterReveal,
   handlePresenterRevealFeudAnswer,
+  handlePresenterResetFeudAnswer,
+  handlePresenterRevealAllFeudAnswers,
   handlePresenterKick,
   handlePlayerAnswer,
   handleDisconnect

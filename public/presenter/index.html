@@ -56,7 +56,7 @@ h1,h2,h3,p{margin-top:0}h1{font-size:clamp(25px,4vw,38px);margin:0;letter-spacin
       <div id="audioHost" class="audio-host" style="display:none">
         <p class="eyebrow">Alleen voor de presentator</p><h3>🎵 Speel het audiofragment af</h3>
         <p>Speel 10 tot 15 seconden af voor de deelnemers. Het geluid wordt niet naar de telefoons gestuurd.</p>
-        <audio id="audioPlayer" controls preload="auto" style="width:100%"></audio>
+        <audio id="audioPlayer" controls preload="metadata" style="width:100%"></audio>
         <p id="audioMessage" class="audio-message">Fragment geladen. Speel 10 tot 15 seconden af voor de deelnemers.</p>
       </div>
       <div id="photoHost" style="display:none;margin:14px 0 18px;text-align:center"><img id="questionPhotoPresenter" alt="Foto bij de vraag" style="max-width:100%;max-height:360px;border-radius:16px;border:1px solid var(--line)"></div>
@@ -102,10 +102,14 @@ function draw(){if(!visible){if(raf)cancelAnimationFrame(raf);return;}ctx.clearR
 </script>
 <script src="/socket.io/socket.io.js"></script>
 <script>
-const socket = io(location.protocol === 'file:' ? 'http://localhost:3000' : undefined);
+const socket = io(location.protocol === 'file:' ? 'http://localhost:3000' : undefined, {
+  transports: ['polling', 'websocket'],
+  timeout: 15000
+});
 let code = null;
 let currentCorrectIndex = null;
 let presenterAuthTimeout = null;
+let authPending = false;
 const savedCode = localStorage.getItem('quiz_presenter_code');
 const savedSocketId = localStorage.getItem('quiz_presenter_socketId');
 
@@ -130,18 +134,21 @@ function authenticate() {
   authMsg.textContent = 'Aan het inloggen…';
   authMsg.style.color = 'var(--muted)';
   spinner.style.display = 'inline-block';
+  authPending = true;
   socket.emit('presenter:create', { password });
   if (presenterAuthTimeout) clearTimeout(presenterAuthTimeout);
   presenterAuthTimeout = setTimeout(() => {
     presenterAuthTimeout = null;
+    authPending = false;
     document.getElementById('authBtn').disabled = false;
     spinner.style.display = 'none';
-    authMsg.textContent = 'Er is geen antwoord van de presentator-server. Controleer je verbinding en probeer het opnieuw.';
+    authMsg.textContent = 'De server reageert nog niet. Als dit lang duurt, is de server mogelijk even aan het opstarten; probeer het opnieuw.';
     authMsg.style.color = '#ff9e9e';
-  }, 5000);
+  }, 60000);
 }
 
 socket.on('presenter:auth', d => {
+  authPending = false;
   if (presenterAuthTimeout) { clearTimeout(presenterAuthTimeout); presenterAuthTimeout = null; }
   document.getElementById('authSpinner').style.display = 'none';
   if (d.success) {
@@ -159,31 +166,27 @@ socket.on('presenter:auth', d => {
 });
 
 socket.on('connect_error', () => {
-  if (presenterAuthTimeout) { clearTimeout(presenterAuthTimeout); presenterAuthTimeout = null; }
-  document.getElementById('authBtn').disabled = false;
+  if (!authPending) return;
   const authMsg = document.getElementById('authMsg');
-  authMsg.textContent = 'Kan geen verbinding maken met de presentator-server. Zorg dat de server online is en probeer het opnieuw.';
-  authMsg.style.color = '#ff9e9e';
+  authMsg.textContent = 'Verbinden… de server kan even opstarten, wacht even.';
+  authMsg.style.color = 'var(--muted)';
 });
 
 socket.on('connect_timeout', () => {
-  if (presenterAuthTimeout) { clearTimeout(presenterAuthTimeout); presenterAuthTimeout = null; }
-  document.getElementById('authBtn').disabled = false;
+  if (!authPending) return;
   const authMsg = document.getElementById('authMsg');
-  authMsg.textContent = 'De verbinding met de presentator-server duurt te lang. Probeer het opnieuw.';
-  authMsg.style.color = '#ff9e9e';
+  authMsg.textContent = 'Verbinden… de server kan even opstarten, wacht even.';
+  authMsg.style.color = 'var(--muted)';
 });
 
 socket.on('error', m => {
+  if (!authPending) return;
+  authPending = false;
   if (presenterAuthTimeout) { clearTimeout(presenterAuthTimeout); presenterAuthTimeout = null; }
   document.getElementById('authBtn').disabled = false;
   const authMsg = document.getElementById('authMsg');
   authMsg.textContent = m || 'Er is een fout opgetreden bij de verbinding.';
   authMsg.style.color = '#ff9e9e';
-});
-
-socket.on('connect', () => {
-  // Wait for authentication first
 });
 
 socket.on('room:created', d => {

@@ -13,6 +13,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: config.corsOrigin } });
 
+app.get('/healthz', (req, res) => res.type('text/plain').send('ok'));
 app.use(express.static('public'));
 const questionsDir = path.join(__dirname, 'src/questions');
 fs.readdirSync(questionsDir, { withFileTypes: true })

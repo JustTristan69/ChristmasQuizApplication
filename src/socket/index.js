@@ -6,6 +6,7 @@ const {
   handlePresenterReveal, 
   handlePresenterRevealFeudAnswer,
   handlePresenterResetFeudAnswer,
+  handlePresenterRevealAllFeudAnswers,
   handlePresenterKick, 
   handlePlayerAnswer, 
   handleDisconnect 
@@ -13,21 +14,39 @@ const {
 
 function setupSocketHandlers(io) {
   io.on('connection', (socket) => {
+    const on = (event, handler) => {
+      socket.on(event, (data) => {
+        data = data || {};
+        try {
+          const result = handler(socket, io, data);
+          if (result && typeof result.then === 'function') {
+            result.catch(err => {
+              console.error(`Error handling ${event}:`, err);
+              socket.emit('error', 'Er ging iets mis op de server. Probeer het opnieuw.');
+            });
+          }
+        } catch (err) {
+          console.error(`Error handling ${event}:`, err);
+          socket.emit('error', 'Er ging iets mis op de server. Probeer het opnieuw.');
+        }
+      });
+    };
+
     // Presenter events
-    socket.on('presenter:create', (data) => handlePresenterCreate(socket, io, data));
-    socket.on('presenter:rejoin', (data) => handlePresenterRejoin(socket, io, data));
-    socket.on('presenter:start', (data) => handlePresenterStart(socket, io, data));
-    socket.on('presenter:next', (data) => handlePresenterNext(socket, io, data));
-    socket.on('presenter:reveal', (data) => handlePresenterReveal(socket, io, data));
-    socket.on('presenter:revealFeudAnswer', (data) => handlePresenterRevealFeudAnswer(socket, io, data));
-    socket.on('presenter:resetFeudAnswer', (data) => handlePresenterResetFeudAnswer(socket, io, data));
-    socket.on('presenter:revealAllFeudAnswers', (data) => handlePresenterRevealAllFeudAnswers(socket, io, data));
-    socket.on('presenter:kick', (data) => handlePresenterKick(socket, io, data));
+    on('presenter:create', handlePresenterCreate);
+    on('presenter:rejoin', handlePresenterRejoin);
+    on('presenter:start', handlePresenterStart);
+    on('presenter:next', handlePresenterNext);
+    on('presenter:reveal', handlePresenterReveal);
+    on('presenter:revealFeudAnswer', handlePresenterRevealFeudAnswer);
+    on('presenter:resetFeudAnswer', handlePresenterResetFeudAnswer);
+    on('presenter:revealAllFeudAnswers', handlePresenterRevealAllFeudAnswers);
+    on('presenter:kick', handlePresenterKick);
 
     // Player events
-    socket.on('player:join', (data) => handlePlayerJoin(socket, io, data));
-    socket.on('player:rejoin', (data) => handlePlayerRejoin(socket, io, data));
-    socket.on('player:answer', (data) => handlePlayerAnswer(socket, io, data));
+    on('player:join', handlePlayerJoin);
+    on('player:rejoin', handlePlayerRejoin);
+    on('player:answer', handlePlayerAnswer);
 
     // Disconnect
     socket.on('disconnect', () => handleDisconnect(socket, io));

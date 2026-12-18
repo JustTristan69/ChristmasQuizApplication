@@ -84,7 +84,10 @@ main{width:min(100%,560px)}.brand{display:flex;align-items:center;justify-conten
 </main>
 <script src="/socket.io/socket.io.js"></script>
 <script>
-const socket = io(location.protocol === 'file:' ? 'http://localhost:3000' : undefined);
+const socket = io(location.protocol === 'file:' ? 'http://localhost:3000' : undefined, {
+  transports: ['polling', 'websocket'],
+  timeout: 15000
+});
 const params = new URLSearchParams(location.search);
 const roomCode = params.get('room') || localStorage.getItem('quiz_roomCode') || 'KERST';
 const savedName = localStorage.getItem('quiz_playerName');
@@ -113,14 +116,14 @@ function join(){
   msg.textContent='Verbinding maken met de quiz…';
   msg.style.color='var(--muted)';
   localStorage.setItem('quiz_playerName', name);
-  socket.emit('player:join',{code:roomCode,name,playerId:savedPlayerId});
   if (joinTimeout) clearTimeout(joinTimeout);
   joinTimeout = setTimeout(() => {
     joinTimeout = null;
     document.getElementById('joinBtn').disabled=false;
-    msg.textContent='Er is geen antwoord van de quiz-server. Controleer je verbinding en probeer het opnieuw.';
+    msg.textContent='De server reageert nog niet. Als dit lang duurt, is de server mogelijk even aan het opstarten; probeer het opnieuw.';
     msg.style.color='#ff9e9e';
-  }, 10000);
+  }, 60000);
+  socket.emit('player:join',{code:roomCode,name,playerId:savedPlayerId});
 }
 document.getElementById('name').addEventListener('keydown',e=>{if(e.key==='Enter')join();});
 socket.on('connect', () => {
@@ -129,18 +132,14 @@ socket.on('connect', () => {
   }
 });
 socket.on('connect_error', ()=>{
-  if (joinTimeout) { clearTimeout(joinTimeout); joinTimeout = null; }
-  document.getElementById('joinBtn').disabled=false;
   const msg = document.getElementById('joinmsg');
-  msg.textContent='Kan geen verbinding maken met de quiz-server. Zorg dat de presentator online is en probeer het opnieuw.';
-  msg.style.color='#ff9e9e';
+  msg.textContent='Verbinden… de server kan even opstarten, wacht even.';
+  msg.style.color='var(--muted)';
 });
 socket.on('connect_timeout', ()=>{
-  if (joinTimeout) { clearTimeout(joinTimeout); joinTimeout = null; }
-  document.getElementById('joinBtn').disabled=false;
   const msg = document.getElementById('joinmsg');
-  msg.textContent='De verbinding met de quiz-server duurt te lang. Probeer het opnieuw.';
-  msg.style.color='#ff9e9e';
+  msg.textContent='Verbinden… de server kan even opstarten, wacht even.';
+  msg.style.color='var(--muted)';
 });
 socket.on('player:joined', d=>{
   if (joinTimeout) { clearTimeout(joinTimeout); joinTimeout = null; }
@@ -148,7 +147,7 @@ socket.on('player:joined', d=>{
   saveState('playing');
   document.getElementById('join').style.display='none';document.getElementById('waiting').style.display='block';document.getElementById('welcomeName').textContent='Welkom, '+d.name+'!';
 });
-socket.on('error', m=>{document.getElementById('joinBtn').disabled=false;document.getElementById('joinmsg').textContent=m;});
+socket.on('error', m=>{ if (joinTimeout) { clearTimeout(joinTimeout); joinTimeout = null; } document.getElementById('joinBtn').disabled=false; document.getElementById('joinmsg').textContent=m;});
 function setQuestionPhoto(url){
   const wrap=document.getElementById('photoWrap'), img=document.getElementById('questionPhoto');
   if(url){ img.src=url; wrap.style.display='block'; }
