@@ -87,6 +87,7 @@ function broadcastQuestion(room, io) {
     photoLeft: q.photoLeft || undefined,
     photoRight: q.photoRight || undefined,
     sideLabels: q.sideLabels === true ? true : undefined,
+    photoLabels: q.photoLabels || undefined,
     audio: q.audio || undefined,
     roundIndex: room.roundIndex,
     roundName: round.name,
@@ -133,6 +134,7 @@ function questionRevealPayload(q) {
     photoLeft: q.photoLeft || undefined,
     photoRight: q.photoRight || undefined,
     sideLabels: q.sideLabels === true ? true : undefined,
+    photoLabels: q.photoLabels || undefined,
     answerPhoto: q.answerPhoto || undefined
   };
 }
@@ -471,6 +473,15 @@ function handlePlayerAnswer(socket, io, { code, answerIndex, answerText }) {
   // Don't auto-reveal - wait for presenter to click "Toon antwoord"
 }
 
+// Presenter presses "Onthul de eindstand": every player gets the signal to start the same reveal animation.
+function handlePresenterStartFinale(socket, io, { code }) {
+  const room = roomManager.getRoom(code);
+  if (!room || room.presenter !== socket.id) return;
+  if (room.state !== 'finished') return;
+  room.finaleStarted = true;
+  io.to(room.code).emit('finale:start', { leaderboard: leaderboard(room) });
+}
+
 // Presenter judges an open question answer: award points if correct, reject otherwise.
 function handlePresenterJudgeOpen(socket, io, { code, playerId, correct }) {
   const room = roomManager.getRoom(code);
@@ -532,6 +543,7 @@ module.exports = {
   handlePresenterPrevFeudQuestion,
   handlePresenterKick,
   handlePresenterJudgeOpen,
+  handlePresenterStartFinale,
   handlePlayerAnswer,
   handleDisconnect
 };

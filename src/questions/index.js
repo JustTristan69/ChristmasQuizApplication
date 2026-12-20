@@ -72,10 +72,16 @@ function loadRound(dir) {
       q.photoLeft = left.url;
       q.photoRight = right.url;
       q.photo = left.url; // fallback for older clients
-      // Only "welke foto is echt?" questions get the Links/Rechts labels under the photos.
-      q.sideLabels = options.length === 2
-        && options[0].toLowerCase() === 'links'
-        && options[1].toLowerCase() === 'rechts';
+      // Only "welke foto is echt?" questions get the Boven/Onder labels under the photos.
+      // (Older data used Links/Rechts; accept both.)
+      const twoLabelOptions = options.length === 2 && (
+        (options[0].toLowerCase() === 'boven' && options[1].toLowerCase() === 'onder') ||
+        (options[0].toLowerCase() === 'links' && options[1].toLowerCase() === 'rechts')
+      );
+      q.sideLabels = twoLabelOptions;
+      if (twoLabelOptions) {
+        q.photoLabels = [options[0], options[1]];
+      }
     } else {
       if (left || right) throw new Error(`Two-photo question needs both asset_left and asset_right in ${questionsFile} line ${line}`);
       if (single) {

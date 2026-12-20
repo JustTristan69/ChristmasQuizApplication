@@ -26,14 +26,17 @@ h1,h2,h3,p{margin-top:0}h1{font-size:clamp(25px,4vw,38px);margin:0;letter-spacin
 .feud-answer.revealed{animation:feudPop .45s cubic-bezier(.175,.885,.32,1.275)}.feud-answer.revealed .feud-text{animation:feudGlow 1.2s ease-out}
 @keyframes feudPop{0%{transform:scale(.86);opacity:.4}60%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
 @keyframes feudGlow{0%{text-shadow:0 0 22px rgba(246,200,95,.95)}100%{text-shadow:0 0 0 rgba(246,200,95,0)}}
-.photo-pair-host{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0 18px}
+.photo-pair-host{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0 18px;align-items:start}
 .photo-pair-host figure{margin:0;min-width:0;display:flex;flex-direction:column;gap:8px}
-.photo-pair-host img{width:100%;height:auto;max-height:none;object-fit:contain;border-radius:16px;border:1px solid var(--line);background:#0d2b3e}
+/* Presentator: foto's mogen inkorten (vullen de tegel, geen volledige foto nodig). */
+.photo-pair-host img{width:100%;height:clamp(160px,26vh,280px);object-fit:cover;object-position:center 25%;border-radius:16px;border:1px solid var(--line);background:#0d2b3e}
 .photo-pair-host figcaption{text-align:center;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:2px;color:var(--gold)}
 .photo-pair-host.no-labels figcaption{display:none}
+.photo-pair-host.boven-onder{grid-template-columns:1fr;max-width:460px;margin-left:auto;margin-right:auto}
+.photo-pair-host.boven-onder img{height:clamp(150px,24vh,260px)}
 .answer-photo-host{margin:14px 0 18px;text-align:center}
 .answer-photo-host .eyebrow{margin-bottom:8px}
-.answer-photo-host img{max-width:100%;height:auto;max-height:none;object-fit:contain;border-radius:16px;border:1px solid rgba(112,214,155,.55);box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.answer-photo-host img{max-width:100%;width:auto;max-height:46vh;object-fit:contain;border-radius:16px;border:1px solid rgba(112,214,155,.55);box-shadow:0 18px 50px rgba(0,0,0,.35)}
 .open-panel{margin:16px 0 20px;padding:18px;border:1px solid rgba(246,200,95,.25);border-radius:16px;background:rgba(246,200,95,.06)}
 .open-panel .hint{margin:0 0 12px}
 .open-answers{display:flex;flex-direction:column;gap:8px}
@@ -175,10 +178,10 @@ h1,h2,h3,p{margin-top:0}h1{font-size:clamp(25px,4vw,38px);margin:0;letter-spacin
         <audio id="audioPlayer" controls preload="metadata" style="width:100%"></audio>
         <p id="audioMessage" class="audio-message">Fragment geladen. Speel 10 tot 15 seconden af voor de deelnemers.</p>
       </div>
-      <div id="photoHost" style="display:none;margin:14px 0 18px;text-align:center"><img id="questionPhotoPresenter" alt="Foto bij de vraag" style="max-width:100%;height:auto;max-height:none;object-fit:contain;border-radius:16px;border:1px solid var(--line)"></div>
+      <div id="photoHost" style="display:none;margin:14px 0 18px;text-align:center"><img id="questionPhotoPresenter" alt="Foto bij de vraag" style="max-width:100%;max-height:46vh;width:auto;object-fit:contain;border-radius:16px;border:1px solid var(--line)"></div>
       <div id="photoPairHost" class="photo-pair-host" style="display:none">
-        <figure><img id="photoLeftPresenter" alt="Linkerfoto"><figcaption>Links</figcaption></figure>
-        <figure><img id="photoRightPresenter" alt="Rechterfoto"><figcaption>Rechts</figcaption></figure>
+        <figure><img id="photoLeftPresenter" alt="Bovenste foto"><figcaption id="photoLabelLeftPresenter">Boven</figcaption></figure>
+        <figure><img id="photoRightPresenter" alt="Onderste foto"><figcaption id="photoLabelRightPresenter">Onder</figcaption></figure>
       </div>
       <div id="answerPhotoHost" class="answer-photo-host" style="display:none">
         <p class="eyebrow" id="answerPhotoLabel">De originele foto</p>
@@ -467,13 +470,21 @@ function setPresenterPhoto(url){
   if(url){ img.src=url; host.style.display='block'; }
   else { img.removeAttribute('src'); host.style.display='none'; }
 }
-function setPresenterPhotoPair(left, right, showLabels){
+function setPresenterPhotoPair(left, right, showLabels, labels){
   const host=document.getElementById('photoPairHost');
   if(left && right){
     document.getElementById('photoLeftPresenter').src=left;
     document.getElementById('photoRightPresenter').src=right;
-    // Only "welke foto is echt?" questions show the Links/Rechts captions under the photos.
+    // Only "welke foto is echt?" questions show the Boven/Onder captions under the photos.
     host.classList.toggle('no-labels', !showLabels);
+    // Boven/Onder: foto's onder elkaar (presentator); zonder labels: naast elkaar, ingekort.
+    const isBovenOnder = showLabels && labels && labels[0] && labels[1] && labels[0].toLowerCase() !== 'links';
+    host.classList.toggle('boven-onder', !!isBovenOnder);
+    if (showLabels) {
+      const labL=document.getElementById('photoLabelLeftPresenter'), labR=document.getElementById('photoLabelRightPresenter');
+      if (labL) labL.textContent = (labels && labels[0]) || 'Boven';
+      if (labR) labR.textContent = (labels && labels[1]) || 'Onder';
+    }
     host.style.display='grid';
   } else { host.style.display='none'; }
 }
@@ -510,7 +521,7 @@ function renderOpenPanel(players){
 function setupPresenterQuestion(d){
   currentQuestionType = d.type || 'mc';
   currentOpenAnswer = d.openAnswer || '';
-  if (d.photoLeft && d.photoRight) { setPresenterPhoto(null); setPresenterPhotoPair(d.photoLeft, d.photoRight, d.sideLabels === true); }
+  if (d.photoLeft && d.photoRight) { setPresenterPhoto(null); setPresenterPhotoPair(d.photoLeft, d.photoRight, d.sideLabels === true, d.photoLabels); }
   else { setPresenterPhotoPair(null, null); setPresenterPhoto(d.photo); }
   const opts = document.getElementById('options'); opts.innerHTML = '';
   const isOpen = currentQuestionType === 'open';
@@ -724,7 +735,12 @@ function frRenderIntro(){
   );
   const btn = frEl('button', 'fr-press', '🎬 Onthul de eindstand');
   btn.id = 'frStartBtn';
-  btn.onclick = () => { btn.disabled = true; frStartCountdown(); };
+  btn.onclick = () => {
+    btn.disabled = true;
+    // Signal all players to start the same reveal animation at the same moment.
+    if (code) socket.emit('presenter:startFinale', { code });
+    frStartCountdown();
+  };
   const hint = frEl('p', 'fr-hint', '1 speler? Dan krijg je een welverdiende eerbetoon. Zit er alsof je ernaast staat! 😄');
   el.append(btn, hint);
   s.stage.innerHTML = '';

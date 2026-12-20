@@ -86,6 +86,7 @@ function handlePlayerRejoin(socket, io, { code, playerId, socketId }) {
       photoLeft: q.photoLeft || undefined,
       photoRight: q.photoRight || undefined,
       sideLabels: q.sideLabels === true ? true : undefined,
+      photoLabels: q.photoLabels || undefined,
       answerPhoto: room.state === 'reveal' ? (q.answerPhoto || undefined) : undefined,
       correctIndex: room.state === 'reveal' ? q.correctIndex : undefined,
       answeredIndex,

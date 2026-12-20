@@ -15,9 +15,8 @@ main{width:min(100%,560px)}.brand{display:flex;align-items:center;justify-conten
 .photo-pair-item img{width:100%;height:auto;max-height:none;object-fit:contain;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:#0d2b3e;display:block}
 .photo-pair-item figcaption{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--gold)}
 .photo-pair.no-labels figcaption{display:none}
-/* Op smalle (telefoon)schermen de twee foto's onder elkaar zodat je ze goed kunt zien. */
-@media(max-width:560px){.photo-pair{grid-template-columns:1fr;gap:10px}}
-.photo-pair-item img{width:100%;height:auto}
+/* De twee foto's staan altijd boven/onder elkaar (past bij "Boven"/"Onder"). */
+.photo-pair{grid-template-columns:1fr;gap:12px}
 .answer-photo{margin:0 0 14px;text-align:center}
 .answer-photo img{max-width:100%;height:auto;max-height:none;object-fit:contain;border-radius:14px;border:1px solid rgba(112,214,155,.5);cursor:zoom-in;display:block;margin:0 auto}
 .question-quote{margin:0 0 18px;padding:18px 20px;border-radius:16px;background:rgba(246,200,95,.08);border:1px solid rgba(246,200,95,.28);font-size:clamp(19px,5.2vw,26px);font-weight:800;line-height:1.3;color:#fff6d8;text-align:center;overflow-wrap:anywhere}
@@ -61,6 +60,17 @@ main{width:min(100%,560px)}.brand{display:flex;align-items:center;justify-conten
 .fp-other .fp-name{flex:1 1 auto;min-width:0;font-weight:750;font-size:15px;overflow-wrap:anywhere;word-break:break-word;line-height:1.3}
 .fp-other .fp-score{flex:0 0 auto;font-weight:900;color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}
 .final-hero.big-pop{animation:fcPop .8s cubic-bezier(.175,.885,.32,1.275) both}
+.final-cast{width:100%;display:flex;flex-direction:column;gap:8px;margin-top:14px;transition:opacity .55s ease,transform .65s ease}
+.final-cast.leave{opacity:0;transform:scale(1.15)}
+.final-cast-card{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;opacity:0;transform:translateX(-30px) scale(.95);transition:opacity .4s ease,transform .45s cubic-bezier(.2,.8,.2,1)}
+.final-cast-card.in{opacity:1;transform:none}
+.final-cast-card .fc-pos{flex:0 0 auto;min-width:1.8em;height:1.8em;display:grid;place-items:center;border-radius:9px;background:rgba(255,255,255,.08);color:var(--muted);font-weight:900}
+.final-cast-card .fc-name{flex:1 1 auto;min-width:0;font-weight:800;overflow-wrap:anywhere;word-break:break-word;line-height:1.25}
+.final-cast-card .fc-score{flex:0 0 auto;color:var(--muted);font-weight:900;white-space:nowrap}
+.fp-drumroll{position:fixed;inset:0;z-index:25;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;background:radial-gradient(ellipse at 50% 40%,rgba(246,200,95,.18),rgba(5,13,11,.94) 62%);opacity:0;transition:opacity .35s ease}
+.fp-drumroll.show{opacity:1}
+.fp-drumroll.leave{opacity:0}
+.fp-drumroll h2{font-size:clamp(22px,6vw,30px);margin:0;font-weight:900}
 .final-firework{position:fixed;z-index:160;pointer-events:none;animation:ffWk 1.6s ease-out both;text-shadow:0 0 16px rgba(246,200,95,.8)}
 @keyframes ffWk{0%{transform:scale(.2) translateY(20px);opacity:0}25%{transform:scale(1.25) translateY(0);opacity:1}100%{transform:scale(1.8) translateY(-40px);opacity:0}}
 @keyframes finalFade{from{opacity:0}to{opacity:1}}
@@ -99,8 +109,8 @@ main{width:min(100%,560px)}.brand{display:flex;align-items:center;justify-conten
     <div id="questionQuote" class="question-quote" style="display:none"></div>
     <div id="photoWrap" style="display:none"><img id="questionPhoto" class="question-photo" alt="Foto bij de vraag"></div>
     <div id="photoPair" class="photo-pair" style="display:none">
-      <figure class="photo-pair-item"><img id="photoLeft" alt="Linkerfoto"><figcaption>Links</figcaption></figure>
-      <figure class="photo-pair-item"><img id="photoRight" alt="Rechterfoto"><figcaption>Rechts</figcaption></figure>
+      <figure class="photo-pair-item"><img id="photoLeft" alt="Bovenste foto"><figcaption id="photoLabelLeft">Boven</figcaption></figure>
+      <figure class="photo-pair-item"><img id="photoRight" alt="Onderste foto"><figcaption id="photoLabelRight">Onder</figcaption></figure>
     </div>
 
     <div class="options" id="options"></div>
@@ -262,12 +272,17 @@ function setQuestionPhoto(url){
   if(url){ img.src=url; wrap.style.display='block'; }
   else { img.removeAttribute('src'); wrap.style.display='none'; }
 }
-function setPhotoPair(left, right, showLabels){
+function setPhotoPair(left, right, showLabels, labels){
   const pair=document.getElementById('photoPair'), l=document.getElementById('photoLeft'), r=document.getElementById('photoRight');
   if(left && right){
     l.src=left; r.src=right; pair.style.display='grid';
-    // Only "welke foto is echt?" questions show the Links/Rechts captions under the photos.
+    // Only "welke foto is echt?" questions show the Boven/Onder captions under the photos.
     pair.classList.toggle('no-labels', !showLabels);
+    if (showLabels) {
+      const labL=document.getElementById('photoLabelLeft'), labR=document.getElementById('photoLabelRight');
+      if (labL) labL.textContent = (labels && labels[0]) || 'Boven';
+      if (labR) labR.textContent = (labels && labels[1]) || 'Onder';
+    }
     const big=(src)=>{ const im=document.getElementById('photoZoomImg'); im.src=src; document.getElementById('photoZoom').style.display='flex'; };
     l.onclick=()=>big(left); r.onclick=()=>big(right);
   } else { pair.style.display='none'; }
@@ -275,7 +290,7 @@ function setPhotoPair(left, right, showLabels){
 
 function setupQuestion(d){
   // Photo(s)
-  if(d.photoLeft && d.photoRight){ setQuestionPhoto(null); setPhotoPair(d.photoLeft, d.photoRight, d.sideLabels === true); }
+  if(d.photoLeft && d.photoRight){ setQuestionPhoto(null); setPhotoPair(d.photoLeft, d.photoRight, d.sideLabels === true, d.photoLabels); }
   else { setPhotoPair(null, null); setQuestionPhoto(d.photo); }
   // Ronde 2 ("Wee zit hie te zeivere?"): toon het citaat groot aan de spelers.
   const quoteEl = document.getElementById('questionQuote');
@@ -435,6 +450,12 @@ function showRoundIntro(d){
 }
 socket.on('round:start', d=>showRoundIntro(d));
 function showPlayerLeaderboard(d){
+  if (d.isFinal) {
+    // The final standings are not a list any more: wait for the presenter's reveal (finale:start).
+    hideAllScreens();
+    showFinalWaiting({ leaderboard: d.leaderboard || [] });
+    return;
+  }
   hideAllScreens();
   document.getElementById('roundLeaderboardScreen').style.display='block';
   document.getElementById('plbEyebrow').textContent = d.isFinal ? '🎊 Quiz afgelopen' : '🏆 Tussenstand';
@@ -494,85 +515,141 @@ function finalFireworks(){
 function fpSleep(ms){ return new Promise(r => setTimeout(r, FP_REDUCED ? 0 : ms)); }
 function fpEl(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
 
-socket.on('game:finished', async d=>{
+// The final standings: first a waiting screen (the presenter decides when the reveal starts),
+// then the exact same reveal sequence as the presenter's screen.
+let finalPendingData = null;
+let finalRunning = false;
+function showFinalWaiting(d){
+  finalPendingData = d;
+  finalRunning = false;
+  document.getElementById('finalScreen').style.display = 'block';
+  document.getElementById('finalHero').className = 'final-hero';
+  document.getElementById('finalHero').textContent = '🏆';
+  document.getElementById('finalEyebrow').textContent = '🎊 De quiz is afgelopen';
+  document.getElementById('finalTitle').textContent = 'De eindstand is klaar!';
+  document.getElementById('finalRank').textContent = '';
+  document.getElementById('finalScore').textContent = '';
+  document.getElementById('finalSubtext').textContent = '🎬 De presentator onthult zo de eindstand…';
+  document.getElementById('finalPodium').innerHTML = '';
+  document.getElementById('finalList').innerHTML = '';
+  document.getElementById('finalWait').style.display = 'none';
+}
+socket.on('game:finished', d => {
   // Read the player's ID before clearState() wipes it, otherwise the player's own rank/score/highlight is lost.
   const myId = localStorage.getItem('quiz_playerId');
+  localStorage.setItem('quiz_finalMyId', myId || '');
   clearState();
   hideAllScreens();
-  document.getElementById('finalScreen').style.display='block';
-  const lb = (d.leaderboard || []).slice().sort((a, b) => (b.score || 0) - (a.score || 0));
+  showFinalWaiting(d);
+});
+
+// The presenter pressed "Onthul de eindstand" -> run the reveal at the same time on every phone.
+socket.on('finale:start', d => {
+  const data = (d && d.leaderboard) ? d : finalPendingData;
+  if (!data) return;
+  if (finalRunning) return;
+  finalRunning = true;
+  runFinaleReveal(data.leaderboard || []).finally(() => { finalRunning = false; });
+});
+
+async function runFinaleReveal(leaderboard){
+  const myId = localStorage.getItem('quiz_finalMyId') || localStorage.getItem('quiz_playerId');
+  const lb = (leaderboard || []).slice().sort((a, b) => (b.score || 0) - (a.score || 0));
   const myPos = lb.findIndex(p => p.persistentId === myId);
   const me = myPos >= 0 ? lb[myPos] : {};
   const rank = myPos >= 0 ? myPos + 1 : 0;
   const hero = document.getElementById('finalHero');
-  const medals = ['🥇','🥈','🥉'];
   const podiumEl = document.getElementById('finalPodium');
   const listEl = document.getElementById('finalList');
   podiumEl.innerHTML = ''; listEl.innerHTML = '';
   const waitEl = document.getElementById('finalWait');
   waitEl.style.display = 'none';
 
-  // --- Step 1: the drumroll (3-2-1) before anything is revealed ---
+  // --- Step 1: countdown 3-2-1 GO (same as presenter) ---
   if (!FP_REDUCED) {
-    hero.textContent = '3';
+    let n = 3;
     hero.className = 'final-hero';
-    document.getElementById('finalEyebrow').textContent = '🎬 De eindstand komt eraan…';
-    document.getElementById('finalTitle').textContent = 'Spanning ten top!';
+    hero.textContent = String(n);
+    document.getElementById('finalEyebrow').textContent = 'De eindstand komt eraan…';
+    document.getElementById('finalTitle').textContent = 'De eindstand';
     document.getElementById('finalRank').textContent = '';
     document.getElementById('finalScore').textContent = '';
     document.getElementById('finalSubtext').textContent = '';
-    for (let n = 2; n >= 1; n--) {
-      await fpSleep(750);
+    for (let i = 0; i < 3; i++) {
       hero.textContent = String(n);
-      hero.style.animation = 'none'; void hero.offsetWidth; hero.style.animation = 'finalBeat .7s ease-in-out';
+      hero.style.animation = 'none'; void hero.offsetWidth; hero.style.animation = 'finalBeat .9s ease-in-out';
+      await fpSleep(850);
+      n--;
     }
-    await fpSleep(750);
-    hero.textContent = '🏆';
+    hero.textContent = 'GO! 🤶';
+    await fpSleep(650);
   }
 
-  // --- Step 2: YOUR place, revealed big ---
-  hero.className = 'final-hero' + (rank === 1 ? ' winner' : '');
-  hero.textContent = rank === 1 ? '🏆' : (rank === 2 ? '🥈' : (rank === 3 ? '🥉' : '🎄'));
-  document.getElementById('finalEyebrow').textContent = '🎊 De quiz is afgelopen';
-  document.getElementById('finalTitle').textContent = rank === 1 ? '🎉 Je bent de winnaar!' : '🎊 Jouw eindresultaat!';
-  document.getElementById('finalRank').textContent = rank ? ('Plaats ' + rank + ' van ' + lb.length) : '';
-  document.getElementById('finalScore').textContent = (me.score || 0) + ' pt';
-  document.getElementById('finalSubtext').textContent = rank === 1 ? 'Geweldig gespeeld — een welverdiende overwinning! 🎄' : (rank === 2 ? 'Knap tweede! Net niet de eerste plaats. 🎄' : (rank === 3 ? 'Mooi op het podium, derde plaats! 🎄' : 'Bedankt voor het meedoen! 🎄'));
-  if (rank === 1) { finalConfetti(90); finalFireworks(); }
-  if (!lb.length) { document.getElementById('finalWait').style.display = 'block'; return; }
-  await fpSleep(900);
+  // --- Step 2: the mystery line-up (all names, score hidden) ---
+  document.getElementById('finalEyebrow').textContent = 'De spanning stijgt…';
+  document.getElementById('finalTitle').textContent = 'De deelnemers';
+  document.getElementById('finalSubtext').textContent = 'Wie gaat er met de eer strijken?';
+  hero.textContent = '🏆';
+  const cast = fpEl('div', 'final-cast');
+  listEl.appendChild(cast);
+  lb.forEach((p) => {
+    const card = fpEl('div', 'final-cast-card in');
+    card.append(fpEl('span', 'fc-pos', '?'), fpEl('span', 'fc-name', p.name + ' 🎄'), fpEl('span', 'fc-score', '? pt'));
+    cast.appendChild(card);
+  });
+  await fpSleep(Math.min(1800, 900 + lb.length * 80));
+  cast.classList.add('leave');
+  await fpSleep(650);
+  listEl.innerHTML = '';
+  document.getElementById('finalSubtext').textContent = '';
 
   // --- Step 3: the top 3 podium (1st in the middle), revealed one by one ---
   const top = lb.slice(0, 3);
   const rest = lb.slice(3);
   const isMine = (p) => !!(myId && p && p.persistentId && p.persistentId === myId);
-  const revealPodium = async () => {
-    const podium = fpEl('div', 'final-podium-grid' + (top.length === 2 ? ' cols-2' : ''));
-    const slot = (cls, medal, place, p) => {
-      const s = fpEl('div', 'fp-slot ' + cls + (isMine(p) ? ' mine' : ''));
-      s.append(fpEl('div', 'fp-medal', medal), fpEl('div', 'fp-name', p.name + ' 🎄'), fpEl('div', 'fp-score', (p.score || 0) + ' pt'), fpEl('div', 'fp-place', place));
-      return s;
-    };
-    if (top.length >= 3) {
-      podium.append(slot('p3', '🥉', '3e', top[2]), slot('p1', '👑', '1e', top[0]), slot('p2', '🥈', '2e', top[1]));
-    } else {
-      podium.append(slot('p1', '👑', '1e', top[0]), slot('p2', '🥈', '2e', top[1]));
-    }
-    podiumEl.appendChild(podium);
-    const slots = [...podium.children];
-    // reveal 3rd, then 2nd, then 1st
-    const order = slots.slice().sort((a, b) => {
-      const rankOf = (el) => el.classList.contains('p1') ? 3 : (el.classList.contains('p2') ? 2 : 1);
-      return rankOf(a) - rankOf(b);
-    });
-    for (const el of order) {
-      el.classList.add('in');
-      if (el.classList.contains('p1')) { finalConfetti(120); finalFireworks(); }
-      await fpSleep(el.classList.contains('p1') ? 900 : 550);
-    }
+  if (lb.length === 1) {
+    // Only one player: same single-champion screen as the presenter (no podium).
+    const p = lb[0];
+    hero.className = 'final-hero winner';
+    hero.textContent = '🏆';
+    document.getElementById('finalEyebrow').textContent = 'En de winnaar is…';
+    document.getElementById('finalTitle').textContent = 'De kampioen! 🎉';
+    document.getElementById('finalSubtext').textContent = p.name + ' 🎄 — ' + (p.score || 0) + ' punten';
+    finalConfetti(90); finalFireworks();
+    waitEl.style.display = 'block';
+    return;
+  }
+  const podium = fpEl('div', 'final-podium-grid' + (top.length === 2 ? ' cols-2' : ''));
+  const slot = (cls, medal, place, p) => {
+    const s = fpEl('div', 'fp-slot ' + cls + (isMine(p) ? ' mine' : ''));
+    s.append(fpEl('div', 'fp-medal', medal), fpEl('div', 'fp-name', p.name + ' 🎄'), fpEl('div', 'fp-score', (p.score || 0) + ' pt'), fpEl('div', 'fp-place', place));
+    return s;
   };
-  await revealPodium();
+  if (top.length >= 3) {
+    podium.append(slot('p3', '🥉', '3e', top[2]), slot('p1', '👑', '1e', top[0]), slot('p2', '🥈', '2e', top[1]));
+  } else {
+    podium.append(slot('p1', '👑', '1e', top[0]), slot('p2', '🥈', '2e', top[1]));
+  }
+  podiumEl.appendChild(podium);
+  const slots = [...podium.children];
+  const order = slots.slice().sort((a, b) => {
+    const rankOf = (el) => el.classList.contains('p1') ? 3 : (el.classList.contains('p2') ? 2 : 1);
+    return rankOf(a) - rankOf(b);
+  });
   await fpSleep(500);
+  for (const el of order) {
+    const isWinner = el.classList.contains('p1');
+    el.classList.add('in');
+    if (isWinner) {
+      // drumroll before the champion, just like the presenter
+      await fpDrumroll();
+      await fpChampionHeader(lb[0]);
+      await fpSleep(2000);
+    } else {
+      await fpSleep(1000);
+    }
+  }
+  await fpSleep(400);
 
   // --- Step 4: everyone else, from the bottom up ---
   rest.forEach((p, i) => {
@@ -588,7 +665,47 @@ socket.on('game:finished', async d=>{
     await fpSleep(140);
   }
   waitEl.style.display = 'block';
-});
+}
+
+// Drumroll overlay (3-2-1 -> 🏆) - same look as the presenter's.
+function fpDrumroll(){
+  return new Promise(resolve => {
+    if (FP_REDUCED) { resolve(); return; }
+    const veil = fpEl('div', 'fp-drumroll');
+    const label = fpEl('p', 'final-eyebrow', 'En de nummer één is…');
+    const count = fpEl('div', 'final-hero', '3');
+    const title = fpEl('h2', '', 'De spanning is te snijden…');
+    title.style.background = 'linear-gradient(135deg,#fff6d8,#f6d477 45%,#e9a943)'; title.style.webkitBackgroundClip = 'text'; title.style.backgroundClip = 'text'; title.style.color = 'transparent';
+    veil.append(title, label, count);
+    document.getElementById('finalScreen').appendChild(veil);
+    requestAnimationFrame(() => veil.classList.add('show'));
+    let n = 3;
+    const tick = () => {
+      n--;
+      if (n > 0) {
+        count.textContent = String(n);
+        count.style.animation = 'none'; void count.offsetWidth; count.style.animation = 'finalBeat .9s ease-in-out';
+        setTimeout(tick, 780);
+      } else {
+        count.textContent = '🏆';
+        setTimeout(() => { veil.classList.add('leave'); setTimeout(() => { veil.remove(); resolve(); }, 450); }, 420);
+      }
+    };
+    setTimeout(tick, 780);
+  });
+}
+
+// Champion header: celebration on the phone too (confetti + fireworks) and the winner named.
+async function fpChampionHeader(champion){
+  finalConfetti(120); finalFireworks();
+  const hero = document.getElementById('finalHero');
+  hero.className = 'final-hero winner';
+  hero.textContent = '🏆';
+  document.getElementById('finalEyebrow').textContent = 'En de kampioen is…';
+  document.getElementById('finalTitle').textContent = '🎉 ' + champion.name + ' 🎄';
+  document.getElementById('finalSubtext').textContent = (champion.score || 0) + ' punten — de winnaar van de kerstquiz!';
+  await fpSleep(300);
+}
 let feudAnswersP = [];
 socket.on('feud:question', d=>{
   hideAllScreens();
@@ -691,7 +808,10 @@ socket.on('player:rejoined', d=>{
     feudAnswersP = (d.feud && d.feud.answers) || [];
     renderFeudAnswersP();
     if (d.players) { feudPlayersP = d.players; renderFeudStandingsP(d.players); }
-  } else if (d.state === 'roundEnd' || d.state === 'finished') {
+  } else if (d.state === 'finished') {
+    hideAllScreens();
+    showFinalWaiting({ leaderboard: d.leaderboard || [] });
+  } else if (d.state === 'roundEnd') {
     showPlayerLeaderboard(d);
   }
 });

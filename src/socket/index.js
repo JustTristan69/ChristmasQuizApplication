@@ -12,6 +12,7 @@ const {
   handlePresenterPrevFeudQuestion,
   handlePresenterKick,  
   handlePresenterJudgeOpen,
+  handlePresenterStartFinale,
   handlePlayerAnswer, 
   handleDisconnect 
 } = require('./game');
@@ -50,6 +51,7 @@ function setupSocketHandlers(io) {
     on('presenter:prevFeudQuestion', handlePresenterPrevFeudQuestion);
     on('presenter:kick', handlePresenterKick);
     on('presenter:judgeOpen', handlePresenterJudgeOpen);
+    on('presenter:startFinale', handlePresenterStartFinale);
 
     // Player events
     on('player:join', handlePlayerJoin);
