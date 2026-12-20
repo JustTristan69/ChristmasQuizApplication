@@ -23,6 +23,78 @@ h1,h2,h3,p{margin-top:0}h1{font-size:clamp(25px,4vw,38px);margin:0;letter-spacin
 .auth-card .error{color:#ff9e9e;min-height:22px;margin:12px 0 0;font-size:14px}
 .feud-answer{display:flex;flex-direction:column;gap:8px;background:rgba(255,255,255,.055);border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}.feud-answer.revealed{border-color:rgba(112,214,155,.55);background:rgba(54,159,103,.16)}.feud-answer.hidden{border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.04)}.feud-num{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:800}.feud-text{font-size:18px;font-weight:700;min-height:1.4em}.feud-text.hidden{color:transparent;background:linear-gradient(90deg,#3a5a4a,#2d4a3e,#3a5a4a);background-size:200% 100%;animation:shimmer 2s infinite;-webkit-background-clip:text}.feud-team{font-size:12px;font-weight:700;color:var(--gold)}.feud-team-none{color:var(--muted);font-style:italic}.feud-reveal{padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.08);color:white;font-weight:700;cursor:pointer;font-size:13px}.feud-reveal:disabled{opacity:.5;cursor:not-allowed}.feud-reveal.revealed{background:rgba(112,214,155,.2);border-color:rgba(112,214,155,.5);cursor:default}.feud-team-select{width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:white;font-size:13px;margin-top:4px}.feud-reset{padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.08);color:#ff9e9e;font-weight:700;cursor:pointer;font-size:12px;margin-left:8px}.feud-reset:hover{background:rgba(255,158,158,.15)}.feud-reset:disabled{opacity:.5;cursor:not-allowed}.feud-answer.preview{border-style:dashed;border-color:rgba(255,255,255,.22)}.feud-text.preview{font-style:italic;opacity:0.85}@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
 </style>
+<style>
+/* ===== Spectaculaire eindstand (alleen na de laatste ronde) ===== */
+.final-reveal{position:fixed;inset:0;z-index:200;overflow-y:auto;background:radial-gradient(ellipse at 50% -10%,rgba(246,200,95,.20),transparent 55%),radial-gradient(ellipse at 0% 100%,rgba(233,69,96,.16),transparent 48%),linear-gradient(160deg,#050d0b,#0b1f1c 55%,#0d1522);padding:clamp(16px,3vw,40px);animation:frFadeIn .5s ease-out both}
+.final-reveal .fr-inner{min-height:100%;max-width:1120px;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;z-index:1}
+.fr-eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:3px;font-weight:800;color:var(--gold);margin:0 0 6px}
+.fr-title{font-size:clamp(28px,5vw,56px);line-height:1.1;letter-spacing:-1.5px;margin:0 0 10px;background:linear-gradient(135deg,#fff6d8,#f6d477 45%,#e9a943);-webkit-background-clip:text;background-clip:text;color:transparent}
+.fr-sub{color:var(--muted);font-size:clamp(14px,2vw,18px);line-height:1.5;max-width:560px;margin:0 0 18px}
+.fr-big{font-size:clamp(46px,11vw,110px);line-height:1;margin:0 0 8px;filter:drop-shadow(0 0 30px rgba(246,200,95,.55));animation:frPulse 1.6s ease-in-out infinite}
+.fr-press{margin-top:clamp(18px,4vh,40px);padding:15px 30px;border:0;border-radius:14px;background:linear-gradient(135deg,#f6d477,#e9a943);color:#26321e;font-size:17px;font-weight:850;cursor:pointer;box-shadow:0 10px 30px rgba(233,169,67,.3);transition:transform .18s,filter .18s}
+.fr-press:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.fr-press:disabled{opacity:.5;cursor:default;filter:none;transform:none}
+.fr-hint{color:var(--muted);font-size:13px;margin:12px 0 0}
+.fr-cast{width:100%;display:flex;flex-direction:column;gap:10px;max-width:760px;margin:0 auto}
+.fr-card{display:flex;align-items:center;gap:14px;min-width:0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:14px 18px;text-align:left;opacity:0;transform:translateX(-60px) scale(.92);transition:opacity .45s cubic-bezier(.2,.8,.2,1),transform .55s cubic-bezier(.2,.8,.2,1)}
+.fr-card.in{opacity:1;transform:none}
+.fr-card.active{border-color:rgba(246,200,95,.75);background:rgba(246,200,95,.12);box-shadow:0 0 38px rgba(246,200,95,.28)}
+.fr-card .fr-pos{flex:0 0 auto;min-width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:22px;font-weight:900;background:rgba(255,255,255,.08);color:var(--gold)}
+.fr-card .fr-name{flex:1 1 auto;min-width:0;font-size:clamp(18px,2.4vw,26px);font-weight:850;line-height:1.2;overflow-wrap:anywhere;word-break:break-word}
+.fr-card .fr-score{flex:0 0 auto;font-size:clamp(20px,2.6vw,30px);font-weight:900;color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}
+.fr-card .fr-next{flex:0 0 auto;font-size:12px;color:var(--muted);font-weight:800;letter-spacing:1px;text-transform:uppercase;opacity:0;transition:opacity .3s}
+.fr-card.active .fr-next{opacity:.9}
+.fr-podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.6vw,20px);align-items:end;max-width:900px;margin:0 auto;width:100%;opacity:0;transform:scale(.8);transition:opacity .6s ease,transform .7s cubic-bezier(.175,.885,.32,1.275)}
+.fr-podium.show{opacity:1;transform:none}
+.fr-pod{min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:clamp(14px,2vw,26px) clamp(8px,1.4vw,18px);position:relative;overflow:hidden}
+.fr-pod .fr-pod-medal{font-size:clamp(34px,6vw,64px);line-height:1}
+.fr-pod .fr-pod-name{font-size:clamp(16px,2.2vw,26px);font-weight:850;line-height:1.2;max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+.fr-pod .fr-pod-score{font-size:clamp(20px,3vw,38px);font-weight:900;color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}
+.fr-pod .fr-pod-place{font-size:12px;text-transform:uppercase;letter-spacing:2px;color:var(--muted);font-weight:800}
+.fr-pod.p2{min-height:clamp(190px,24vh,290px);border-color:rgba(192,200,214,.45);background:linear-gradient(180deg,rgba(200,210,225,.18),rgba(200,210,225,.04));opacity:0;transform:translateY(34px);transition:opacity .5s ease,transform .55s cubic-bezier(.2,.8,.2,1)}
+.fr-pod.p3{min-height:clamp(160px,20vh,240px);border-color:rgba(205,140,80,.5);background:linear-gradient(180deg,rgba(205,140,80,.20),rgba(205,140,80,.04));opacity:0;transform:translateY(34px);transition:opacity .5s ease,transform .55s cubic-bezier(.2,.8,.2,1)}
+.fr-pod.p2.pop,.fr-pod.p3.pop{opacity:1;transform:none}
+.fr-pod.p1{min-height:clamp(220px,30vh,360px);border-color:rgba(246,200,95,.8);background:linear-gradient(180deg,rgba(246,200,95,.32),rgba(246,200,95,.06));box-shadow:0 22px 70px rgba(246,200,95,.28);transform:scale(0);opacity:0;transition:transform .8s cubic-bezier(.175,.885,.32,1.275),opacity .6s ease}
+.fr-pod.p1.pop{transform:scale(1);opacity:1}
+.fr-pod.p1:before{content:'';position:absolute;inset:-40% -60%;background:conic-gradient(from 0deg,transparent 0 70%,rgba(255,240,190,.35) 82%,transparent 100%);animation:frSweep 3.2s linear infinite;pointer-events:none}
+.fr-pod.p1 .fr-pod-medal{font-size:clamp(46px,8vw,86px);filter:drop-shadow(0 0 22px rgba(246,200,95,.65))}
+.fr-pod.p1 .fr-pod-score{font-size:clamp(28px,4vw,52px)}
+.fr-crown{font-size:clamp(40px,7vw,76px);line-height:1;margin:0 0 4px;animation:frFloat 2.2s ease-in-out infinite}
+.fr-crown.throw{animation:frDrop 1.1s cubic-bezier(.175,.885,.32,1.275) both}
+.fr-sparkles{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+.fr-spark{position:absolute;top:-12vh;animation-name:frFall;animation-timing-function:linear;animation-fill-mode:both}
+.fr-confetti{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+.fr-conf{position:absolute;top:-5vh;width:10px;height:16px;border-radius:2px;animation-name:frConf;animation-timing-function:linear;animation-fill-mode:both}
+.fr-champion{margin:clamp(6px,1.5vh,18px) 0 clamp(10px,2vh,22px);font-size:clamp(22px,4vw,46px);font-weight:900;line-height:1.15;letter-spacing:-1px;opacity:0;transform:translateY(18px) scale(.9);transition:opacity .5s ease,transform .6s cubic-bezier(.175,.885,.32,1.275)}
+.fr-champion.show{opacity:1;transform:none}
+.fr-final-head{display:flex;flex-direction:column;align-items:center;width:100%}
+.fr-final-wrap{width:100%;display:flex;flex-direction:column;align-items:center}
+.fr-champion .fr-ch-name{background:linear-gradient(135deg,#fff6d8,#f6d477 45%,#e9a943);-webkit-background-clip:text;background-clip:text;color:transparent}
+.fr-champion .fr-ch-sub{display:block;font-size:clamp(13px,1.8vw,18px);letter-spacing:0;color:var(--muted);font-weight:700;margin-top:6px}
+.fr-trophy{font-size:clamp(54px,10vw,110px);line-height:1;margin:0 0 4px;animation:frBounceIn 1s cubic-bezier(.175,.885,.32,1.275) both,frFloat 2.4s 1s ease-in-out infinite}
+.fr-rest{margin:clamp(12px,2vh,26px) 0 0;font-size:13px;text-transform:uppercase;letter-spacing:3px;color:var(--muted);font-weight:800}
+.fr-rest-list{width:100%;max-width:680px;margin:12px auto 0;display:flex;flex-direction:column;gap:8px;text-align:left}
+.fr-rest-row{display:flex;align-items:center;gap:12px;min-width:0;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:10px 14px;opacity:0;transform:translateY(14px);transition:opacity .4s ease,transform .45s ease}
+.fr-rest-row.in{opacity:1;transform:none}
+.fr-rest-row .fr-pos{flex:0 0 auto;min-width:2em;text-align:center;font-weight:900;color:var(--gold);font-size:17px}
+.fr-rest-row .fr-name{flex:1 1 auto;min-width:0;font-weight:750;font-size:17px;overflow-wrap:anywhere;word-break:break-word;line-height:1.3}
+.fr-rest-row .fr-score{flex:0 0 auto;color:var(--gold);font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fr-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:clamp(18px,3vh,34px)}
+.fr-actions button{padding:13px 22px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.08);color:white;font-weight:800;cursor:pointer;font-size:15px}
+.fr-actions button:hover{background:rgba(255,255,255,.14)}
+.fr-actions .fr-close{background:linear-gradient(135deg,#f6d477,#e9a943);color:#26321e;border:0;box-shadow:0 10px 26px rgba(233,169,67,.28)}
+.fr-tie{color:var(--muted);font-size:14px;margin-top:6px}
+@keyframes frFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes frPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes frFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes frDrop{0%{transform:translateY(-120px) rotate(-18deg) scale(.4);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}
+@keyframes frBounceIn{0%{transform:scale(.3) rotate(-8deg);opacity:0}60%{transform:scale(1.12) rotate(2deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes frSweep{to{transform:rotate(360deg)}}
+@keyframes frFall{0%{transform:translateY(-12vh) rotate(0);opacity:0}10%{opacity:1}100%{transform:translateY(112vh) rotate(520deg);opacity:.85}}
+@keyframes frConf{0%{transform:translateY(-8vh) rotate(0) scale(1);opacity:1}100%{transform:translateY(110vh) rotate(900deg) scale(.7);opacity:0}}
+@media(max-width:640px){.fr-podium{grid-template-columns:1fr;align-items:stretch}.fr-pod.p1{order:-1;min-height:0}.fr-pod.p2,.fr-pod.p3{min-height:0}.fr-podium.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.fr-pod .fr-pod-name{font-size:clamp(15px,4.4vw,21px)}}
+@media(prefers-reduced-motion:reduce){.final-reveal,.fr-card,.fr-podium,.fr-pod.p1,.fr-rest-row{transition:none!important;animation:none!important}.fr-card,.fr-podium,.fr-pod.p1,.fr-rest-row{opacity:1!important;transform:none!important}.fr-pod.p1:before,.fr-spark,.fr-conf{display:none}}
+</style>
 </head>
 <body>
 <main>
@@ -80,6 +152,7 @@ h1,h2,h3,p{margin-top:0}h1{font-size:clamp(25px,4vw,38px);margin:0;letter-spacin
       <div id="lbList" class="lb-list"></div>
       <button id="nextRoundBtn" class="primary lb-next" style="display:none">Start volgende ronde 🎄</button>
     </div>
+    <div id="finalReveal" class="final-reveal" style="display:none"></div>
     <div id="roundIntro" class="card" style="display:none;position:fixed;inset:0;z-index:100;margin:0;border-radius:0;padding:20px;background:rgba(9,27,23,.96);backdrop-filter:blur(10px);overflow-y:auto">
       <div style="min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;max-width:640px;margin:0 auto">
         <div style="font-size:64px;line-height:1;margin-bottom:14px" id="introEmoji">🎄</div>
@@ -310,8 +383,10 @@ socket.on('presenter:rejoined', d => {
     const allRevealed = feudAnswers.length > 0 && feudAnswers.every(a => a.revealed);
     document.getElementById('feudRevealAllBtn').style.display = allRevealed ? 'none' : 'inline-block';
     document.getElementById('feudNextBtn').style.display = allRevealed ? 'inline-block' : 'none';
-  } else if (d.state === 'roundEnd' || d.state === 'finished') {
+  } else if (d.state === 'roundEnd') {
     showRoundLeaderboard(d);
+  } else if (d.state === 'finished') {
+    showFinalReveal(d);
   }
 });
 socket.on('lobby:update', d => {
@@ -383,9 +458,11 @@ socket.on('question:reveal', d => {
 });
 function showRoundLeaderboard(d){
   hidePresenterIntro();
+  if (d.isFinal) { showFinalReveal(d); return; }
   const lb = d.leaderboard || [];
   document.getElementById('lobby').style.display='none';
   document.getElementById('game').style.display='none';
+  document.getElementById('finalReveal').style.display='none';
   document.getElementById('roundLeaderboard').style.display='block';
   document.getElementById('lbEyebrow').textContent = d.isFinal ? '🎊 Quiz afgelopen' : '🏆 Tussenstand';
   document.getElementById('lbTitle').textContent = d.isFinal ? 'Eindstand' : 'Stand na ronde '+(d.roundIndex+1);
@@ -417,6 +494,365 @@ function showRoundLeaderboard(d){
   if (!d.isFinal) btn.textContent = 'Start ronde '+(d.roundIndex+2)+' 🎄';
 }
 socket.on('round:leaderboard', d => showRoundLeaderboard(d));
+
+/* ===================== Spectaculaire eindstand ===================== */
+const FR_REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let frState = null;
+let frTimers = [];
+function frSleep(ms){
+  return new Promise(res => {
+    if (FR_REDUCED) { res(); return; }
+    const t = setTimeout(res, ms);
+    frTimers.push(t);
+  });
+}
+function frClearTimers(){ frTimers.forEach(clearTimeout); frTimers = []; }
+function frEl(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+function frCleanEffects(){
+  document.querySelectorAll('.fr-sparkles, .fr-confetti').forEach(e => e.remove());
+}
+function frSparkles(){
+  if (FR_REDUCED) return;
+  frCleanEffects();
+  const box = frEl('div', 'fr-sparkles');
+  const icons = ['✨','⭐','🌟','❄️','🎄','🎁','🔔','💫'];
+  const n = 26;
+  for (let i = 0; i < n; i++) {
+    const s = frEl('span', 'fr-spark', icons[i % icons.length]);
+    s.style.left = (Math.random() * 100).toFixed(1) + 'vw';
+    s.style.fontSize = (14 + Math.random() * 18).toFixed(0) + 'px';
+    s.style.animationDuration = (5 + Math.random() * 6).toFixed(1) + 's';
+    s.style.animationDelay = (-Math.random() * 8).toFixed(1) + 's';
+    box.appendChild(s);
+  }
+  document.body.appendChild(box);
+}
+function frConfettiBurst(count){
+  if (FR_REDUCED) return;
+  const box = frEl('div', 'fr-confetti');
+  const colors = ['#f6c85f','#e9a943','#e94560','#70d69b','#ffffff','#8bd3ff','#ff9ecb'];
+  for (let i = 0; i < count; i++) {
+    const c = frEl('div', 'fr-conf');
+    c.style.left = (Math.random() * 100).toFixed(1) + 'vw';
+    c.style.background = colors[i % colors.length];
+    c.style.width = (6 + Math.random() * 8).toFixed(0) + 'px';
+    c.style.height = (10 + Math.random() * 12).toFixed(0) + 'px';
+    c.style.animationDuration = (2.2 + Math.random() * 2.4).toFixed(2) + 's';
+    c.style.animationDelay = (Math.random() * 0.5).toFixed(2) + 's';
+    box.appendChild(c);
+  }
+  document.body.appendChild(box);
+  setTimeout(() => { box.remove(); }, 6400);
+}
+
+function showFinalReveal(d){
+  frClearTimers();
+  frCleanEffects();
+  const lb = (d.leaderboard || []).slice().sort((a, b) => (b.score || 0) - (a.score || 0));
+  const root = document.getElementById('finalReveal');
+  root.innerHTML = '';
+  document.getElementById('lobby').style.display = 'none';
+  document.getElementById('game').style.display = 'none';
+  document.getElementById('roundLeaderboard').style.display = 'none';
+  hidePresenterIntro();
+  root.style.display = 'block';
+
+  const inner = frEl('div', 'fr-inner');
+  const stage = frEl('div', 'fr-stage');
+  stage.style.display = 'grid';
+  stage.style.placeItems = 'center';
+  stage.style.width = '100%';
+  const actions = frEl('div', 'fr-actions');
+  inner.append(stage, actions);
+  root.appendChild(inner);
+
+  if (!lb.length) {
+    const empty = frEl('div');
+    empty.append(frEl('div', 'fr-big', '🎄'), frEl('h2', 'fr-title', 'Eindstand'), frEl('p', 'fr-sub', 'Nog geen scores bekend.'));
+    stage.appendChild(empty);
+    const close = frEl('button', 'fr-close', 'Sluiten');
+    close.onclick = () => closeFinalReveal();
+    actions.appendChild(close);
+    return;
+  }
+
+  frState = { data: d, lb, stage, actions, phase: 1, done: false, root };
+  frRenderIntro();
+}
+
+function frRenderIntro(){
+  const s = frState;
+  const el = frEl('div');
+  el.append(
+    frEl('div', 'fr-big', '🏆'),
+    frEl('p', 'fr-eyebrow', 'De quiz is afgelopen'),
+    frEl('h2', 'fr-title', 'De Eindstand'),
+    frEl('p', 'fr-sub', 'Alle punten zijn geteld… Jullie zijn er klaar voor. Klaar om de plekken te onthullen?')
+  );
+  const btn = frEl('button', 'fr-press', '🎬 Onthul de eindstand');
+  btn.id = 'frStartBtn';
+  btn.onclick = () => { btn.disabled = true; frStartCountdown(); };
+  const hint = frEl('p', 'fr-hint', '1 speler? Dan krijg je een welverdiende eerbetoon. Zit er alsof je ernaast staat! 😄');
+  el.append(btn, hint);
+  s.stage.innerHTML = '';
+  s.stage.appendChild(el);
+}
+
+function frStartCountdown(){
+  const s = frState;
+  if (!s) return;
+  let n = 3;
+  const el = frEl('div');
+  const num = frEl('div', 'fr-big', String(n));
+  const sub = frEl('p', 'fr-eyebrow', 'De eindstand komt eraan…');
+  el.append(sub, num);
+  s.stage.innerHTML = '';
+  s.stage.appendChild(el);
+  const tick = () => {
+    if (!frState || frState.done) return;
+    n--;
+    if (n > 0) {
+      num.textContent = String(n);
+      num.style.animation = 'none';
+      void num.offsetWidth;
+      num.style.animation = 'frPulse 1s ease-in-out';
+      frSleep(850).then(tick);
+    } else {
+      num.textContent = 'GO! 🤶';
+      frSleep(650).then(() => frBeginCountdown());
+    }
+  };
+  frSleep(850).then(tick);
+}
+
+function frBeginCountdown(){
+  const s = frState;
+  if (!s || s.done) return;
+  s.phase = 2;
+  const cast = frEl('div', 'fr-cast');
+  cast.id = 'frCast';
+  const castTitle = frEl('p', 'fr-eyebrow', 'De deelnemers');
+  const castSub = frEl('p', 'fr-sub', 'Zo meteen wordt onthuld wie waar eindigt…');
+  const wrap = frEl('div');
+  wrap.append(castTitle, castSub, cast);
+  s.stage.innerHTML = '';
+  s.stage.appendChild(wrap);
+
+  // Reveal every card in turn, one at a time. Works for any number of players.
+  let i = 0;
+  const step = () => {
+    if (!frState || frState.done) return;
+    if (i >= s.lb.length) {
+      // all cards shown -> short beat, then podium/countdown
+      frSleep(700).then(() => frBeginTopReveal());
+      return;
+    }
+    const card = frCard(s.lb[i], i, s.lb.length);
+    cast.appendChild(card);
+    requestAnimationFrame(() => card.classList.add('in'));
+    frSleep(520).then(step);
+    i++;
+  };
+  step();
+}
+
+function frCard(p, i, total){
+  const card = frEl('div', 'fr-card');
+  card.style.transitionDelay = '0ms';
+  card.append(
+    frEl('span', 'fr-pos', String(i + 1)),
+    frEl('span', 'fr-name', p.name + ' 🎄'),
+    frEl('span', 'fr-score', (p.score || 0) + ' pt')
+  );
+  return card;
+}
+
+function frBeginTopReveal(){
+  const s = frState;
+  if (!s || s.done) return;
+  s.phase = 3;
+  if (s.lb.length >= 2) {
+    frRenderPodium();
+  } else {
+    // One player: still a special moment, just no podium
+    frRenderSingleChampion();
+  }
+}
+
+/* Top 3: reveal 3rd, then 2nd, then 1st; the winner is crowned on top of the podium. */
+function frRenderPodium(){
+  const s = frState;
+  const top = s.lb.slice(0, 3);
+  const rest = s.lb.slice(3);
+  const wrap = frEl('div', 'fr-final-wrap');
+
+  // Winner header (crown + name) is inserted above the podium when #1 is revealed
+  const head = frEl('div', 'fr-final-head');
+  head.id = 'frFinalHead';
+  const podium = frEl('div', 'fr-podium' + (top.length === 2 ? ' cols-2' : ''));
+  podium.id = 'frPodium';
+  // Visual order: 3rd | 1st (middle) | 2nd — or 1st | 2nd when there are only two players
+  if (top.length >= 3) {
+    podium.appendChild(frPodSlot('p3', '🥉', '3e plaats', top[2], 'fr-pod-3'));
+    podium.appendChild(frPodSlot('p1', '👑', '1e plaats', top[0], 'fr-pod-1'));
+    podium.appendChild(frPodSlot('p2', '🥈', '2e plaats', top[1], 'fr-pod-2'));
+  } else {
+    podium.appendChild(frPodSlot('p1', '👑', '1e plaats', top[0], 'fr-pod-1'));
+    podium.appendChild(frPodSlot('p2', '🥈', '2e plaats', top[1], 'fr-pod-2'));
+  }
+  wrap.append(head, podium);
+  s.stage.innerHTML = '';
+  s.stage.appendChild(wrap);
+  s.rest = rest;
+  s.wrap = wrap;
+  s.head = head;
+  s.podium = podium;
+
+  // Reveal the lower places first, then the champion last
+  const order = top.length >= 3 ? ['fr-pod-3', 'fr-pod-2', 'fr-pod-1'] : ['fr-pod-2', 'fr-pod-1'];
+  const revealNext = (idx) => {
+    if (!frState || frState.done) return;
+    if (idx >= order.length) {
+      frRenderChampionFinale();
+      return;
+    }
+    const pod = document.getElementById(order[idx]);
+    if (pod) {
+      pod.classList.add('pop');
+      if (order[idx] === 'fr-pod-1') {
+        frRenderChampionHeader();
+      }
+      frSleep(order[idx] === 'fr-pod-1' ? 2200 : 1000).then(() => revealNext(idx + 1));
+    } else {
+      revealNext(idx + 1);
+    }
+  };
+  // small beat so the podium frame appears first
+  frSleep(400).then(() => revealNext(0));
+}
+
+/* The winner header above the podium: crown, title, name and score. */
+function frRenderChampionHeader(){
+  const s = frState;
+  if (!s || !s.head) return;
+  const champion = s.lb[0];
+  const crown = frEl('div', 'fr-crown throw', '👑');
+  const title = frEl('h2', 'fr-title', 'En de kampioen is…');
+  const name = frEl('div', 'fr-champion');
+  name.id = 'frChampion';
+  name.append(frEl('span', 'fr-ch-name', '🎉 ' + champion.name + ' 🎄'));
+  name.appendChild(frEl('span', 'fr-ch-sub', (champion.score || 0) + ' punten — de winnaar van de kerstquiz!'));
+  s.head.append(crown, title, name);
+  requestAnimationFrame(() => name.classList.add('show'));
+  frConfettiBurst(120);
+  setTimeout(() => frConfettiBurst(70), 900);
+}
+
+/* After #1 is crowned: add the rest of the ranking (4th and lower) below the podium. */
+function frRenderChampionFinale(){
+  const s = frState;
+  if (!s || s.done) return;
+  const rest = s.lb.slice(3);
+  if (rest.length && s.wrap) {
+    s.wrap.append(frEl('p', 'fr-rest', 'Ook petje af voor de rest'));
+    const list = frEl('div', 'fr-rest-list');
+    list.id = 'frRestList';
+    rest.forEach((p, i) => {
+      const row = frEl('div', 'fr-rest-row');
+      row.append(frEl('span', 'fr-pos', String(i + 4)), frEl('span', 'fr-name', p.name + ' 🎄'), frEl('span', 'fr-score', (p.score || 0) + ' pt'));
+      list.appendChild(row);
+    });
+    s.wrap.appendChild(list);
+    const rows = list.querySelectorAll('.fr-rest-row');
+    rows.forEach((r, i) => { setTimeout(() => r.classList.add('in'), 300 + i * 70); });
+  }
+  if (s.podium) s.podium.classList.add('show');
+  s.done = true;
+  frShowFinalActions();
+}
+
+function frPodSlot(cls, medal, place, player, id){
+  const pod = frEl('div', 'fr-pod ' + cls);
+  pod.id = id;
+  const medalEl = frEl('div', 'fr-pod-medal', medal);
+  const nameEl = frEl('div', 'fr-pod-name', player ? player.name + ' 🎄' : '—');
+  const scoreEl = frEl('div', 'fr-pod-score', player ? (player.score || 0) + ' pt' : '—');
+  const placeEl = frEl('div', 'fr-pod-place', place);
+  pod.append(medalEl, nameEl, scoreEl, placeEl);
+  return pod;
+}
+
+function frRenderSingleChampion(){
+  const s = frState;
+  const p = s.lb[0];
+  const el = frEl('div');
+  el.append(
+    frEl('div', 'fr-big', '🏆'),
+    frEl('p', 'fr-eyebrow', 'En de winnaar is…'),
+    frEl('h2', 'fr-title', 'De kampioen! 🎉'),
+    frEl('p', 'fr-sub', ''),
+    frEl('div', 'fr-champion', '')
+  );
+  const champ = el.querySelector('.fr-champion');
+  champ.append(frEl('span', 'fr-ch-name', p.name + ' 🎄'));
+  const sub = frEl('span', 'fr-ch-sub', (p.score || 0) + ' punten');
+  champ.appendChild(sub);
+  s.stage.innerHTML = '';
+  s.stage.appendChild(el);
+  frConfettiBurst(60);
+  requestAnimationFrame(() => champ.classList.add('show'));
+  frState = { ...s, done: true };
+  frShowFinalActions();
+}
+
+function frShowFinalActions(){
+  const s = frState;
+  if (!s) return;
+  s.actions.innerHTML = '';
+  const again = frEl('button', '', '↻ Nog eens onthullen');
+  again.onclick = () => { showFinalReveal(s.data); };
+  const close = frEl('button', 'fr-close', 'Terug naar het overzicht');
+  close.onclick = () => closeFinalReveal();
+  s.actions.append(again, close);
+}
+
+function closeFinalReveal(){
+  frClearTimers();
+  frCleanEffects();
+  const root = document.getElementById('finalReveal');
+  root.style.display = 'none';
+  root.innerHTML = '';
+  const s = frState;
+  frState = null;
+  if (!s) return;
+  // Fall back to the normal (still visible) final leaderboard
+  const d = s.data;
+  const lb = s.lb;
+  document.getElementById('roundLeaderboard').style.display = 'block';
+  document.getElementById('lbEyebrow').textContent = '🎊 Quiz afgelopen';
+  document.getElementById('lbTitle').textContent = 'Eindstand';
+  document.getElementById('lbSubtitle').textContent = d.roundName ? d.roundName + ' — de eindstand!' : 'De eindstand!';
+  const medals = ['🥇','🥈','🥉'];
+  const podium = document.getElementById('lbPodium'); podium.innerHTML = '';
+  [1,0,2].forEach(rank => {
+    if (!lb[rank]) return;
+    const div = document.createElement('div'); div.className = 'lb-podium-card' + (rank === 0 ? ' first' : '');
+    div.append(frEl('div', 'lb-medal', (rank === 0 ? '👑 ' : '') + medals[rank]), frEl('div', 'lb-podium-name', lb[rank].name + ' 🎄'), frEl('div', 'lb-podium-score', (lb[rank].score || 0) + 'pt'));
+    podium.appendChild(div);
+  });
+  podium.style.display = lb.length ? 'grid' : 'none';
+  const list = document.getElementById('lbList'); list.innerHTML = '';
+  const leaderScore = lb.length ? (lb[0].score || 0) : 0;
+  lb.forEach((p, i) => {
+    const row = document.createElement('div'); row.className = 'lb-row';
+    row.append(frEl('span', 'lb-rank', medals[i] || String(i + 1)), frEl('span', 'player-name', p.name + ' 🎄'), frEl('span', 'lb-gap', i === 0 ? '👑 Koploper' : '-' + (leaderScore - (p.score || 0)) + 'pt'), frEl('span', 'player-score', (p.score || 0) + 'pt'));
+    list.appendChild(row);
+  });
+  if (!lb.length) list.innerHTML = '<div class="empty"><span>🎅</span><div>Nog geen scores bekend.</div></div>';
+  const btn = document.getElementById('nextRoundBtn');
+  btn.style.display = 'none';
+}
+
 function showPresenterIntro(d){
   document.getElementById('lobby').style.display='none';
   document.getElementById('roundLeaderboard').style.display='none';
@@ -434,7 +870,11 @@ function hidePresenterIntro(){
 socket.on('round:start', d => showPresenterIntro(d));
 socket.on('game:finished', d => {
   clearPresenterState();
+  // The final leaderboard arrive via round:leaderboard (same tick) and show the reveal screen;
+  // never fall back to the question screen during/after the final reveal.
   if (document.getElementById('roundLeaderboard').style.display === 'block') return;
+  if (document.getElementById('finalReveal').style.display === 'block') return;
+  if (frState) return;
   document.getElementById('lobby').style.display='none';
   document.getElementById('game').style.display='block';
   document.getElementById('qtext').textContent = 'Spel afgelopen!';
