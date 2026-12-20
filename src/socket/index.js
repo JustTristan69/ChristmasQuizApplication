@@ -7,7 +7,10 @@ const {
   handlePresenterRevealFeudAnswer,
   handlePresenterResetFeudAnswer,
   handlePresenterRevealAllFeudAnswers,
-  handlePresenterKick, 
+  handlePresenterSetFeudTeam,
+  handlePresenterShowNextFeudQuestion,
+  handlePresenterPrevFeudQuestion,
+  handlePresenterKick,  
   handlePlayerAnswer, 
   handleDisconnect 
 } = require('./game');
@@ -41,6 +44,9 @@ function setupSocketHandlers(io) {
     on('presenter:revealFeudAnswer', handlePresenterRevealFeudAnswer);
     on('presenter:resetFeudAnswer', handlePresenterResetFeudAnswer);
     on('presenter:revealAllFeudAnswers', handlePresenterRevealAllFeudAnswers);
+    on('presenter:setFeudTeam', handlePresenterSetFeudTeam);
+    on('presenter:showNextFeudQuestion', handlePresenterShowNextFeudQuestion);
+    on('presenter:prevFeudQuestion', handlePresenterPrevFeudQuestion);
     on('presenter:kick', handlePresenterKick);
 
     // Player events

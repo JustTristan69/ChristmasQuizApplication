@@ -75,7 +75,6 @@ async function handlePresenterRejoin(socket, io, { code, socketId, newSocketId }
     });
   } else if (room.state === 'feud') {
     const round = room.questions[room.roundIndex];
-    const q = round.questions[room.questionIndex];
     socket.emit('presenter:rejoined', {
       state: room.state,
       code: room.code,

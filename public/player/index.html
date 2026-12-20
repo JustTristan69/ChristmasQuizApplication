@@ -327,6 +327,12 @@ socket.on('feud:question', d=>{
   feudAnswersP = (d.answers||[]).map(a=>({...a, revealed:false}));
   renderFeudAnswersP();
 });
+// De presentator kan een antwoord verbergen of het team aanpassen: houd de spelers in sync
+socket.on('feud:sync', d=>{
+  if (!Array.isArray(d.answers)) return;
+  feudAnswersP = d.answers.map(a=>({...a}));
+  renderFeudAnswersP();
+});
 socket.on('feud:answer:revealed', d=>{
   if (d.answers) feudAnswersP = d.answers.map(a=>({...a}));
   else if (d.answerIndex !== undefined && feudAnswersP[d.answerIndex]) {

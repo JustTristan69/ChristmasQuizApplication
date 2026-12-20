@@ -29,7 +29,10 @@ function broadcastQuestion(room, io) {
       answers: room.feud.answers,
       players: Object.values(room.players)
     };
-    io.to(room.code).emit('feud:question', payload);
+    // Presenter receives the question first (with a backwards option); players only see it
+    // once the presenter presses "Volgende vraag", so the next question is never skipped by accident.
+    io.to(room.code).except(room.presenter).emit('feud:question', payload);
+    io.to(room.presenter).emit('feud:question', { ...payload, canGoBack: room.questionIndex > 0 });
     return;
   }
 
@@ -153,26 +156,8 @@ function handlePresenterNext(socket, io, { code }) {
     return;
   }
 
-  // In feud round: move to next feud question or end round
-  if (room.state === 'feud') {
-    room.questionIndex++;
-    const currentRound = room.questions[room.roundIndex];
-    if (room.questionIndex >= currentRound.questions.length) {
-      const finishedRoundIndex = room.roundIndex;
-      const isFinal = finishedRoundIndex >= room.questions.length - 1;
-      if (isFinal) {
-        room.state = 'finished';
-        emitRoundLeaderboard(room, io, finishedRoundIndex, true);
-        io.to(code).emit('game:finished', { leaderboard: leaderboard(room) });
-        return;
-      }
-      room.state = 'roundEnd';
-      emitRoundLeaderboard(room, io, finishedRoundIndex, false);
-      return;
-    }
-    broadcastQuestion(room, io);
-    return;
-  }
+  // In feud round: the presenter confirms (showNextFeudQuestion) before the next question is shown
+  if (room.state === 'feud') return;
 
   if (room.state !== 'reveal') return;
   
@@ -205,6 +190,41 @@ function handlePresenterReveal(socket, io, { code }) {
   forceRevealQuestion(room, io);
 }
 
+function handlePresenterShowNextFeudQuestion(socket, io, { code }) {
+  const room = roomManager.getRoom(code);
+  if (!room || room.presenter !== socket.id) return;
+  if (room.state !== 'feud' || !room.feud) return;
+  // Only move on once every answer is on the board; the presenter confirms the next question explicitly.
+  if (!room.feud.answers.every(a => a.revealed)) return;
+
+  const currentRound = room.questions[room.roundIndex];
+  if (room.questionIndex + 1 >= currentRound.questions.length) {
+    const finishedRoundIndex = room.roundIndex;
+    const isFinal = finishedRoundIndex >= room.questions.length - 1;
+    if (isFinal) {
+      room.state = 'finished';
+      emitRoundLeaderboard(room, io, finishedRoundIndex, true);
+      io.to(code).emit('game:finished', { leaderboard: leaderboard(room) });
+      return;
+    }
+    room.state = 'roundEnd';
+    emitRoundLeaderboard(room, io, finishedRoundIndex, false);
+    return;
+  }
+  room.questionIndex++;
+  broadcastQuestion(room, io);
+}
+
+function handlePresenterPrevFeudQuestion(socket, io, { code }) {
+  const room = roomManager.getRoom(code);
+  if (!room || room.presenter !== socket.id) return;
+  if (room.state !== 'feud') return;
+  if (room.questionIndex <= 0) return;
+
+  room.questionIndex--;
+  broadcastQuestion(room, io);
+}
+
 function handlePresenterRevealFeudAnswer(socket, io, { code, answerIndex, teamId }) {
   const room = roomManager.getRoom(code);
   if (!room || room.presenter !== socket.id) return;
@@ -235,6 +255,11 @@ function handlePresenterRevealFeudAnswer(socket, io, { code, answerIndex, teamId
     players: Object.values(room.players),
     revealed: true
   });
+  // The presenter only gets a signal that all answers are on the board; the next question is still
+  // shown on purpose when the presenter presses "Volgende vraag".
+  if (room.feud.answers.every(ans => ans.revealed)) {
+    io.to(room.presenter).emit('feud:allRevealed', { answers: room.feud.answers });
+  }
 }
 
 function handlePresenterResetFeudAnswer(socket, io, { code, answerIndex }) {
@@ -273,7 +298,13 @@ function handlePresenterRevealAllFeudAnswers(socket, io, { code }) {
     }
   });
 
-  io.to(room.code).emit('feud:answer:revealed', {
+  // The presenter only learns that the board is complete; the next question is still shown
+  // on purpose when the presenter presses "Volgende vraag".
+  io.to(room.presenter).emit('feud:allRevealed', {
+    answers: room.feud.answers,
+    players: Object.values(room.players)
+  });
+  io.to(room.code).except(room.presenter).emit('feud:answer:revealed', {
     answerIndex: null,
     text: null,
     teamId: null,
@@ -282,6 +313,37 @@ function handlePresenterRevealAllFeudAnswers(socket, io, { code }) {
     players: Object.values(room.players),
     revealed: true,
     revealAll: true
+  });
+}
+
+function handlePresenterSetFeudTeam(socket, io, { code, answerIndex, teamId }) {
+  const room = roomManager.getRoom(code);
+  if (!room || room.presenter !== socket.id) return;
+  if (room.state !== 'feud' || !room.feud) return;
+  if (answerIndex < 0 || answerIndex >= room.feud.answers.length) return;
+  const ans = room.feud.answers[answerIndex];
+  if (!ans.revealed) return;
+
+  let teamName;
+  if (!teamId || teamId === 'none') {
+    teamId = null;
+    teamName = null;
+  } else {
+    const team = room.players[teamId];
+    teamName = team ? team.name : 'Onbekend team';
+  }
+
+  ans.teamId = teamId;
+  ans.teamName = teamName;
+
+  io.to(room.code).emit('feud:answer:revealed', {
+    answerIndex,
+    text: ans.text,
+    teamId,
+    teamName,
+    answers: room.feud.answers,
+    players: Object.values(room.players),
+    revealed: true
   });
 }
 
@@ -357,6 +419,9 @@ module.exports = {
   handlePresenterRevealFeudAnswer,
   handlePresenterResetFeudAnswer,
   handlePresenterRevealAllFeudAnswers,
+  handlePresenterSetFeudTeam,
+  handlePresenterShowNextFeudQuestion,
+  handlePresenterPrevFeudQuestion,
   handlePresenterKick,
   handlePlayerAnswer,
   handleDisconnect
