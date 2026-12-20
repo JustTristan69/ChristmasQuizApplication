@@ -23,16 +23,34 @@ function loadRound(dir) {
   }
 
   const questionsFile = path.join(dir, 'questions.csv');
+  const resolveAsset = (rawAsset, line) => {
+    const asset = (rawAsset || '').trim().replace(/^\/+/, '');
+    if (!asset) return null;
+    const assetFile = path.resolve(dir, asset);
+    if (!assetFile.startsWith(path.resolve(dir) + path.sep)) {
+      throw new Error(`Asset path escapes the round folder in ${questionsFile} line ${line}`);
+    }
+    if (!fs.existsSync(assetFile)) {
+      throw new Error(`Asset not found (${asset}) in ${questionsFile} line ${line}`);
+    }
+    const url = '/rounds/' + [path.basename(dir), ...asset.split('/')].map(encodeURIComponent).join('/');
+    const ext = path.extname(asset).toLowerCase();
+    if (['.mp3', '.wav', '.ogg', '.m4a'].includes(ext)) return { kind: 'audio', url };
+    if (['.jpg', '.jpeg', '.png', '.gif', '.svg', '.webp'].includes(ext)) return { kind: 'image', url };
+    throw new Error(`Unknown asset type (${ext}) in ${questionsFile} line ${line}`);
+  };
+
   const questions = readObjects(questionsFile).map((row, i) => {
     const line = i + 2;
     const question = (row.question || '').trim();
+    const type = (row.type || '').trim().toLowerCase();
     const options = ['option_a', 'option_b', 'option_c', 'option_d', 'option_e', 'option_f']
       .map(key => (row[key] || '').trim())
       .filter(o => o !== '');
     const correctRaw = (row.correct || '').trim().toUpperCase();
     const correctIndex = correctRaw ? LETTERS.indexOf(correctRaw) : -1;
-    if (!question || options.length === 0) {
-      throw new Error(`Missing question or option in ${questionsFile} line ${line}`);
+    if (!question) {
+      throw new Error(`Missing question in ${questionsFile} line ${line}`);
     }
     if (correctIndex === -1 && correctRaw !== '') {
       throw new Error(`Invalid correct answer (use A-F) in ${questionsFile} line ${line}`);
@@ -44,25 +62,34 @@ function loadRound(dir) {
       correctIndex,
       timeLimit: Number.isNaN(parsedLimit) ? 20 : parsedLimit
     };
-    const asset = (row.asset || '').trim().replace(/^\/+/, '');
-    if (asset) {
-      const assetFile = path.resolve(dir, asset);
-      if (!assetFile.startsWith(path.resolve(dir) + path.sep)) {
-        throw new Error(`Asset path escapes the round folder in ${questionsFile} line ${line}`);
+    const left = resolveAsset(row.asset_left, line);
+    const right = resolveAsset(row.asset_right, line);
+    const single = resolveAsset(row.asset, line);
+    if (left && right) {
+      // Two-photo question: the photos are shown side by side and the options are "Links"/"Rechts".
+      q.type = 'twoPhotos';
+      q.photoLeft = left.url;
+      q.photoRight = right.url;
+      q.photo = left.url; // fallback for older clients
+    } else {
+      if (left || right) throw new Error(`Two-photo question needs both asset_left and asset_right in ${questionsFile} line ${line}`);
+      if (single) {
+        if (single.kind === 'audio') {
+          q.audio = single.url;
+          q.isAudioQuestion = true;
+        } else {
+          q.photo = single.url;
+        }
       }
-      if (!fs.existsSync(assetFile)) {
-        throw new Error(`Asset not found (${asset}) in ${questionsFile} line ${line}`);
-      }
-      const url = '/rounds/' + [path.basename(dir), ...asset.split('/')].map(encodeURIComponent).join('/');
-      const ext = path.extname(asset).toLowerCase();
-      if (['.mp3', '.wav', '.ogg', '.m4a'].includes(ext)) {
-        q.audio = url;
-        q.isAudioQuestion = true;
-      } else if (['.jpg', '.jpeg', '.png', '.gif', '.svg', '.webp'].includes(ext)) {
-        q.photo = url;
-      } else {
-        throw new Error(`Unknown asset type (${ext}) in ${questionsFile} line ${line}`);
-      }
+    }
+    // Open question: the player types a free-text answer and the presenter approves or rejects it.
+    if (type === 'open' || (row.open_answer || '').trim() !== '') {
+      q.type = 'open';
+      q.options = [];
+      q.correctIndex = -1;
+      q.openAnswer = (row.open_answer || '').trim();
+    } else if (options.length === 0) {
+      throw new Error(`Missing option in ${questionsFile} line ${line}`);
     }
     return q;
   });

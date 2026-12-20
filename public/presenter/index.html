@@ -26,6 +26,24 @@ h1,h2,h3,p{margin-top:0}h1{font-size:clamp(25px,4vw,38px);margin:0;letter-spacin
 .feud-answer.revealed{animation:feudPop .45s cubic-bezier(.175,.885,.32,1.275)}.feud-answer.revealed .feud-text{animation:feudGlow 1.2s ease-out}
 @keyframes feudPop{0%{transform:scale(.86);opacity:.4}60%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
 @keyframes feudGlow{0%{text-shadow:0 0 22px rgba(246,200,95,.95)}100%{text-shadow:0 0 0 rgba(246,200,95,0)}}
+.photo-pair-host{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0 18px}
+.photo-pair-host figure{margin:0;min-width:0;display:flex;flex-direction:column;gap:8px}
+.photo-pair-host img{width:100%;max-height:360px;object-fit:contain;border-radius:16px;border:1px solid var(--line);background:#0d2b3e}
+.photo-pair-host figcaption{text-align:center;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:2px;color:var(--gold)}
+.open-panel{margin:16px 0 20px;padding:18px;border:1px solid rgba(246,200,95,.25);border-radius:16px;background:rgba(246,200,95,.06)}
+.open-panel .hint{margin:0 0 12px}
+.open-answers{display:flex;flex-direction:column;gap:8px}
+.open-answers .empty-open{color:var(--muted);font-style:italic}
+.open-answer-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.open-answer-row .oa-name{font-weight:750;min-width:90px;overflow-wrap:anywhere}
+.open-answer-row .oa-text{flex:1 1 160px;min-width:0;font-weight:700;color:#fff;background:rgba(0,0,0,.25);border-radius:8px;padding:6px 10px;overflow-wrap:anywhere}
+.open-answer-row .oa-state{font-weight:800;font-size:13px;white-space:nowrap}
+.open-answer-row.ok{border-color:rgba(112,214,155,.55);background:rgba(54,159,103,.16)}
+.open-answer-row.bad{border-color:rgba(255,120,120,.45);background:rgba(200,60,60,.12)}
+.open-answer-row button{padding:7px 12px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:white;font-weight:800;cursor:pointer;font-size:13px}
+.open-answer-row button.ok{background:rgba(54,159,103,.35);border-color:rgba(112,214,155,.6)}
+.open-answer-row button.bad{background:rgba(200,60,60,.3);border-color:rgba(255,120,120,.5)}
+.open-answer-row button:disabled{opacity:.5;cursor:default}
 .feud-standings{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 0}.feud-standing{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.055);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-weight:750;font-size:14px}.feud-standing .fs-score{color:var(--gold);font-weight:900;font-variant-numeric:tabular-nums}.feud-standing.lead{border-color:rgba(246,200,95,.6);background:rgba(246,200,95,.12);box-shadow:0 0 22px rgba(246,200,95,.18)}.feud-standing.lead:before{content:'👑'}
 </style>
 <style>
@@ -154,7 +172,16 @@ h1,h2,h3,p{margin-top:0}h1{font-size:clamp(25px,4vw,38px);margin:0;letter-spacin
         <p id="audioMessage" class="audio-message">Fragment geladen. Speel 10 tot 15 seconden af voor de deelnemers.</p>
       </div>
       <div id="photoHost" style="display:none;margin:14px 0 18px;text-align:center"><img id="questionPhotoPresenter" alt="Foto bij de vraag" style="max-width:100%;max-height:360px;border-radius:16px;border:1px solid var(--line)"></div>
+      <div id="photoPairHost" class="photo-pair-host" style="display:none">
+        <figure><img id="photoLeftPresenter" alt="Linkerfoto"><figcaption>Links</figcaption></figure>
+        <figure><img id="photoRightPresenter" alt="Rechterfoto"><figcaption>Rechts</figcaption></figure>
+      </div>
       <div class="options" id="options"></div>
+      <div id="openAnswerPanel" class="open-panel" style="display:none">
+        <p class="eyebrow">Open vraag — beoordeel de antwoorden</p>
+        <p class="hint">Het goede antwoord: <strong id="openExpected" style="color:var(--gold)"></strong></p>
+        <div id="openAnswersList" class="open-answers"></div>
+      </div>
       <div class="section-heading"><h3>Scorebord</h3></div><div class="players" id="gplayers"></div>
       <div class="game-actions"><button id="revealBtn">Toon antwoord</button><button id="nextBtn" style="display:none">Volgende vraag</button></div>
     </div>
@@ -380,15 +407,11 @@ socket.on('presenter:rejoined', d => {
       audioPlayer.style.display = 'block';
       document.getElementById('audioMessage').textContent = 'Fragment geladen. Speel 10 tot 15 seconden af voor de deelnemers.';
     }
-    const opts = document.getElementById('options'); opts.innerHTML = '';
-    setPresenterPhoto(q.photo);
-    q.options.forEach((o,i) => { const div = document.createElement('div'); div.className = 'opt'; div.textContent = o; div.id = 'opt'+i; opts.appendChild(div); });
-    if (d.state === 'reveal' && d.correctIndex !== undefined) {
-      document.getElementById('opt'+d.correctIndex).classList.add('correct');
-      document.getElementById('nextBtn').style.display = 'inline-block';
-    } else {
-      document.getElementById('nextBtn').style.display = 'none';
+    setupPresenterQuestion({ ...q, players: d.players, openAnswer: q.type === 'open' ? q.openAnswer : undefined });
+    if (d.state === 'reveal' && d.correctIndex !== undefined && d.correctIndex >= 0) {
+      const optEl = document.getElementById('opt'+d.correctIndex); if (optEl) optEl.classList.add('correct');
     }
+    document.getElementById('nextBtn').style.display = (d.state === 'reveal') ? 'inline-block' : 'none';
     renderPlayers(d.players);
   } else if (d.state === 'roundIntro') {
     showPresenterIntro(d);
@@ -435,10 +458,58 @@ function setPresenterPhoto(url){
   if(url){ img.src=url; host.style.display='block'; }
   else { img.removeAttribute('src'); host.style.display='none'; }
 }
+function setPresenterPhotoPair(left, right){
+  const host=document.getElementById('photoPairHost');
+  if(left && right){
+    document.getElementById('photoLeftPresenter').src=left;
+    document.getElementById('photoRightPresenter').src=right;
+    host.style.display='grid';
+  } else { host.style.display='none'; }
+}
+let currentQuestionType = 'mc';
+let currentOpenAnswer = '';
+function renderOpenPanel(players){
+  const open = currentQuestionType === 'open';
+  document.getElementById('openAnswerPanel').style.display = open ? 'block' : 'none';
+  if (!open) return;
+  document.getElementById('openExpected').textContent = currentOpenAnswer || '—';
+  const list = document.getElementById('openAnswersList'); list.innerHTML = '';
+  const answered = (players || []).filter(p => p.lastAnswer === -2);
+  if (!answered.length) { list.innerHTML = '<p class="empty-open">Nog geen antwoorden ontvangen…</p>'; return; }
+  answered.forEach(p => {
+    const row = document.createElement('div');
+    row.className = 'open-answer-row' + (p.answerCorrect === true ? ' ok' : (p.answerCorrect === false ? ' bad' : ''));
+    const nm = document.createElement('span'); nm.className = 'oa-name'; nm.textContent = p.name + ' 🎄';
+    const tx = document.createElement('span'); tx.className = 'oa-text'; tx.textContent = p.answerText || '(leeg)';
+    row.append(nm, tx);
+    if (p.answerCorrect === true) {
+      const st = document.createElement('span'); st.className = 'oa-state'; st.textContent = '✅ Goedgekeurd'; row.appendChild(st);
+    } else if (p.answerCorrect === false) {
+      const st = document.createElement('span'); st.className = 'oa-state'; st.textContent = '❌ Afgekeurd'; row.appendChild(st);
+    } else {
+      const ok = document.createElement('button'); ok.className = 'ok'; ok.textContent = '✅ Goed';
+      ok.onclick = () => { if (code) socket.emit('presenter:judgeOpen', { code, playerId: p.id, correct: true }); };
+      const bad = document.createElement('button'); bad.className = 'bad'; bad.textContent = '❌ Fout';
+      bad.onclick = () => { if (code) socket.emit('presenter:judgeOpen', { code, playerId: p.id, correct: false }); };
+      row.append(ok, bad);
+    }
+    list.appendChild(row);
+  });
+}
+function setupPresenterQuestion(d){
+  currentQuestionType = d.type || 'mc';
+  currentOpenAnswer = d.openAnswer || '';
+  if (d.photoLeft && d.photoRight) { setPresenterPhoto(null); setPresenterPhotoPair(d.photoLeft, d.photoRight); }
+  else { setPresenterPhotoPair(null, null); setPresenterPhoto(d.photo); }
+  const opts = document.getElementById('options'); opts.innerHTML = '';
+  const isOpen = currentQuestionType === 'open';
+  opts.style.display = isOpen ? 'none' : '';
+  if (!isOpen) (d.options || []).forEach((o,i) => { const div = document.createElement('div'); div.className = 'opt'; div.textContent = o; div.id = 'opt'+i; opts.appendChild(div); });
+  renderOpenPanel(d.players);
+}
 socket.on('question:new', d => {
   document.getElementById('roundLeaderboard').style.display='none';
   hidePresenterIntro();
-  setPresenterPhoto(d.photo);
   currentCorrectIndex = d.correctIndex !== undefined ? d.correctIndex : null;
   document.getElementById('nextBtn').style.display = 'none';
   document.getElementById('lobby').style.display='none';
@@ -452,20 +523,28 @@ socket.on('question:new', d => {
     audioPlayer.style.display = 'block';
     document.getElementById('audioMessage').textContent = 'Fragment geladen. Speel 10 tot 15 seconden af voor de deelnemers.';
   }
-  const opts = document.getElementById('options'); opts.innerHTML = '';
-  d.options.forEach((o,i) => { const div = document.createElement('div'); div.className = 'opt'; div.textContent = o; div.id = 'opt'+i; opts.appendChild(div); });
+  setupPresenterQuestion(d);
   renderPlayers(d.players);
 });
-socket.on('answer:update', d => renderPlayers(d.players));
+socket.on('answer:update', d => { renderPlayers(d.players); if (currentQuestionType === 'open') renderOpenPanel(d.players); });
+socket.on('open:judged', d => { if (d && d.players) { renderPlayers(d.players); if (currentQuestionType === 'open') renderOpenPanel(d.players); } });
 function renderPlayers(players){
   const el = document.getElementById('gplayers'); el.innerHTML = '';
   (players||[]).forEach(p => {
     const div = document.createElement('div');
     const answered = p.lastAnswer !== null && p.lastAnswer !== undefined;
-    const correct = answered && p.lastAnswer === currentCorrectIndex;
-    const status = !answered ? '🤔' : (correct ? '✅' : '❌');
-    const label = !answered ? 'Nog aan het denken' : (correct ? 'Goed antwoord' : 'Fout antwoord');
-    div.className = 'player ' + (!answered ? 'status-thinking' : (correct ? 'status-correct' : 'status-wrong'));
+    let status, label, stateCls;
+    if (!answered) { status = '🤔'; label = 'Nog aan het denken'; stateCls = 'status-thinking'; }
+    else if (p.lastAnswer === -2) {
+      // open question: pending verdict or judged
+      if (p.answerCorrect === true) { status = '✅'; label = 'Goede open antwoord'; stateCls = 'status-correct'; }
+      else if (p.answerCorrect === false) { status = '❌'; label = 'Fout open antwoord'; stateCls = 'status-wrong'; }
+      else { status = '📝'; label = 'Antwoord ontvangen — nog beoordelen'; stateCls = 'status-thinking'; }
+    } else {
+      const correct = p.lastAnswer === currentCorrectIndex;
+      status = correct ? '✅' : '❌'; label = correct ? 'Goed antwoord' : 'Fout antwoord'; stateCls = correct ? 'status-correct' : 'status-wrong';
+    }
+    div.className = 'player ' + stateCls;
     div.title = label;
     const icon = document.createElement('span'); icon.className = 'player-status'; icon.textContent = status; icon.setAttribute('aria-label', label);
     const name = document.createElement('span'); name.className = 'player-name'; name.textContent = p.name + ' 🎄';
@@ -474,9 +553,17 @@ function renderPlayers(players){
   });
 }
 socket.on('question:reveal', d => {
-  if (d.correctIndex !== undefined) currentCorrectIndex = d.correctIndex;
-  d.correctIndex !== undefined && (document.getElementById('opt'+d.correctIndex).classList.add('correct'));
-  renderPlayers(d.leaderboard);
+  const fullPlayers = d.players || null;
+  if (d.type === 'open') {
+    currentQuestionType = 'open';
+    currentOpenAnswer = d.openAnswer || currentOpenAnswer;
+    renderOpenPanel(fullPlayers || d.leaderboard || []);
+    const expectEl = document.getElementById('openExpected'); if (expectEl) expectEl.textContent = d.openAnswer || '—';
+  } else if (d.correctIndex !== undefined && d.correctIndex >= 0) {
+    currentCorrectIndex = d.correctIndex;
+    const optEl = document.getElementById('opt'+d.correctIndex); if (optEl) optEl.classList.add('correct');
+  }
+  renderPlayers(fullPlayers || d.leaderboard);
   document.getElementById('nextBtn').style.display = 'inline-block';
 });
 function showRoundLeaderboard(d){

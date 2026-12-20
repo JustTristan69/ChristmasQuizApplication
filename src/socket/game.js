@@ -72,22 +72,26 @@ function broadcastQuestion(room, io) {
 
   room.questionStart = Date.now();
   console.log(`Broadcasting question ${room.questionIndex} of round ${room.roundIndex}, questionStart set to: ${room.questionStart}`);
-  Object.values(room.players).forEach(p => { p.lastAnswer = null; p.lastAnswerTime = null; });
+  Object.values(room.players).forEach(p => { p.lastAnswer = null; p.lastAnswerTime = null; p.answerText = null; p.answerCorrect = null; });
 
+  const open = q.type === 'open';
   const payload = {
     index: room.questionIndex,
     total: round.questions.length,
     question: q.question,
+    type: q.type || 'mc',
     options: q.options,
     timeLimit: q.timeLimit,
     isAudioQuestion: Boolean(q.isAudioQuestion),
     photo: q.photo || undefined,
+    photoLeft: q.photoLeft || undefined,
+    photoRight: q.photoRight || undefined,
     audio: q.audio || undefined,
     roundName: round.name,
     roundDescription: round.description
   };
   io.to(room.code).emit('question:new', payload);
-  io.to(room.presenter).emit('question:new', { ...payload, correctIndex: q.correctIndex, players: Object.values(room.players) });
+  io.to(room.presenter).emit('question:new', { ...payload, correctIndex: q.correctIndex, openAnswer: open ? (q.openAnswer || '') : undefined, players: Object.values(room.players) });
 }
 
 function broadcastRoundStart(room, io) {
@@ -116,6 +120,19 @@ function emitRoundLeaderboard(room, io, finishedRoundIndex, isFinal) {
   return payload;
 }
 
+function questionRevealPayload(q) {
+  const open = q.type === 'open';
+  return {
+    type: q.type || 'mc',
+    correctIndex: q.correctIndex,
+    options: q.options,
+    openAnswer: open ? (q.openAnswer || '') : undefined,
+    photo: q.photo || undefined,
+    photoLeft: q.photoLeft || undefined,
+    photoRight: q.photoRight || undefined
+  };
+}
+
 function revealQuestion(room, io) {
   if (!room || room.state !== 'question') return;
   const players = Object.values(room.players);
@@ -124,17 +141,18 @@ function revealQuestion(room, io) {
   const round = room.questions[room.roundIndex];
   const q = round.questions[room.questionIndex];
   Object.entries(room.players).forEach(([socketId, player]) => {
-    io.to(socketId).emit('question:reveal', { 
-      correctIndex: q.correctIndex, 
+    io.to(socketId).emit('question:reveal', {
+      ...questionRevealPayload(q),
       leaderboard: leaderboard(room),
       answeredIndex: player.lastAnswer,
-      options: q.options,
-      photo: q.photo || undefined
+      answeredText: player.answerText || undefined,
+      answerCorrect: player.answerCorrect
     });
   });
-  io.to(room.presenter).emit('question:reveal', { 
-    correctIndex: q.correctIndex, 
-    leaderboard: leaderboard(room) 
+  io.to(room.presenter).emit('question:reveal', {
+    ...questionRevealPayload(q),
+    leaderboard: leaderboard(room),
+    players: Object.values(room.players)
   });
 }
 
@@ -144,17 +162,18 @@ function forceRevealQuestion(room, io) {
   const round = room.questions[room.roundIndex];
   const q = round.questions[room.questionIndex];
   Object.entries(room.players).forEach(([socketId, player]) => {
-    io.to(socketId).emit('question:reveal', { 
-      correctIndex: q.correctIndex, 
+    io.to(socketId).emit('question:reveal', {
+      ...questionRevealPayload(q),
       leaderboard: leaderboard(room),
       answeredIndex: player.lastAnswer,
-      options: q.options,
-      photo: q.photo || undefined
+      answeredText: player.answerText || undefined,
+      answerCorrect: player.answerCorrect
     });
   });
-  io.to(room.presenter).emit('question:reveal', { 
-    correctIndex: q.correctIndex, 
-    leaderboard: leaderboard(room) 
+  io.to(room.presenter).emit('question:reveal', {
+    ...questionRevealPayload(q),
+    leaderboard: leaderboard(room),
+    players: Object.values(room.players)
   });
 }
 
@@ -185,7 +204,7 @@ function handlePresenterNext(socket, io, { code }) {
   if (room.state === 'roundEnd') {
     room.roundIndex++;
     room.questionIndex = 0;
-    Object.values(room.players).forEach(p => { p.lastAnswer = null; p.lastAnswerTime = null; });
+    Object.values(room.players).forEach(p => { p.lastAnswer = null; p.lastAnswerTime = null; p.answerText = null; p.answerCorrect = null; });
     broadcastRoundStart(room, io);
     return;
   }
@@ -214,7 +233,7 @@ function handlePresenterNext(socket, io, { code }) {
   }
   
   room.state = 'question';
-  Object.values(room.players).forEach(p => { p.lastAnswer = null; p.lastAnswerTime = null; });
+  Object.values(room.players).forEach(p => { p.lastAnswer = null; p.lastAnswerTime = null; p.answerText = null; p.answerCorrect = null; });
   broadcastQuestion(room, io);
 }
 
@@ -407,18 +426,30 @@ function handlePresenterKick(socket, io, { code, playerId }) {
   if (room.state === 'question') io.to(room.presenter).emit('answer:update', { players });
 }
 
-function handlePlayerAnswer(socket, io, { code, answerIndex }) {
+function handlePlayerAnswer(socket, io, { code, answerIndex, answerText }) {
   const room = roomManager.getRoom(code);
   if (!room || room.state !== 'question') return;
   
   const p = room.players[socket.id];
   if (!p || p.lastAnswer !== null) return;
+
+  const round = room.questions[room.roundIndex];
+  const q = round.questions[room.questionIndex];
+
+  if (q.type === 'open') {
+    // Open question: the player types an answer, the presenter decides whether it's correct.
+    const text = String(answerText === undefined || answerText === null ? '' : answerText).trim().slice(0, 200);
+    if (!text) return;
+    p.lastAnswer = -2; // marks "answered" so the reveal flow can proceed
+    p.answerText = text;
+    p.answerCorrect = null; // pending presenter judgement
+    p.lastAnswerTime = Date.now();
+    io.to(room.presenter).emit('answer:update', { players: Object.values(room.players) });
+    return;
+  }
   
   p.lastAnswer = answerIndex;
   p.lastAnswerTime = Date.now();
-  
-  const round = room.questions[room.roundIndex];
-  const q = round.questions[room.questionIndex];
   
   if (answerIndex === q.correctIndex) {
     // Points by finishing order among correct answers: 50, 40, 30, 20, 10, then 10.
@@ -434,6 +465,33 @@ function handlePlayerAnswer(socket, io, { code, answerIndex }) {
   
   io.to(room.presenter).emit('answer:update', { players: Object.values(room.players) });
   // Don't auto-reveal - wait for presenter to click "Toon antwoord"
+}
+
+// Presenter judges an open question answer: award points if correct, reject otherwise.
+function handlePresenterJudgeOpen(socket, io, { code, playerId, correct }) {
+  const room = roomManager.getRoom(code);
+  if (!room || room.presenter !== socket.id) return;
+  const round = room.questions[room.roundIndex];
+  const q = round.questions[room.questionIndex];
+  if (!q || q.type !== 'open') return;
+  const p = room.players[playerId];
+  if (!p || p.lastAnswer !== -2) return;
+  if (p.answerCorrect === true || p.answerCorrect === false) return; // already judged
+
+  if (correct) {
+    // Same points rule as multiple choice: 50, 40, 30, 20, 10, based on how many were correct before.
+    const correctBefore = Object.values(room.players).filter(other => other !== p && other.answerCorrect === true).length;
+    const rank = correctBefore + 1;
+    const points = Math.max(10, 50 - (rank - 1) * 10);
+    p.score += points;
+    p.answerCorrect = true;
+    console.log(`Player ${p.name} open answer approved! rank: ${rank}, points: ${points}, new score: ${p.score}`);
+  } else {
+    p.answerCorrect = false;
+    console.log(`Player ${p.name} open answer rejected. Score unchanged: ${p.score}`);
+  }
+  io.to(room.presenter).emit('answer:update', { players: Object.values(room.players) });
+  io.to(room.code).emit('open:judged', { playerId, correct: !!correct, players: Object.values(room.players) });
 }
 
 function handleDisconnect(socket, io) {
@@ -467,6 +525,7 @@ module.exports = {
   handlePresenterShowNextFeudQuestion,
   handlePresenterPrevFeudQuestion,
   handlePresenterKick,
+  handlePresenterJudgeOpen,
   handlePlayerAnswer,
   handleDisconnect
 };
