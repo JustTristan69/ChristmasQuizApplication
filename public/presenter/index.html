@@ -30,6 +30,10 @@ h1,h2,h3,p{margin-top:0}h1{font-size:clamp(25px,4vw,38px);margin:0;letter-spacin
 .photo-pair-host figure{margin:0;min-width:0;display:flex;flex-direction:column;gap:8px}
 .photo-pair-host img{width:100%;max-height:360px;object-fit:contain;border-radius:16px;border:1px solid var(--line);background:#0d2b3e}
 .photo-pair-host figcaption{text-align:center;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:2px;color:var(--gold)}
+.photo-pair-host.no-labels figcaption{display:none}
+.answer-photo-host{margin:14px 0 18px;text-align:center}
+.answer-photo-host .eyebrow{margin-bottom:8px}
+.answer-photo-host img{max-width:100%;max-height:380px;border-radius:16px;border:1px solid rgba(112,214,155,.55);box-shadow:0 18px 50px rgba(0,0,0,.35)}
 .open-panel{margin:16px 0 20px;padding:18px;border:1px solid rgba(246,200,95,.25);border-radius:16px;background:rgba(246,200,95,.06)}
 .open-panel .hint{margin:0 0 12px}
 .open-answers{display:flex;flex-direction:column;gap:8px}
@@ -175,6 +179,10 @@ h1,h2,h3,p{margin-top:0}h1{font-size:clamp(25px,4vw,38px);margin:0;letter-spacin
       <div id="photoPairHost" class="photo-pair-host" style="display:none">
         <figure><img id="photoLeftPresenter" alt="Linkerfoto"><figcaption>Links</figcaption></figure>
         <figure><img id="photoRightPresenter" alt="Rechterfoto"><figcaption>Rechts</figcaption></figure>
+      </div>
+      <div id="answerPhotoHost" class="answer-photo-host" style="display:none">
+        <p class="eyebrow" id="answerPhotoLabel">De originele foto</p>
+        <img id="answerPhotoPresenter" alt="Originele foto">
       </div>
       <div class="options" id="options"></div>
       <div id="openAnswerPanel" class="open-panel" style="display:none">
@@ -411,6 +419,7 @@ socket.on('presenter:rejoined', d => {
     if (d.state === 'reveal' && d.correctIndex !== undefined && d.correctIndex >= 0) {
       const optEl = document.getElementById('opt'+d.correctIndex); if (optEl) optEl.classList.add('correct');
     }
+    if (d.state === 'reveal' && q.answerPhoto) renderAnswerPhoto(q.answerPhoto);
     document.getElementById('nextBtn').style.display = (d.state === 'reveal') ? 'inline-block' : 'none';
     renderPlayers(d.players);
   } else if (d.state === 'roundIntro') {
@@ -458,11 +467,13 @@ function setPresenterPhoto(url){
   if(url){ img.src=url; host.style.display='block'; }
   else { img.removeAttribute('src'); host.style.display='none'; }
 }
-function setPresenterPhotoPair(left, right){
+function setPresenterPhotoPair(left, right, showLabels){
   const host=document.getElementById('photoPairHost');
   if(left && right){
     document.getElementById('photoLeftPresenter').src=left;
     document.getElementById('photoRightPresenter').src=right;
+    // Only "welke foto is echt?" questions show the Links/Rechts captions under the photos.
+    host.classList.toggle('no-labels', !showLabels);
     host.style.display='grid';
   } else { host.style.display='none'; }
 }
@@ -499,13 +510,23 @@ function renderOpenPanel(players){
 function setupPresenterQuestion(d){
   currentQuestionType = d.type || 'mc';
   currentOpenAnswer = d.openAnswer || '';
-  if (d.photoLeft && d.photoRight) { setPresenterPhoto(null); setPresenterPhotoPair(d.photoLeft, d.photoRight); }
+  if (d.photoLeft && d.photoRight) { setPresenterPhoto(null); setPresenterPhotoPair(d.photoLeft, d.photoRight, d.sideLabels === true); }
   else { setPresenterPhotoPair(null, null); setPresenterPhoto(d.photo); }
   const opts = document.getElementById('options'); opts.innerHTML = '';
   const isOpen = currentQuestionType === 'open';
   opts.style.display = isOpen ? 'none' : '';
   if (!isOpen) (d.options || []).forEach((o,i) => { const div = document.createElement('div'); div.className = 'opt'; div.textContent = o; div.id = 'opt'+i; opts.appendChild(div); });
+  renderAnswerPhoto(null);
   renderOpenPanel(d.players);
+}
+// Optional "original" photo, shown together with the answer (e.g. the missing-person questions).
+function renderAnswerPhoto(url, label){
+  const host = document.getElementById('answerPhotoHost');
+  const img = document.getElementById('answerPhotoPresenter');
+  const lab = document.getElementById('answerPhotoLabel');
+  if (lab) lab.textContent = label || 'De originele foto';
+  if (url) { img.src = url; host.style.display = 'block'; }
+  else { img.removeAttribute('src'); host.style.display = 'none'; }
 }
 socket.on('question:new', d => {
   document.getElementById('roundLeaderboard').style.display='none';
@@ -563,6 +584,8 @@ socket.on('question:reveal', d => {
     currentCorrectIndex = d.correctIndex;
     const optEl = document.getElementById('opt'+d.correctIndex); if (optEl) optEl.classList.add('correct');
   }
+  // Show the original photo beneath the question when this question has one.
+  renderAnswerPhoto(d.answerPhoto || null);
   renderPlayers(fullPlayers || d.leaderboard);
   document.getElementById('nextBtn').style.display = 'inline-block';
 });

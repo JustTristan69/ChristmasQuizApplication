@@ -86,12 +86,13 @@ function broadcastQuestion(room, io) {
     photo: q.photo || undefined,
     photoLeft: q.photoLeft || undefined,
     photoRight: q.photoRight || undefined,
+    sideLabels: q.sideLabels === true ? true : undefined,
     audio: q.audio || undefined,
     roundName: round.name,
     roundDescription: round.description
   };
   io.to(room.code).emit('question:new', payload);
-  io.to(room.presenter).emit('question:new', { ...payload, correctIndex: q.correctIndex, openAnswer: open ? (q.openAnswer || '') : undefined, players: Object.values(room.players) });
+  io.to(room.presenter).emit('question:new', { ...payload, correctIndex: q.correctIndex, openAnswer: open ? (q.openAnswer || '') : undefined, answerPhoto: q.answerPhoto || undefined, players: Object.values(room.players) });
 }
 
 function broadcastRoundStart(room, io) {
@@ -129,7 +130,9 @@ function questionRevealPayload(q) {
     openAnswer: open ? (q.openAnswer || '') : undefined,
     photo: q.photo || undefined,
     photoLeft: q.photoLeft || undefined,
-    photoRight: q.photoRight || undefined
+    photoRight: q.photoRight || undefined,
+    sideLabels: q.sideLabels === true ? true : undefined,
+    answerPhoto: q.answerPhoto || undefined
   };
 }
 
@@ -490,8 +493,10 @@ function handlePresenterJudgeOpen(socket, io, { code, playerId, correct }) {
     p.answerCorrect = false;
     console.log(`Player ${p.name} open answer rejected. Score unchanged: ${p.score}`);
   }
+  // Only the presenter gets the updated verdicts now. The players see whether they were right
+  // only when the presenter presses "Toon antwoord" (question:reveal), not at judging time.
   io.to(room.presenter).emit('answer:update', { players: Object.values(room.players) });
-  io.to(room.code).emit('open:judged', { playerId, correct: !!correct, players: Object.values(room.players) });
+  io.to(room.presenter).emit('open:judged', { playerId, correct: !!correct, players: Object.values(room.players) });
 }
 
 function handleDisconnect(socket, io) {

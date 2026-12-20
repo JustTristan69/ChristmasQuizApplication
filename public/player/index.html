@@ -14,6 +14,9 @@ main{width:min(100%,560px)}.brand{display:flex;align-items:center;justify-conten
 .photo-pair-item{margin:0;min-width:0;display:flex;flex-direction:column;gap:6px}
 .photo-pair-item img{width:100%;height:180px;object-fit:cover;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:#0d2b3e;display:block}
 .photo-pair-item figcaption{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--gold)}
+.photo-pair.no-labels figcaption{display:none}
+.answer-photo{margin:0 0 14px;text-align:center}
+.answer-photo img{max-width:100%;max-height:300px;border-radius:14px;border:1px solid rgba(112,214,155,.5);cursor:zoom-in;display:block;margin:0 auto}
 .open-answer{display:flex;flex-direction:column;gap:10px;margin-top:18px;text-align:left}
 .open-answer label{font-size:13px;font-weight:800;color:#e6ece5}
 .open-answer input{padding:14px 15px;font-size:17px;border-radius:13px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:white;width:100%;outline:none}
@@ -95,6 +98,7 @@ main{width:min(100%,560px)}.brand{display:flex;align-items:center;justify-conten
       <figure class="photo-pair-item"><img id="photoLeft" alt="Linkerfoto"><figcaption>Links</figcaption></figure>
       <figure class="photo-pair-item"><img id="photoRight" alt="Rechterfoto"><figcaption>Rechts</figcaption></figure>
     </div>
+
     <div class="options" id="options"></div>
     <div id="openAnswerWrap" class="open-answer" style="display:none">
       <label for="openAnswerInput">Typ je antwoord</label>
@@ -117,6 +121,10 @@ main{width:min(100%,560px)}.brand{display:flex;align-items:center;justify-conten
       <h2 id="resultTitle"></h2>
       <p class="result-text" id="resultText"></p>
       <p class="subtext" id="resultSubtext"></p>
+      <div id="resultAnswerPhotoWrap" class="answer-photo" style="display:none">
+        <p class="hint" style="margin:0 0 6px">De originele foto:</p>
+        <img id="resultAnswerPhoto" alt="Originele foto">
+      </div>
     </div>
   </div>
 <div id="roundLeaderboardScreen" class="card" style="display:none">
@@ -251,17 +259,20 @@ function setQuestionPhoto(url){
   if(url){ img.src=url; wrap.style.display='block'; }
   else { img.removeAttribute('src'); wrap.style.display='none'; }
 }
-function setPhotoPair(left, right){
+function setPhotoPair(left, right, showLabels){
   const pair=document.getElementById('photoPair'), l=document.getElementById('photoLeft'), r=document.getElementById('photoRight');
   if(left && right){
     l.src=left; r.src=right; pair.style.display='grid';
+    // Only "welke foto is echt?" questions show the Links/Rechts captions under the photos.
+    pair.classList.toggle('no-labels', !showLabels);
     const big=(src)=>{ const im=document.getElementById('photoZoomImg'); im.src=src; document.getElementById('photoZoom').style.display='flex'; };
     l.onclick=()=>big(left); r.onclick=()=>big(right);
   } else { pair.style.display='none'; }
 }
+
 function setupQuestion(d){
   // Photo(s)
-  if(d.photoLeft && d.photoRight){ setQuestionPhoto(null); setPhotoPair(d.photoLeft, d.photoRight); }
+  if(d.photoLeft && d.photoRight){ setQuestionPhoto(null); setPhotoPair(d.photoLeft, d.photoRight, d.sideLabels === true); }
   else { setPhotoPair(null, null); setQuestionPhoto(d.photo); }
   const opts=document.getElementById('options'); opts.innerHTML='';
   const openWrap=document.getElementById('openAnswerWrap');
@@ -304,26 +315,24 @@ function submitOpenAnswer(){
   socket.emit('player:answer',{code:roomCode,answerText:text});
   showWaitingOthers();
 }
-// Presentator beoordeelt een open vraag: laat de speler het resultaat zien
-socket.on('open:judged', d=>{
-  if (!d) return;
-  const myId = localStorage.getItem('quiz_playerId');
-  const me = (d.players || []).find(p => (p.persistentId || p.id) === myId);
-  if (!me || me.lastAnswer !== -2) return;
-  if (me.answerCorrect === true || me.answerCorrect === false) {
-    showResult(me.answerCorrect === true, -2, -1);
-  }
-});
+
 function showWaitingOthers() {
   hideAllScreens();
   document.getElementById('waitingOthers').style.display='block';
 }
-function showResult(correct, answeredIndex, correctIndex) {
+function showResult(correct, answeredIndex, correctIndex, answerPhoto) {
   hideAllScreens();
   document.getElementById('resultScreen').style.display='block';
   const title = document.getElementById('resultTitle');
   const text = document.getElementById('resultText');
   const subtext = document.getElementById('resultSubtext');
+  const photoWrap = document.getElementById('resultAnswerPhotoWrap');
+  const photoImg = document.getElementById('resultAnswerPhoto');
+  if (answerPhoto) {
+    photoImg.src = answerPhoto;
+    photoImg.onclick = () => { const zoom=document.getElementById('photoZoom'); document.getElementById('photoZoomImg').src=answerPhoto; zoom.style.display='flex'; };
+    photoWrap.style.display = 'block';
+  } else { photoImg.removeAttribute('src'); photoWrap.style.display = 'none'; }
   
   const funnyCorrect = [
     '🎉 Boem! Je bent de kerstbaas - zelfs de Kerstman neemt notities!',
@@ -389,7 +398,7 @@ socket.on('question:reveal', d=>{
     // Open question: correct = the presenter approved the typed answer. No answer = "te laat".
     const answered = d.answeredIndex === -2;
     const ok = answered && d.answerCorrect === true;
-    showResult(ok, answered ? -2 : null, -1);
+    showResult(ok, answered ? -2 : null, -1, d.answerPhoto);
     const subtext = document.getElementById('resultSubtext');
     if (subtext) subtext.textContent = 'Het goede antwoord was: ' + (d.openAnswer || '—');
     return;
@@ -397,7 +406,7 @@ socket.on('question:reveal', d=>{
   const answeredIndex = d.answeredIndex !== undefined ? d.answeredIndex : 
     (document.querySelector('#options button.selected') ? parseInt(document.querySelector('#options button.selected').dataset.index) : null);
   const correct = answeredIndex !== null ? answeredIndex === d.correctIndex : false;
-  showResult(correct, answeredIndex, d.correctIndex);
+  showResult(correct, answeredIndex, d.correctIndex, d.answerPhoto);
 });
 function showRoundIntro(d){
   hideAllScreens();

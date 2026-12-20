@@ -65,12 +65,17 @@ function loadRound(dir) {
     const left = resolveAsset(row.asset_left, line);
     const right = resolveAsset(row.asset_right, line);
     const single = resolveAsset(row.asset, line);
+    const answerAsset = resolveAsset(row.answer_asset, line);
     if (left && right) {
-      // Two-photo question: the photos are shown side by side and the options are "Links"/"Rechts".
+      // Two-photo question: the photos are shown side by side.
       q.type = 'twoPhotos';
       q.photoLeft = left.url;
       q.photoRight = right.url;
       q.photo = left.url; // fallback for older clients
+      // Only "welke foto is echt?" questions get the Links/Rechts labels under the photos.
+      q.sideLabels = options.length === 2
+        && options[0].toLowerCase() === 'links'
+        && options[1].toLowerCase() === 'rechts';
     } else {
       if (left || right) throw new Error(`Two-photo question needs both asset_left and asset_right in ${questionsFile} line ${line}`);
       if (single) {
@@ -82,6 +87,8 @@ function loadRound(dir) {
         }
       }
     }
+    // Optional "original" photo shown together with the answer (e.g. the missing-person questions).
+    if (answerAsset && answerAsset.kind === 'image') q.answerPhoto = answerAsset.url;
     // Open question: the player types a free-text answer and the presenter approves or rejects it.
     if (type === 'open' || (row.open_answer || '').trim() !== '') {
       q.type = 'open';
