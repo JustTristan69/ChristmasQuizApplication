@@ -35,12 +35,18 @@ main{width:min(100%,560px)}.brand{display:flex;align-items:center;justify-conten
 .final-overlay h2{margin:0;font-size:clamp(26px,7vw,34px);line-height:1.15;letter-spacing:-.5px;background:linear-gradient(135deg,#fff6d8,#f6d477 45%,#e9a943);-webkit-background-clip:text;background-clip:text;color:transparent}
 .final-score{font-size:clamp(46px,14vw,72px);font-weight:900;color:var(--gold);line-height:1;margin:2px 0;text-shadow:0 0 30px rgba(246,200,95,.45);font-variant-numeric:tabular-nums}
 .final-rank{font-size:clamp(17px,4.6vw,22px);font-weight:800;margin-bottom:6px}
+.final-own{width:100%;max-width:460px;margin:18px auto 4px;padding:14px 18px;border-radius:16px;border:1px solid rgba(246,200,95,.7);background:linear-gradient(135deg,rgba(246,200,95,.26),rgba(246,200,95,.08));box-shadow:0 10px 34px rgba(246,200,95,.22);text-align:center;animation:ownPop .6s cubic-bezier(.175,.885,.32,1.275) both}
+.final-own .fo-label{font-size:11px;text-transform:uppercase;letter-spacing:2px;font-weight:800;color:var(--gold);margin:0 0 4px}
+.final-own .fo-rank{font-size:clamp(22px,7vw,34px);font-weight:900;line-height:1.1;color:#fff6d8}
+.final-own .fo-name{font-size:clamp(15px,4vw,18px);font-weight:800;margin-top:4px;overflow-wrap:anywhere}
+.final-own .fo-score{font-size:clamp(15px,4vw,18px);font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums}
+@keyframes ownPop{0%{transform:scale(.85) translateY(10px);opacity:0}100%{transform:none;opacity:1}}
 .final-sub{color:var(--muted);font-size:14px;max-width:400px;line-height:1.55;margin:0}
 .final-hero{font-size:clamp(56px,16vw,96px);line-height:1;animation:bounceP 1.6s ease-in-out infinite;filter:drop-shadow(0 0 26px rgba(246,200,95,.45))}
 #finalPodium{width:100%;max-width:520px}
 .final-podium-grid{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:end;margin:18px 0 4px}
 .final-podium-grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
-.fp-slot{min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);padding:10px 6px;opacity:0;transform:translateY(18px) scale(.94);transition:opacity .45s ease,transform .55s cubic-bezier(.175,.885,.32,1.275)}
+.fp-slot{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);padding:10px 6px;opacity:0;transform:translateY(18px) scale(.94);transition:opacity .45s ease,transform .55s cubic-bezier(.175,.885,.32,1.275)}
 .fp-slot.in{opacity:1;transform:none}
 .fp-slot .fp-medal{font-size:clamp(24px,7vw,36px);line-height:1}
 .fp-slot .fp-name{font-size:clamp(12px,3.4vw,15px);font-weight:800;line-height:1.2;overflow-wrap:break-word;word-break:normal;hyphens:none;max-width:100%}
@@ -52,6 +58,7 @@ main{width:min(100%,560px)}.brand{display:flex;align-items:center;justify-conten
 .fp-slot.p1 .fp-medal{font-size:clamp(32px,9vw,48px);filter:drop-shadow(0 0 16px rgba(246,200,95,.65))}
 .fp-slot.p1 .fp-score{font-size:clamp(17px,4.8vw,24px)}
 .fp-slot.mine{outline:2px solid rgba(246,200,95,.9);outline-offset:2px}
+.fp-slot .fp-you{position:absolute;top:6px;right:6px;background:linear-gradient(135deg,#f6d477,#e9a943);color:#26321e;font-size:10px;font-weight:900;padding:2px 7px;border-radius:99px;letter-spacing:.5px}
 .final-list{width:100%;display:flex;flex-direction:column;gap:8px;margin-top:14px;text-align:left}
 .fp-other{display:flex;align-items:center;gap:10px;min-width:0;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:9px 12px;opacity:0;transform:translateY(10px);transition:opacity .4s ease,transform .45s ease}
 .fp-other.in{opacity:1;transform:none}
@@ -161,6 +168,7 @@ main{width:min(100%,560px)}.brand{display:flex;align-items:center;justify-conten
     <p class="final-sub" id="finalSubtext">Bedankt voor het meedoen!</p>
     <div class="final-podium" id="finalPodium"></div>
     <div class="final-list" id="finalList"></div>
+    <div class="final-own" id="finalOwn" style="display:none"></div>
     <p class="final-sub" id="finalWait" style="margin-top:14px">🎉 Kijk ook naar het grote scherm voor de hele eindstand!</p>
   </div>
 </div>
@@ -522,6 +530,8 @@ let finalRunning = false;
 function showFinalWaiting(d){
   finalPendingData = d;
   finalRunning = false;
+  const ownEl = document.getElementById('finalOwn');
+  if (ownEl) { ownEl.style.display = 'none'; ownEl.innerHTML = ''; }
   document.getElementById('finalScreen').style.display = 'block';
   document.getElementById('finalHero').className = 'final-hero';
   document.getElementById('finalHero').textContent = '🏆';
@@ -542,6 +552,24 @@ socket.on('game:finished', d => {
   hideAllScreens();
   showFinalWaiting(d);
 });
+
+// Shows the player's own final position in a highlighted box (1e, 2e, 3e, … van N).
+function showOwnPosition(lb, myId){
+  const el = document.getElementById('finalOwn');
+  if (!el) return;
+  const pos = (lb || []).findIndex(p => p.persistentId === myId);
+  if (pos < 0) { el.style.display = 'none'; el.innerHTML = ''; return; }
+  const me = lb[pos];
+  const place = pos + 1;
+  const medals = ['🥇','🥈','🥉'];
+  el.innerHTML = '';
+  const label = fpEl('p', 'fo-label', place === 1 ? 'Jouw eindstand — de winnaar!' : 'Jouw eindstand');
+  const rank = fpEl('div', 'fo-rank', ((medals[pos] || '') + ' ' + place + ' plaats' + (lb.length > 1 ? ' van ' + lb.length : '')).trim());
+  const name = fpEl('div', 'fo-name', me.name + ' 🎄');
+  const score = fpEl('div', 'fo-score', (me.score || 0) + ' pt');
+  el.append(label, rank, name, score);
+  el.style.display = 'block';
+}
 
 // The presenter pressed "Onthul de eindstand" -> run the reveal at the same time on every phone.
 socket.on('finale:start', d => {
@@ -616,13 +644,17 @@ async function runFinaleReveal(leaderboard){
     document.getElementById('finalTitle').textContent = 'De kampioen! 🎉';
     document.getElementById('finalSubtext').textContent = p.name + ' 🎄 — ' + (p.score || 0) + ' punten';
     finalConfetti(90); finalFireworks();
+    showOwnPosition(lb, myId);
     waitEl.style.display = 'block';
     return;
   }
   const podium = fpEl('div', 'final-podium-grid' + (top.length === 2 ? ' cols-2' : ''));
   const slot = (cls, medal, place, p) => {
-    const s = fpEl('div', 'fp-slot ' + cls + (isMine(p) ? ' mine' : ''));
-    s.append(fpEl('div', 'fp-medal', medal), fpEl('div', 'fp-name', p.name + ' 🎄'), fpEl('div', 'fp-score', (p.score || 0) + ' pt'), fpEl('div', 'fp-place', place));
+    const mine = isMine(p);
+    const s = fpEl('div', 'fp-slot ' + cls + (mine ? ' mine' : ''));
+    s.append(fpEl('div', 'fp-medal', medal), fpEl('div', 'fp-name', p.name + ' 🎄'));
+    if (mine) { const you = fpEl('div', 'fp-you', 'Jij'); s.appendChild(you); }
+    s.append(fpEl('div', 'fp-score', (p.score || 0) + ' pt'), fpEl('div', 'fp-place', place));
     return s;
   };
   if (top.length >= 3) {
@@ -664,6 +696,7 @@ async function runFinaleReveal(leaderboard){
     otherRows[i].classList.add('in');
     await fpSleep(140);
   }
+  showOwnPosition(lb, myId);
   waitEl.style.display = 'block';
 }
 
@@ -809,6 +842,8 @@ socket.on('player:rejoined', d=>{
     renderFeudAnswersP();
     if (d.players) { feudPlayersP = d.players; renderFeudStandingsP(d.players); }
   } else if (d.state === 'finished') {
+    const myId = localStorage.getItem('quiz_playerId') || localStorage.getItem('quiz_finalMyId');
+    if (myId) localStorage.setItem('quiz_finalMyId', myId);
     hideAllScreens();
     showFinalWaiting({ leaderboard: d.leaderboard || [] });
   } else if (d.state === 'roundEnd') {

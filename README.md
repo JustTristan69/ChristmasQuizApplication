@@ -1,115 +1,104 @@
-# 🎄 Kerstquiz 2026 - Ho Ho Ho! 🎅
+# Kerstquiz 2026
 
-Een gezellige realtime kerstquiz voor teams, families of vrienden. Met audio-vragen, kick-functionaliteit, en genoeg kerstgeest om zelfs de Grinch te laten lachen!
+Een realtime kerstquiz voor familie, vrienden of teams. De presentator host de quiz op een groot scherm; spelers doen mee via hun telefoon.
 
-## ✨ Features
+- **Host:** `http://localhost:3000/presenter/`
+- **Speler:** `http://localhost:3000/player/?room=KERST`
 
-- 🎯 **Realtime multiplayer** - Socket.io powered, geen refresh nodig
-- 🎵 **Audio vragen** - "Last Christmas" automatisch geladen voor de presentator
-- 👢 **Kick spelers** - Presentator kan ongeduldige deelnemers de deur uit sturen
-- 💾 **Persistente sessies** - Per ongeluk refreshen? Geen probleem, je blijft gewoon meespelen!
-- 🏆 **Scorebord** - Snelheid telt: hoe sneller je antwoordt, hoe meer punten
-- 🎄 **Rondesysteem** - Mooie animaties bij ronde-start
-- 😂 **Grappige feedback** - Insultende kerstteksten bij foute antwoorden
-- 🔐 **Wachtwoord beveiliging** - Alleen de presentator heeft toegang tot het host-scherm
-
-## 🚀 Quick Start
+## Snel starten
 
 ```bash
-# Installeer dependencies
 npm install
-
-# Maak .env bestand aan
-echo "PRESENTER_PASSWORD=kerst2026" > .env
-
-# Start de server
+echo "PRESENTER_PASSWORD=jouw-wachtwoord" > .env
 npm start
 ```
 
-Server draait op **http://localhost:3000**
+De server draait op `http://localhost:3000`. De roomcode is standaard `KERST`.
 
-## 🎮 Hoe te spelen
+## Spelen
 
-### Presentator (Host)
-1. Ga naar `http://localhost:3000/presenter/`
-2. Voer wachtwoord in (default: `kerst2026`)
-3. Deel de QR-code of room code **KERST**
-4. Klik "Start de quiz" als iedereen klaar is
-5. Bij vraag 5: speel 10-15 seconden van "Last Christmas" af
-6. Klik "Toon antwoord" en "Volgende vraag"
+**Presentator**
 
-### Spelers
-1. Scan QR-code of ga naar `http://localhost:3000/player/?room=KERST`
-2. Voer teamnaam in
-3. Wacht tot presentator start
-4. Kies je antwoord (je ziet de vraag NIET, alleen opties - luister naar de presentator!)
-5. Wacht op resultaten met grappige kerst-commentaren
+1. Open `/presenter/` en log in met het wachtwoord.
+2. Deel de QR-code of de link met de spelers.
+3. Start de quiz zodra iedereen in de lobby staat.
+4. Per vraag: **Toon antwoord**, daarna **Volgende vraag**.
 
-## 📁 Project Structuur
+**Spelers**
 
-```
-ChristmasQuizApplication/
-├── server.js                 # Entry point: web + socket server, serves round assets
-├── .env                      # Wachtwoord & config
-├── package.json
-├── public/
-│   ├── presenter/
-│   │   └── index.html        # Host scherm met wachtwoord
-│   └── player/
-│       └── index.html        # Speler interface
-└── src/
-    ├── config/index.js       # Configuratie
-    ├── questions/            # Alle rondes: data + assets per ronde in eigen map
-    │   ├── csv.js            # CSV-parser
-    │   ├── index.js          # Loader (leest elke ronde-map, valideert assets)
-    │   ├── round-1-kerstkennis/
-    │   │   ├── round.csv         # Naam + uitleg startscherm
-    │   │   ├── questions.csv     # Vragen, opties, correct antwoord (A-D)
-    │   │   └── assets/last-christmas.mp3   # Audio voor vraag 5
-    │   ├── round-2-who-said-that/          # Citatenronde (alleen CSV's)
-    │   └── round-3-fotoronde/
-    │       ├── round.csv
-    │       ├── questions.csv     # Kolom 'asset' = foto in assets/
-    │       └── assets/q01-...svg t/m q15-...svg   # 15 (nep)foto's
-    ├── rooms/manager.js      # Room state management
-    └── socket/
-        ├── index.js          # Socket setup
-        ├── presenter.js      # Presentator auth & rejoin
-        ├── player.js         # Speler join & rejoin
-        └── game.js           # Game logic (punten, rondes, reveal, leaderboard)
-```
+1. Scan de QR-code of open de link, vul een naam of teamnaam in.
+2. Wacht op de start van de presentator en beantwoord de vragen op de telefoon.
 
-Een nieuwe ronde maken? Maak een map `src/questions/round-N-naam/` met `round.csv` en
-`questions.csv`. Bestanden (audio/foto's) horen in `assets/` in diezelfde map en worden
-verwezen via de `asset`-kolom. Start de server opnieuw na het bewerken van een CSV.
+## Rondes
 
-## ⚙️ Configuratie (.env)
+| # | Ronde | Type |
+|---|-------|------|
+| 1 | Kerstkennis | Meerkeuzevragen, met audio- en fotovragen |
+| 2 | Wie zei dat? | Meerkeuze met een citaat dat bij de spelers groot wordt getoond |
+| 3 | Fotoronde | Foto's, "welke foto is echt?" (Boven/Onder), "wie wordt vermist?", en open vragen die de presentator beoordeelt |
+| 4 | Familie Feud | Open antwoorden per team; antwoord 1 = 60 pt, 2 = 50 pt, 3 = 40 pt, enz. |
+
+Na de laatste ronde volgt een begeleide eindstand: de presentator drukt op **Onthul de eindstand** en dezelfde animatie start op het presentatorscherm en alle telefoons.
+
+## Punten
+
+- **Meerkeuze / open vraag:** het snelste juiste antwoord 50 pt, daarna 40 / 30 / 20 / 10 (stappen van 10, minimaal 10).
+- **Familie Feud:** 60 / 50 / 40 / 30 / 20 / 10 pt per antwoord, toegekend aan het gekozen team.
+- **Fout of geen antwoord:** 0 pt.
+
+## Configuratie
+
+`.env`:
 
 ```env
 PRESENTER_PASSWORD=jouw-geheime-wachtwoord
 PORT=3000
 ```
 
-## 🎯 Punten Systeem
+## Projectstructuur
 
-- **Juist antwoord**: 50 punten voor het snelste goede antwoord, daarna 40 / 30 / 20 / 10 (vaste stappen van 10, minstens 10 voor elk goed antwoord)
-- **Fout antwoord**: 0 punten
-- **Te laat**: 0 punten + witty kerst-insult
+```
+server.js                  Web- en socketserver, serveert ronde-assets
+public/
+  presenter/index.html     Presentatorscherm
+  player/index.html        Spelersscherm
+src/
+  config/index.js          Configuratie (.env)
+  questions/
+    csv.js                 CSV-parser
+    index.js               Laadt en valideert alle rondes
+    round-1-kerstkennis/   round.csv, questions.csv, assets/
+    round-2-who-said-that/ round.csv, questions.csv
+    round-3-fotoronde/     round.csv, questions.csv, assets/
+    round-4-feud/          round.csv, questions.csv, assets/
+  rooms/manager.js         Room- en spelersbeheer
+  socket/
+    index.js               Socket-events
+    presenter.js           Login en herverbinden van de presentator
+    player.js              Joinen en herverbinden van spelers
+    game.js                Spelverloop, punten, onthullingen, eindstand
+```
 
-## 🐛 Debugging
+## Vragen toevoegen
 
-Open browser console + server logs voor:
-- Player join/rejoin events
-- Question timing & questionStart
-- Points calculation per antwoord
-- Leaderboard updates
+Maak een map `src/questions/round-N-naam/` met:
 
-## 🎁 Credits
+- `round.csv` — `name,description,emoji`
+- `questions.csv` — de vragen (kolommen hieronder)
+- `assets/` — foto's en audio, verwezen via een `asset`-kolom
 
-Gemaakt met ❤️ en te veel kerstkoekjes voor Kerstmis 2026
+**Kolommen `questions.csv`**
 
----
+| Kolom | Toelichting |
+|-------|-------------|
+| `question` | De vraag of het citaat |
+| `asset` | Pad naar een foto of audio in `assets/` (optioneel) |
+| `asset_left`, `asset_right` | Twee foto's voor een tweefoto-vraag (optioneel) |
+| `answer_asset` | Extra foto die na het antwoord wordt getoond (optioneel) |
+| `option_a` … `option_f` | Antwoordopties |
+| `correct` | Juiste optie: `A`–`F` |
+| `type` | `open` voor een open vraag |
+| `open_answer` | Verwacht antwoord bij een open vraag |
+| `time_limit` | Tijd in seconden (standaard 20) |
 
-**Veel plezier en mag de beste kerstexpert winnen! 🎄🏆**
-
-*P.S. Als je alles fout hebt: geen zorgen, de Kerstman zet je wel op de "moeilijke" lijst. 🎅😉*
+Herstart de server na het aanpassen van een CSV of `assets/`.
