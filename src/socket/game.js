@@ -8,6 +8,37 @@ function leaderboard(room) {
   return lb;
 }
 
+// Round 4 (Familie Feud): the most popular answer is worth 60, then 50, 40, 30, 20, 10…
+function feudAnswerPoints(answerIndex) {
+  return Math.max(10, 60 - answerIndex * 10);
+}
+
+// Points already awarded to a team for the current question (recomputed when the team changes).
+function feudPointsForTeam(room, teamId) {
+  if (!teamId || !room.feud) return 0;
+  let total = 0;
+  room.feud.answers.forEach((ans, i) => {
+    if (ans.revealed && ans.teamId === teamId) total += feudAnswerPoints(i);
+  });
+  return total;
+}
+
+// Recalculate the feud points of every player from the board so changing a team can never double count.
+// Keys are persistentId (not socket id) so reconnecting a player mid-question keeps their score right.
+function feudPlayerKey(p) { return p.persistentId || p.id; }
+function syncFeudScores(room) {
+  if (!room.feud) return;
+  if (!room.feud.baseScores) {
+    room.feud.baseScores = {};
+    Object.values(room.players).forEach(p => { room.feud.baseScores[feudPlayerKey(p)] = p.score || 0; });
+  }
+  Object.values(room.players).forEach(p => {
+    const key = feudPlayerKey(p);
+    const base = room.feud.baseScores[key] !== undefined ? room.feud.baseScores[key] : (p.score || 0);
+    p.score = base + feudPointsForTeam(room, p.id);
+  });
+}
+
 function broadcastQuestion(room, io) {
   const round = room.questions[room.roundIndex];
   const q = round.questions[room.questionIndex];
@@ -15,9 +46,12 @@ function broadcastQuestion(room, io) {
   // Round 4 is Family Feud style - enter feud state
   if (room.roundIndex === 3) {
     room.state = 'feud';
+    const baseScores = {};
+    Object.values(room.players).forEach(p => { baseScores[feudPlayerKey(p)] = p.score || 0; });
     room.feud = {
       questionIndex: room.questionIndex,
-      answers: q.options.map(text => ({ text, revealed: false, teamId: null, teamName: null }))
+      baseScores,
+      answers: q.options.map((text, i) => ({ text, revealed: false, teamId: null, teamName: null, points: feudAnswerPoints(i) }))
     };
     const payload = {
       index: room.questionIndex,
@@ -245,16 +279,19 @@ function handlePresenterRevealFeudAnswer(socket, io, { code, answerIndex, teamId
   room.feud.answers[answerIndex].revealed = true;
   room.feud.answers[answerIndex].teamId = teamId;
   room.feud.answers[answerIndex].teamName = teamName;
+  syncFeudScores(room);
 
   io.to(room.code).emit('feud:answer:revealed', {
     answerIndex,
     text: room.feud.answers[answerIndex].text,
     teamId,
     teamName,
+    points: feudAnswerPoints(answerIndex),
     answers: room.feud.answers,
     players: Object.values(room.players),
     revealed: true
   });
+  if (teamId) io.to(room.code).emit('feud:score:update', { players: Object.values(room.players) });
   // The presenter only gets a signal that all answers are on the board; the next question is still
   // shown on purpose when the presenter presses "Volgende vraag".
   if (room.feud.answers.every(ans => ans.revealed)) {
@@ -272,6 +309,7 @@ function handlePresenterResetFeudAnswer(socket, io, { code, answerIndex }) {
   ans.revealed = false;
   ans.teamId = null;
   ans.teamName = null;
+  syncFeudScores(room);
 
   io.to(room.code).emit('feud:answer:revealed', {
     answerIndex,
@@ -283,6 +321,7 @@ function handlePresenterResetFeudAnswer(socket, io, { code, answerIndex }) {
     revealed: false,
     reset: true
   });
+  io.to(room.code).emit('feud:score:update', { players: Object.values(room.players) });
 }
 
 function handlePresenterRevealAllFeudAnswers(socket, io, { code }) {
@@ -297,6 +336,7 @@ function handlePresenterRevealAllFeudAnswers(socket, io, { code }) {
       ans.teamName = null;
     }
   });
+  syncFeudScores(room);
 
   // The presenter only learns that the board is complete; the next question is still shown
   // on purpose when the presenter presses "Volgende vraag".
@@ -314,6 +354,7 @@ function handlePresenterRevealAllFeudAnswers(socket, io, { code }) {
     revealed: true,
     revealAll: true
   });
+  io.to(room.code).emit('feud:score:update', { players: Object.values(room.players) });
 }
 
 function handlePresenterSetFeudTeam(socket, io, { code, answerIndex, teamId }) {
@@ -335,16 +376,19 @@ function handlePresenterSetFeudTeam(socket, io, { code, answerIndex, teamId }) {
 
   ans.teamId = teamId;
   ans.teamName = teamName;
+  syncFeudScores(room);
 
   io.to(room.code).emit('feud:answer:revealed', {
     answerIndex,
     text: ans.text,
     teamId,
     teamName,
+    points: feudAnswerPoints(answerIndex),
     answers: room.feud.answers,
     players: Object.values(room.players),
     revealed: true
   });
+  io.to(room.code).emit('feud:score:update', { players: Object.values(room.players) });
 }
 
 function handlePresenterKick(socket, io, { code, playerId }) {

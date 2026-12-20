@@ -22,6 +22,11 @@ h1,h2,h3,p{margin-top:0}h1{font-size:clamp(25px,4vw,38px);margin:0;letter-spacin
 .auth-card input{width:100%;padding:15px 16px;font-size:17px;border-radius:13px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:white;margin-bottom:16px}
 .auth-card .error{color:#ff9e9e;min-height:22px;margin:12px 0 0;font-size:14px}
 .feud-answer{display:flex;flex-direction:column;gap:8px;background:rgba(255,255,255,.055);border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}.feud-answer.revealed{border-color:rgba(112,214,155,.55);background:rgba(54,159,103,.16)}.feud-answer.hidden{border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.04)}.feud-num{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:800}.feud-text{font-size:18px;font-weight:700;min-height:1.4em}.feud-text.hidden{color:transparent;background:linear-gradient(90deg,#3a5a4a,#2d4a3e,#3a5a4a);background-size:200% 100%;animation:shimmer 2s infinite;-webkit-background-clip:text}.feud-team{font-size:12px;font-weight:700;color:var(--gold)}.feud-team-none{color:var(--muted);font-style:italic}.feud-reveal{padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.08);color:white;font-weight:700;cursor:pointer;font-size:13px}.feud-reveal:disabled{opacity:.5;cursor:not-allowed}.feud-reveal.revealed{background:rgba(112,214,155,.2);border-color:rgba(112,214,155,.5);cursor:default}.feud-team-select{width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:white;font-size:13px;margin-top:4px}.feud-reset{padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.08);color:#ff9e9e;font-weight:700;cursor:pointer;font-size:12px;margin-left:8px}.feud-reset:hover{background:rgba(255,158,158,.15)}.feud-reset:disabled{opacity:.5;cursor:not-allowed}.feud-answer.preview{border-style:dashed;border-color:rgba(255,255,255,.22)}.feud-text.preview{font-style:italic;opacity:0.85}@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.feud-points{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:900;color:var(--gold);background:rgba(246,200,95,.13);border:1px solid rgba(246,200,95,.3);border-radius:99px;padding:2px 9px;margin-left:6px;vertical-align:middle;white-space:nowrap}.feud-answer.revealed .feud-points{background:rgba(112,214,155,.22);border-color:rgba(112,214,155,.5);color:#b9f0cf}
+.feud-answer.revealed{animation:feudPop .45s cubic-bezier(.175,.885,.32,1.275)}.feud-answer.revealed .feud-text{animation:feudGlow 1.2s ease-out}
+@keyframes feudPop{0%{transform:scale(.86);opacity:.4}60%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
+@keyframes feudGlow{0%{text-shadow:0 0 22px rgba(246,200,95,.95)}100%{text-shadow:0 0 0 rgba(246,200,95,0)}}
+.feud-standings{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 0}.feud-standing{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.055);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-weight:750;font-size:14px}.feud-standing .fs-score{color:var(--gold);font-weight:900;font-variant-numeric:tabular-nums}.feud-standing.lead{border-color:rgba(246,200,95,.6);background:rgba(246,200,95,.12);box-shadow:0 0 22px rgba(246,200,95,.18)}.feud-standing.lead:before{content:'👑'}
 </style>
 <style>
 /* ===== Spectaculaire eindstand (alleen na de laatste ronde) ===== */
@@ -92,8 +97,25 @@ h1,h2,h3,p{margin-top:0}h1{font-size:clamp(25px,4vw,38px);margin:0;letter-spacin
 @keyframes frSweep{to{transform:rotate(360deg)}}
 @keyframes frFall{0%{transform:translateY(-12vh) rotate(0);opacity:0}10%{opacity:1}100%{transform:translateY(112vh) rotate(520deg);opacity:.85}}
 @keyframes frConf{0%{transform:translateY(-8vh) rotate(0) scale(1);opacity:1}100%{transform:translateY(110vh) rotate(900deg) scale(.7);opacity:0}}
+/* --- extra drama: mystery line-up, drumroll veil, fireworks --- */
+.fr-card.mystery .fr-pos{background:rgba(255,255,255,.08);color:var(--muted)}
+.fr-card.mystery .fr-score{color:var(--muted)}
+.fr-cast.leave{transition:opacity .55s ease,transform .65s ease;opacity:0;transform:scale(1.25)}
+.fr-cast.leave .fr-card{opacity:0;transform:scale(.94) translateY(-10px)}
+.fr-drumroll{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(ellipse at 50% 40%,rgba(246,200,95,.18),rgba(5,13,11,.94) 62%);opacity:0;transition:opacity .35s ease;text-align:center;padding:20px}
+.fr-drumroll.show{opacity:1}
+.fr-drumroll.leave{opacity:0}
+.fr-firework{position:fixed;z-index:5;pointer-events:none;animation:frFirework 1.6s ease-out both;text-shadow:0 0 18px rgba(246,200,95,.8)}
+@keyframes frFirework{0%{transform:scale(.2) translateY(20px);opacity:0}25%{transform:scale(1.3) translateY(0);opacity:1}100%{transform:scale(1.8) translateY(-50px);opacity:0}}
+.fr-pod.p1.pop{box-shadow:0 0 0 2px rgba(246,200,95,.9),0 26px 90px rgba(246,200,95,.55);animation:frWinnerGlow 1.8s ease-in-out infinite}
+@keyframes frWinnerGlow{0%,100%{box-shadow:0 0 0 2px rgba(246,200,95,.9),0 26px 90px rgba(246,200,95,.45)}50%{box-shadow:0 0 0 3px rgba(255,236,170,.95),0 30px 120px rgba(246,200,95,.75)}}
+.fr-pod.p1:after{content:'';position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle at 50% 0%,rgba(255,246,216,.36),transparent 60%);pointer-events:none}
+.fr-pod.p2.pop,.fr-pod.p3.pop{animation:frPodIn .55s cubic-bezier(.175,.885,.32,1.275)}
+@keyframes frPodIn{0%{transform:translateY(34px) scale(.94);opacity:0}100%{transform:none;opacity:1}}
+.fr-podium{position:relative}
+.fr-podium:before{content:'';position:absolute;left:50%;bottom:0;width:80%;height:120%;transform:translateX(-50%);background:radial-gradient(ellipse at 50% 100%,rgba(246,200,95,.18),transparent 65%);pointer-events:none;z-index:-1}
 @media(max-width:640px){.fr-podium{grid-template-columns:1fr;align-items:stretch}.fr-pod.p1{order:-1;min-height:0}.fr-pod.p2,.fr-pod.p3{min-height:0}.fr-podium.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.fr-pod .fr-pod-name{font-size:clamp(15px,4.4vw,21px)}}
-@media(prefers-reduced-motion:reduce){.final-reveal,.fr-card,.fr-podium,.fr-pod.p1,.fr-rest-row{transition:none!important;animation:none!important}.fr-card,.fr-podium,.fr-pod.p1,.fr-rest-row{opacity:1!important;transform:none!important}.fr-pod.p1:before,.fr-spark,.fr-conf{display:none}}
+@media(prefers-reduced-motion:reduce){.final-reveal,.fr-card,.fr-podium,.fr-pod.p1,.fr-rest-row,.fr-cast.leave,.fr-drumroll{transition:none!important;animation:none!important}.fr-card,.fr-podium,.fr-pod.p1,.fr-rest-row{opacity:1!important;transform:none!important}.fr-pod.p1:before,.fr-spark,.fr-conf,.fr-firework{display:none}}
 </style>
 </head>
 <body>
@@ -140,7 +162,8 @@ h1,h2,h3,p{margin-top:0}h1{font-size:clamp(25px,4vw,38px);margin:0;letter-spacin
       <p class="eyebrow">🤝 Familie Feud</p>
       <h2 id="feudQuestion"></h2>
       <p class="hint" id="feudTotal" style="margin:0 0 4px"></p>
-      <p class="hint" style="margin:0">Kies per antwoord een team in het menu. Het juiste team kan je altijd aanpassen als je je vergist.</p>
+      <p class="hint" style="margin:0">Antwoord 1 is 60 punten waard, antwoord 2 50, antwoord 3 40… Kies het team in het menu — je kunt het later altijd aanpassen.</p>
+      <div id="feudStandings" class="feud-standings"></div>
       <div id="feudAnswers" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:20px 0"></div>
       <div class="game-actions" style="justify-content:center"><button id="feudBackBtn" style="display:none">← Vorige vraag</button><button id="feudRevealAllBtn" style="display:none">Toon alle antwoorden</button><button id="feudNextBtn" style="display:none">Volgende vraag</button></div>
     </div>
@@ -629,42 +652,30 @@ function frBeginCountdown(){
   const s = frState;
   if (!s || s.done) return;
   s.phase = 2;
+  // All players are "still in the game": show the line-up first, with a drumroll feeling.
   const cast = frEl('div', 'fr-cast');
   cast.id = 'frCast';
-  const castTitle = frEl('p', 'fr-eyebrow', 'De deelnemers');
-  const castSub = frEl('p', 'fr-sub', 'Zo meteen wordt onthuld wie waar eindigt…');
+  const castTitle = frEl('p', 'fr-eyebrow', 'De spanning stijgt…');
+  const castSub = frEl('p', 'fr-sub', 'Alle deelnemers staan klaar — wie gaat er met de eer strijken?');
   const wrap = frEl('div');
   wrap.append(castTitle, castSub, cast);
   s.stage.innerHTML = '';
   s.stage.appendChild(wrap);
-
-  // Reveal every card in turn, one at a time. Works for any number of players.
-  let i = 0;
-  const step = () => {
-    if (!frState || frState.done) return;
-    if (i >= s.lb.length) {
-      // all cards shown -> short beat, then podium/countdown
-      frSleep(700).then(() => frBeginTopReveal());
-      return;
-    }
-    const card = frCard(s.lb[i], i, s.lb.length);
+  // The line-up appears as one wave of cards, then they all fade away into the darkness before the podium.
+  s.lb.forEach((p, i) => {
+    const card = frEl('div', 'fr-card');
+    card.style.transitionDelay = (i * 60) + 'ms';
+    card.append(frEl('span', 'fr-pos', '?'), frEl('span', 'fr-name', p.name + ' 🎄'), frEl('span', 'fr-score', '? pt'));
+    card.classList.add('mystery');
     cast.appendChild(card);
-    requestAnimationFrame(() => card.classList.add('in'));
-    frSleep(520).then(step);
-    i++;
-  };
-  step();
-}
-
-function frCard(p, i, total){
-  const card = frEl('div', 'fr-card');
-  card.style.transitionDelay = '0ms';
-  card.append(
-    frEl('span', 'fr-pos', String(i + 1)),
-    frEl('span', 'fr-name', p.name + ' 🎄'),
-    frEl('span', 'fr-score', (p.score || 0) + ' pt')
-  );
-  return card;
+  });
+  requestAnimationFrame(() => { s.lb.forEach((p, i) => { const c = cast.children[i]; if (c) c.classList.add('in'); }); });
+  frSleep(Math.min(1800, 900 + s.lb.length * 80)).then(() => {
+    if (!frState || frState.done) return;
+    // fade the line-up out with a whoosh
+    cast.classList.add('leave');
+    frSleep(650).then(() => frBeginTopReveal());
+  });
 }
 
 function frBeginTopReveal(){
@@ -674,12 +685,11 @@ function frBeginTopReveal(){
   if (s.lb.length >= 2) {
     frRenderPodium();
   } else {
-    // One player: still a special moment, just no podium
     frRenderSingleChampion();
   }
 }
 
-/* Top 3: reveal 3rd, then 2nd, then 1st; the winner is crowned on top of the podium. */
+/* Top 3: a big podium with spotlights. 3rd is revealed, then 2nd, then the winner with a drumroll. */
 function frRenderPodium(){
   const s = frState;
   const top = s.lb.slice(0, 3);
@@ -708,7 +718,6 @@ function frRenderPodium(){
   s.head = head;
   s.podium = podium;
 
-  // Reveal the lower places first, then the champion last
   const order = top.length >= 3 ? ['fr-pod-3', 'fr-pod-2', 'fr-pod-1'] : ['fr-pod-2', 'fr-pod-1'];
   const revealNext = (idx) => {
     if (!frState || frState.done) return;
@@ -718,17 +727,55 @@ function frRenderPodium(){
     }
     const pod = document.getElementById(order[idx]);
     if (pod) {
+      const isWinner = order[idx] === 'fr-pod-1';
       pod.classList.add('pop');
-      if (order[idx] === 'fr-pod-1') {
-        frRenderChampionHeader();
+      if (isWinner) {
+        // The grand finale: spotlight + drumroll countdown, then the champion explodes into view.
+        frDrumrollThen(() => {
+          if (!frState || frState.done) return;
+          frRenderChampionHeader();
+          frSleep(2400).then(() => frRenderChampionFinale());
+        });
+      } else {
+        frSleep(1400).then(() => revealNext(idx + 1));
       }
-      frSleep(order[idx] === 'fr-pod-1' ? 2200 : 1000).then(() => revealNext(idx + 1));
     } else {
       revealNext(idx + 1);
     }
   };
   // small beat so the podium frame appears first
-  frSleep(400).then(() => revealNext(0));
+  frSleep(500).then(() => revealNext(0));
+}
+
+/* A short, tense drumroll: 3 · 2 · 1 with the podium darkened. */
+function frDrumrollThen(done){
+  const s = frState;
+  if (!s || s.done) { done(); return; }
+  if (FR_REDUCED) { done(); return; }
+  const veil = frEl('div', 'fr-drumroll');
+  const label = frEl('p', 'fr-eyebrow', 'En de nummer één is…');
+  const count = frEl('div', 'fr-big', '3');
+  const title = frEl('h2', 'fr-title', 'De spanning is te snijden…');
+  veil.append(title, label, count);
+  document.getElementById('finalReveal').appendChild(veil);
+  requestAnimationFrame(() => veil.classList.add('show'));
+  let n = 3;
+  const tick = () => {
+    if (!frState || frState.done) { veil.remove(); return; }
+    n--;
+    if (n > 0) {
+      count.textContent = String(n);
+      count.style.animation = 'none'; void count.offsetWidth; count.style.animation = 'frPulse .9s ease-in-out';
+      frSleep(780).then(tick);
+    } else {
+      count.textContent = '🏆';
+      frSleep(420).then(() => {
+        veil.classList.add('leave');
+        frSleep(450).then(() => { veil.remove(); done(); });
+      });
+    }
+  };
+  frSleep(780).then(tick);
 }
 
 /* The winner header above the podium: crown, title, name and score. */
@@ -744,8 +791,28 @@ function frRenderChampionHeader(){
   name.appendChild(frEl('span', 'fr-ch-sub', (champion.score || 0) + ' punten — de winnaar van de kerstquiz!'));
   s.head.append(crown, title, name);
   requestAnimationFrame(() => name.classList.add('show'));
-  frConfettiBurst(120);
-  setTimeout(() => frConfettiBurst(70), 900);
+  frConfettiBurst(160);
+  setTimeout(() => frConfettiBurst(90), 500);
+  setTimeout(() => frConfettiBurst(70), 1100);
+  // burst of sparkles around the stage
+  frSparkleBurst();
+}
+
+/* A short firework-ish sparkle burst (pure CSS, positioned randomly). */
+function frSparkleBurst(){
+  if (FR_REDUCED) return;
+  const root = document.getElementById('finalReveal');
+  if (!root) return;
+  const icons = ['✨','⭐','🌟','💫','🎉','🎊','❄️'];
+  for (let i = 0; i < 14; i++) {
+    const s = frEl('span', 'fr-firework', icons[i % icons.length]);
+    s.style.left = (12 + Math.random() * 76) + 'vw';
+    s.style.top = (8 + Math.random() * 60) + 'vh';
+    s.style.animationDelay = (Math.random() * 0.5).toFixed(2) + 's';
+    s.style.fontSize = (22 + Math.random() * 26).toFixed(0) + 'px';
+    root.appendChild(s);
+    setTimeout(() => s.remove(), 2400);
+  }
 }
 
 /* After #1 is crowned: add the rest of the ranking (4th and lower) below the podium. */
@@ -969,6 +1036,8 @@ function renderFeudAnswers(players, total){
   feudAnswers.forEach((a,i) => {
     const div = document.createElement('div'); div.className = 'feud-answer'+(a.revealed?' revealed':' hidden preview'); div.id='feud-answer-'+i;
     const num = document.createElement('div'); num.className='feud-num'; num.textContent='Antwoord '+(i+1);
+    const pts = document.createElement('span'); pts.className='feud-points'; pts.textContent=(a.points !== undefined ? a.points : Math.max(10, 60 - i * 10))+' pt';
+    num.appendChild(pts);
     const txt = document.createElement('div'); txt.className='feud-text'+(a.revealed?'':' preview'); txt.textContent = a.text;
     const team = document.createElement('div'); team.className='feud-team'+(a.revealed && a.teamName ? '' : ' -none'); team.textContent = (a.revealed && a.teamName ? '✅ '+a.teamName : '—');
     const sel = document.createElement('select'); sel.className='feud-team-select';
@@ -995,7 +1064,30 @@ function renderFeudAnswers(players, total){
   });
   const totalEl = document.getElementById('feudTotal');
   if (totalEl) totalEl.textContent = (total && total > 0) ? ('Vraag van ronde 4 • ' + total + ' vragen in deze ronde') : '';
+  renderFeudStandings(players);
 }
+function renderFeudStandings(players){
+  const el = document.getElementById('feudStandings');
+  if (!el) return;
+  const list = (players || []).slice().sort((a,b) => (b.score||0) - (a.score||0));
+  el.innerHTML = '';
+  const max = list.length ? (list[0].score || 0) : 0;
+  list.forEach(p => {
+    const chip = document.createElement('div');
+    chip.className = 'feud-standing' + (list.length > 1 && (p.score||0) === max && max > 0 ? ' lead' : '');
+    const nm = document.createElement('span'); nm.textContent = p.name + ' 🎄';
+    const sc = document.createElement('span'); sc.className = 'fs-score'; sc.textContent = (p.score||0) + ' pt';
+    chip.append(nm, sc); el.appendChild(chip);
+  });
+}
+// Scorebord in de feud-screen bijwerken zodra er punten worden toegekend.
+// Alleen de standings opnieuw tekenen (de antwoordkaarten zelf blijven staan, anders zou de pop-animatie steeds herstarten).
+socket.on('feud:score:update', d => {
+  if (!d || !d.players) return;
+  feudLastPlayers = d.players;
+  renderFeudStandings(d.players);
+});
+let feudLastPlayers = [];
 document.getElementById('feudNextBtn').onclick = () => { if(code) socket.emit('presenter:showNextFeudQuestion', {code}); };
 document.getElementById('feudRevealAllBtn').onclick = () => { if(code) socket.emit('presenter:revealAllFeudAnswers', {code}); };
 document.getElementById('feudBackBtn').onclick = () => { if(code && feudCanGoBack) socket.emit('presenter:prevFeudQuestion', {code}); };

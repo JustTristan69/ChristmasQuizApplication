@@ -10,30 +10,57 @@
 body{font-family:Inter,'Segoe UI',Arial,sans-serif;background:radial-gradient(ellipse at 20% 0%,#235b3e 0,transparent 42%),linear-gradient(145deg,#091b17,#101c28 75%);color:#f7f8f4;margin:0;padding:clamp(18px,5vw,42px);min-height:100vh;display:grid;place-items:center}
 main{width:min(100%,560px)}.brand{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:22px}.brand-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:16px;background:rgba(246,200,95,.14);border:1px solid rgba(246,200,95,.25);font-size:25px}h1,h2,p{margin-top:0}h1{font-size:28px;letter-spacing:-.5px;margin-bottom:4px}h2{font-size:25px;line-height:1.25}.eyebrow{text-transform:uppercase;font-size:11px;letter-spacing:2px;font-weight:800;color:var(--gold);margin:0 0 8px}.subtitle,.hint{color:var(--muted);line-height:1.55}.subtitle{font-size:13px;margin:0}.card{background:rgba(15,43,34,.9);padding:clamp(22px,5vw,34px);border-radius:24px;box-shadow:0 24px 70px rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(15px);text-align:center}.field{text-align:left;margin:24px 0 14px}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:9px;color:#e6ece5}input{padding:15px 16px;font-size:17px;border-radius:13px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:white;width:100%;outline:none}input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(246,200,95,.13)}.join-button{width:100%;padding:16px;font-size:17px;border:0;border-radius:13px;cursor:pointer;color:#26321e;font-weight:850;background:linear-gradient(135deg,#f6d477,#e9a943);box-shadow:0 8px 22px rgba(233,169,67,.2);transition:transform .18s}.join-button:hover{transform:translateY(-2px)}.join-button:disabled{opacity:.6}.error{color:#ff9e9e;min-height:22px;margin:12px 0 0;font-size:14px}.waiting-icon{font-size:48px;margin:10px 0 18px}.waiting-pulse{display:inline-block;width:9px;height:9px;background:#70d69b;border-radius:50%;margin-right:8px;box-shadow:0 0 12px #70d69b}.options{display:grid;gap:12px;margin-top:22px}.question-photo{width:100%;max-height:340px;object-fit:cover;display:block;border-radius:14px;border:1px solid rgba(255,255,255,.15);margin-bottom:14px;background:#0d2b3e}button.answer,button.answer:disabled{width:100%;padding:18px;font-size:17px;border:1px solid rgba(255,255,255,.12);border-radius:14px;cursor:pointer;color:white!important;font-weight:750;background:rgba(255,255,255,.06);transition:transform .15s,background .15s,border-color .15s}.answer:hover{transform:translateY(-2px);background:rgba(255,255,255,.12)}.answer:disabled{opacity:.5;cursor:not-allowed}.answer.selected{border-color:var(--gold);background:rgba(246,200,95,.15)}.answer.correct{border-color:#70d69b;background:rgba(112,214,155,.2)}.answer.incorrect{border-color:#ff6b6b;background:rgba(255,107,107,.2)}.answer-loading{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px;color:var(--gold)}.spinner{width:24px;height:24px;border:3px solid rgba(246,200,95,.3);border-top-color:var(--gold);border-radius:50%;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-15px)}}#roundStart[style*="display: flex"] div{transform:scale(1)!important;opacity:1!important}.result{margin-top:16px;font-weight:700;font-size:16px}.correct-result{color:#70d69b}.incorrect-result{color:#ff6b6b}
 .waiting-screen{display:flex;flex-direction:column;align-items:center;gap:16px;padding:40px 20px}.waiting-screen .spinner{width:32px;height:32px;border-width:4px}.waiting-screen h2{margin:0;font-size:22px}.waiting-screen p{color:var(--muted);margin:0}
-.result-screen{display:flex;flex-direction:column;align-items:center;gap:16px;padding:40px 20px;text-align:center}.result-screen h2{margin:0;font-size:28px}.result-screen .result-text{font-size:18px;font-weight:600}.result-screen .subtext{color:var(--muted);font-size:14px}.lb-screen{text-align:center}.lb-hero{font-size:54px;line-height:1;margin-bottom:8px}.lb-list-player{display:grid;gap:8px;margin-top:20px;text-align:left}.lb-row-p{display:flex;align-items:center;gap:11px;min-width:0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:11px 13px;animation:lbInP .35s ease-out both}.lb-row-p.mine{border-color:rgba(246,200,95,.7);background:rgba(246,200,95,.14);box-shadow:0 6px 20px rgba(246,200,95,.12)}.lb-rank-p{flex:0 0 auto;min-width:2em;text-align:center;font-weight:900;color:#f6c85f;font-size:17px}.lb-name-p{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;word-break:break-word;line-height:1.3;font-weight:700}.lb-you{flex:0 0 auto;background:linear-gradient(135deg,#f6d477,#e9a943);color:#26321e;font-size:11px;font-weight:900;padding:3px 8px;border-radius:99px}.lb-score-p{flex:0 0 auto;color:#f6c85f;font-weight:900;white-space:nowrap}.final-screen{display:flex;flex-direction:column;align-items:center;gap:16px;padding:40px 20px;text-align:center}.final-screen h2{margin:0;font-size:28px}.final-score{font-size:48px;font-weight:900;color:var(--gold)}.final-rank{font-size:20px;font-weight:700;margin-bottom:10px}.final-sub{color:var(--muted);font-size:14px;max-width:400px;line-height:1.55}@keyframes lbInP{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.final-screen{display:flex;flex-direction:column;align-items:center;gap:16px;padding:40px 20px;text-align:center}.final-screen h2{margin:0;font-size:28px}.final-score{font-size:48px;font-weight:900;color:var(--gold)}.final-rank{font-size:20px;font-weight:700;margin-bottom:10px}.final-sub{color:var(--muted);font-size:14px;max-width:400px;line-height:1.55}
-.final-hero{font-size:64px;line-height:1;animation:bounceP 1.6s ease-in-out infinite}
-.final-list{width:100%;display:flex;flex-direction:column;gap:8px;margin-top:18px;text-align:left}
-.final-row{display:flex;align-items:center;gap:11px;min-width:0;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.11);border-radius:14px;padding:11px 13px;opacity:0;transform:translateY(10px) scale(.97);transition:opacity .35s ease,transform .4s cubic-bezier(.2,.8,.2,1)}
-.final-row.in{opacity:1;transform:none}
-.final-row.mine{border-color:rgba(246,200,95,.7);background:rgba(246,200,95,.14)}
-.final-row.r1{border-color:rgba(246,200,95,.85);background:linear-gradient(135deg,rgba(246,200,95,.32),rgba(246,200,95,.08));box-shadow:0 8px 28px rgba(246,200,95,.25)}
-.final-row.r2{border-color:rgba(200,210,225,.5);background:linear-gradient(135deg,rgba(200,210,225,.2),rgba(200,210,225,.05))}
-.final-row.r3{border-color:rgba(205,140,80,.55);background:linear-gradient(135deg,rgba(205,140,80,.22),rgba(205,140,80,.05))}
-.final-row.r1 .f-rank{font-size:24px}
-.final-row .f-rank{flex:0 0 auto;min-width:2em;text-align:center;font-weight:900;color:var(--gold);font-size:19px}
-.final-row .f-name{flex:1 1 auto;min-width:0;font-weight:750;overflow-wrap:anywhere;word-break:break-word;line-height:1.3}
-.final-row .f-score{flex:0 0 auto;font-weight:900;color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}
+.result-screen{display:flex;flex-direction:column;align-items:center;gap:16px;padding:40px 20px;text-align:center}.result-screen h2{margin:0;font-size:28px}.result-screen .result-text{font-size:18px;font-weight:600}.result-screen .subtext{color:var(--muted);font-size:14px}.lb-screen{text-align:center}.lb-hero{font-size:54px;line-height:1;margin-bottom:8px}.lb-list-player{display:grid;gap:8px;margin-top:20px;text-align:left}.lb-row-p{display:flex;align-items:center;gap:11px;min-width:0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:11px 13px;animation:lbInP .35s ease-out both}.lb-row-p.mine{border-color:rgba(246,200,95,.7);background:rgba(246,200,95,.14);box-shadow:0 6px 20px rgba(246,200,95,.12)}.lb-rank-p{flex:0 0 auto;min-width:2em;text-align:center;font-weight:900;color:#f6c85f;font-size:17px}.lb-name-p{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;word-break:break-word;line-height:1.3;font-weight:700}.lb-you{flex:0 0 auto;background:linear-gradient(135deg,#f6d477,#e9a943);color:#26321e;font-size:11px;font-weight:900;padding:3px 8px;border-radius:99px}.lb-score-p{flex:0 0 auto;color:#f6c85f;font-weight:900;white-space:nowrap}@keyframes lbInP{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.final-overlay{position:fixed;inset:0;z-index:150;overflow-y:auto;background:radial-gradient(ellipse at 50% -10%,rgba(246,200,95,.22),transparent 55%),radial-gradient(ellipse at 0% 100%,rgba(233,69,96,.16),transparent 48%),linear-gradient(160deg,#050d0b,#0b1f1c 55%,#0d1522);padding:clamp(16px,4vw,36px);animation:finalFade .5s ease-out both}
+.final-inner{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;max-width:min(560px,100%);margin:0 auto}
+.final-eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:2px;font-weight:800;color:var(--gold);margin:0 0 4px}
+.final-overlay h2{margin:0;font-size:clamp(26px,7vw,34px);line-height:1.15;letter-spacing:-.5px;background:linear-gradient(135deg,#fff6d8,#f6d477 45%,#e9a943);-webkit-background-clip:text;background-clip:text;color:transparent}
+.final-score{font-size:clamp(46px,14vw,72px);font-weight:900;color:var(--gold);line-height:1;margin:2px 0;text-shadow:0 0 30px rgba(246,200,95,.45);font-variant-numeric:tabular-nums}
+.final-rank{font-size:clamp(17px,4.6vw,22px);font-weight:800;margin-bottom:6px}
+.final-sub{color:var(--muted);font-size:14px;max-width:400px;line-height:1.55;margin:0}
+.final-hero{font-size:clamp(56px,16vw,96px);line-height:1;animation:bounceP 1.6s ease-in-out infinite;filter:drop-shadow(0 0 26px rgba(246,200,95,.45))}
+#finalPodium{width:100%;max-width:520px}
+.final-podium-grid{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:end;margin:18px 0 4px}
+.final-podium-grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fp-slot{min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);padding:10px 6px;opacity:0;transform:translateY(18px) scale(.94);transition:opacity .45s ease,transform .55s cubic-bezier(.175,.885,.32,1.275)}
+.fp-slot.in{opacity:1;transform:none}
+.fp-slot .fp-medal{font-size:clamp(24px,7vw,36px);line-height:1}
+.fp-slot .fp-name{font-size:clamp(12px,3.4vw,15px);font-weight:800;line-height:1.2;overflow-wrap:break-word;word-break:normal;hyphens:none;max-width:100%}
+.fp-slot .fp-score{font-size:clamp(13px,3.6vw,17px);font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums}
+.fp-slot .fp-place{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:800}
+.fp-slot.p3{min-height:88px}
+.fp-slot.p2{min-height:110px;border-color:rgba(200,210,225,.45);background:linear-gradient(180deg,rgba(200,210,225,.18),rgba(200,210,225,.04))}
+.fp-slot.p1{min-height:136px;border-color:rgba(246,200,95,.85);background:linear-gradient(180deg,rgba(246,200,95,.32),rgba(246,200,95,.06));box-shadow:0 14px 44px rgba(246,200,95,.3)}
+.fp-slot.p1 .fp-medal{font-size:clamp(32px,9vw,48px);filter:drop-shadow(0 0 16px rgba(246,200,95,.65))}
+.fp-slot.p1 .fp-score{font-size:clamp(17px,4.8vw,24px)}
+.fp-slot.mine{outline:2px solid rgba(246,200,95,.9);outline-offset:2px}
+.final-list{width:100%;display:flex;flex-direction:column;gap:8px;margin-top:14px;text-align:left}
+.fp-other{display:flex;align-items:center;gap:10px;min-width:0;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:9px 12px;opacity:0;transform:translateY(10px);transition:opacity .4s ease,transform .45s ease}
+.fp-other.in{opacity:1;transform:none}
+.fp-other.mine{border-color:rgba(246,200,95,.7);background:rgba(246,200,95,.14)}
+.fp-other .fp-pos{flex:0 0 auto;min-width:2em;text-align:center;font-weight:900;color:var(--gold)}
+.fp-other .fp-name{flex:1 1 auto;min-width:0;font-weight:750;font-size:15px;overflow-wrap:anywhere;word-break:break-word;line-height:1.3}
+.fp-other .fp-score{flex:0 0 auto;font-weight:900;color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}
+.final-hero.big-pop{animation:fcPop .8s cubic-bezier(.175,.885,.32,1.275) both}
+.final-firework{position:fixed;z-index:160;pointer-events:none;animation:ffWk 1.6s ease-out both;text-shadow:0 0 16px rgba(246,200,95,.8)}
+@keyframes ffWk{0%{transform:scale(.2) translateY(20px);opacity:0}25%{transform:scale(1.25) translateY(0);opacity:1}100%{transform:scale(1.8) translateY(-40px);opacity:0}}
+@keyframes finalFade{from{opacity:0}to{opacity:1}}
+@keyframes finalBeat{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes bounceP{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 .final-confetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
 .final-conf{position:absolute;top:-6vh;width:8px;height:14px;border-radius:2px;animation-name:fcFall;animation-timing-function:linear;animation-fill-mode:both}
 .final-hero.winner{animation:fcPop .9s cubic-bezier(.175,.885,.32,1.275) both,pulseP 2s 1s ease-in-out infinite}
-@keyframes bounceP{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 @keyframes pulseP{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 @keyframes fcPop{0%{transform:scale(.2) rotate(-10deg);opacity:0}60%{transform:scale(1.15) rotate(3deg)}100%{transform:scale(1) rotate(0);opacity:1}}
 @keyframes fcFall{0%{transform:translateY(-8vh) rotate(0) scale(1);opacity:1}100%{transform:translateY(110vh) rotate(820deg) scale(.7);opacity:0}}
-@media(prefers-reduced-motion:reduce){.final-row{transition:none!important;opacity:1!important;transform:none!important}.final-hero,.final-row.r1 .f-rank{animation:none!important}.final-conf{display:none}}
-.final-score{font-size:clamp(38px,10vw,56px);font-weight:900;color:var(--gold)}
+@media(prefers-reduced-motion:reduce){.fp-slot,.fp-other,.final-overlay{transition:none!important;opacity:1!important;transform:none!important;animation:none!important}.final-hero,.final-firework,.final-conf{animation:none!important;display:none}.final-hero{display:block!important}}
 .feud-answer-p{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px 16px;min-width:0;position:relative;overflow:hidden}.feud-answer-p.revealed{border-color:rgba(112,214,155,.55);background:rgba(54,159,103,.16);box-shadow:0 0 24px rgba(112,214,155,.18)}.feud-answer-p.hidden{border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.04)}.feud-num{flex:0 0 auto;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#f6d477,#e9a943);color:#26321e;display:grid;place-items:center;font-weight:900;font-size:22px;box-shadow:0 4px 12px rgba(233,169,67,.35)}.feud-answer-p.hidden .feud-num{background:rgba(255,255,255,.1);color:var(--muted);box-shadow:none}.feud-answer-p.revealed .feud-num{background:linear-gradient(135deg,#70d69b,#4fa977);color:#ffffff;box-shadow:0 4px 12px rgba(112,214,155,.4)}.feud-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}.feud-rank{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:800;margin-bottom:2px}.feud-text{font-size:19px;font-weight:800;line-height:1.3;min-height:1.4em}.feud-text.hidden{color:transparent;background:linear-gradient(90deg,#3a5a4a,#2d4a3e,#3a5a4a);background-size:200% 100%;animation:shimmer 2s infinite;-webkit-background-clip:text}.feud-team{font-size:12px;font-weight:700;color:var(--gold);margin-top:3px}.feud-team-none{color:var(--muted);font-style:italic}@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.feud-answer-p.revealed{animation:feudPopP .45s cubic-bezier(.175,.885,.32,1.275)}.feud-answer-p.revealed .feud-text{animation:feudGlowP 1.2s ease-out}
+@keyframes feudPopP{0%{transform:scale(.9);opacity:.4}60%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
+@keyframes feudGlowP{0%{text-shadow:0 0 18px rgba(246,200,95,.95)}100%{text-shadow:0 0 0 rgba(246,200,95,0)}}
+.feud-pts-p{display:inline-block;font-size:12px;font-weight:900;color:var(--gold);background:rgba(246,200,95,.13);border:1px solid rgba(246,200,95,.3);border-radius:99px;padding:2px 8px;margin-left:8px;vertical-align:middle;white-space:nowrap}
+.feud-answer-p.revealed .feud-pts-p{background:rgba(112,214,155,.22);border-color:rgba(112,214,155,.5);color:#b9f0cf}
+.feud-standings{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0 0}.feud-standing{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.12);border-radius:99px;padding:5px 12px;font-weight:750;font-size:13px}.feud-standing .fs-score{color:var(--gold);font-weight:900;font-variant-numeric:tabular-nums}.feud-standing.lead{border-color:rgba(246,200,95,.6);background:rgba(246,200,95,.12)}.feud-standing.lead:before{content:'👑'}
 </style>
 </head>
 <body>
@@ -80,20 +107,24 @@ main{width:min(100%,560px)}.brand{display:flex;align-items:center;justify-conten
     <p class="hint" id="plbWaiting" style="margin-top:18px">De presentator start zo de volgende ronde… 🎄</p>
   </div>
 </div>
-<div id="finalScreen" class="card" style="display:none">
-  <div class="final-screen">
+<div id="finalScreen" class="final-overlay" style="display:none">
+  <div class="final-inner">
     <div class="final-hero" id="finalHero">🏆</div>
+    <p class="final-eyebrow" id="finalEyebrow">🎊 De quiz is afgelopen</p>
     <h2 id="finalTitle">🎊 Quiz afgelopen!</h2>
     <div class="final-rank" id="finalRank"></div>
     <div class="final-score" id="finalScore">0 pt</div>
     <p class="final-sub" id="finalSubtext">Bedankt voor het meedoen!</p>
+    <div class="final-podium" id="finalPodium"></div>
     <div class="final-list" id="finalList"></div>
-    <p class="final-sub" id="finalWait" style="margin-top:14px">🎉 De presentator onthult zo de eindstand op het grote scherm!</p>
+    <p class="final-sub" id="finalWait" style="margin-top:14px">🎉 Kijk ook naar het grote scherm voor de hele eindstand!</p>
   </div>
 </div>
   <div id="feudScreen" class="card" style="display:none">
     <p class="eyebrow">🤝 Familie Feud</p>
     <h2 id="feudQuestion"></h2>
+    <p class="hint" style="text-align:center">Antwoord 1 = 60 pt, antwoord 2 = 50 pt, antwoord 3 = 40 pt…</p>
+    <div id="feudStandings" class="feud-standings"></div>
     <div id="feudAnswers" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:20px 0"></div>
     <p class="hint" style="text-align:center">De presentator toont de antwoorden een voor een… 🎄</p>
   </div>
@@ -350,7 +381,23 @@ function finalConfetti(count){
   document.body.appendChild(box);
   setTimeout(() => box.remove(), 6000);
 }
-socket.on('game:finished', d=>{
+function finalFireworks(){
+  if (FP_REDUCED) return;
+  const icons = ['✨','⭐','🌟','💫','🎉','🎊','❄️'];
+  for (let i = 0; i < 12; i++) {
+    const s = document.createElement('span'); s.className = 'final-firework'; s.textContent = icons[i % icons.length];
+    s.style.left = (10 + Math.random() * 80) + 'vw';
+    s.style.top = (8 + Math.random() * 60) + 'vh';
+    s.style.fontSize = (20 + Math.random() * 24).toFixed(0) + 'px';
+    s.style.animationDelay = (Math.random() * 0.5).toFixed(2) + 's';
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 2400);
+  }
+}
+function fpSleep(ms){ return new Promise(r => setTimeout(r, FP_REDUCED ? 0 : ms)); }
+function fpEl(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+
+socket.on('game:finished', async d=>{
   // Read the player's ID before clearState() wipes it, otherwise the player's own rank/score/highlight is lost.
   const myId = localStorage.getItem('quiz_playerId');
   clearState();
@@ -362,58 +409,88 @@ socket.on('game:finished', d=>{
   const rank = myPos >= 0 ? myPos + 1 : 0;
   const hero = document.getElementById('finalHero');
   const medals = ['🥇','🥈','🥉'];
+  const podiumEl = document.getElementById('finalPodium');
+  const listEl = document.getElementById('finalList');
+  podiumEl.innerHTML = ''; listEl.innerHTML = '';
+  const waitEl = document.getElementById('finalWait');
+  waitEl.style.display = 'none';
+
+  // --- Step 1: the drumroll (3-2-1) before anything is revealed ---
+  if (!FP_REDUCED) {
+    hero.textContent = '3';
+    hero.className = 'final-hero';
+    document.getElementById('finalEyebrow').textContent = '🎬 De eindstand komt eraan…';
+    document.getElementById('finalTitle').textContent = 'Spanning ten top!';
+    document.getElementById('finalRank').textContent = '';
+    document.getElementById('finalScore').textContent = '';
+    document.getElementById('finalSubtext').textContent = '';
+    for (let n = 2; n >= 1; n--) {
+      await fpSleep(750);
+      hero.textContent = String(n);
+      hero.style.animation = 'none'; void hero.offsetWidth; hero.style.animation = 'finalBeat .7s ease-in-out';
+    }
+    await fpSleep(750);
+    hero.textContent = '🏆';
+  }
+
+  // --- Step 2: YOUR place, revealed big ---
   hero.className = 'final-hero' + (rank === 1 ? ' winner' : '');
   hero.textContent = rank === 1 ? '🏆' : (rank === 2 ? '🥈' : (rank === 3 ? '🥉' : '🎄'));
-  document.getElementById('finalTitle').textContent = rank === 1 ? '🎉 Je bent de winnaar!' : '🎊 Quiz afgelopen!';
+  document.getElementById('finalEyebrow').textContent = '🎊 De quiz is afgelopen';
+  document.getElementById('finalTitle').textContent = rank === 1 ? '🎉 Je bent de winnaar!' : '🎊 Jouw eindresultaat!';
   document.getElementById('finalRank').textContent = rank ? ('Plaats ' + rank + ' van ' + lb.length) : '';
   document.getElementById('finalScore').textContent = (me.score || 0) + ' pt';
   document.getElementById('finalSubtext').textContent = rank === 1 ? 'Geweldig gespeeld — een welverdiende overwinning! 🎄' : (rank === 2 ? 'Knap tweede! Net niet de eerste plaats. 🎄' : (rank === 3 ? 'Mooi op het podium, derde plaats! 🎄' : 'Bedankt voor het meedoen! 🎄'));
-  const list = document.getElementById('finalList'); list.innerHTML = '';
-  document.getElementById('finalWait').style.display = 'block';
-  if (rank === 1) finalConfetti(90);
-  if (!lb.length) { document.getElementById('finalWait').style.display = 'none'; return; }
+  if (rank === 1) { finalConfetti(90); finalFireworks(); }
+  if (!lb.length) { document.getElementById('finalWait').style.display = 'block'; return; }
+  await fpSleep(900);
 
-  // Reveal every place one by one, lowest first; top 3 get a special card.
-  lb.forEach((p, i) => {
-    const pos = i + 1;
-    const mine = !!(myId && p.persistentId && p.persistentId === myId);
-    const row = document.createElement('div');
-    row.className = 'final-row' + (mine ? ' mine' : '') + (pos <= 3 ? ' r' + pos : '');
-    const rk = document.createElement('span'); rk.className = 'f-rank'; rk.textContent = medals[i] || String(pos);
-    const nm = document.createElement('span'); nm.className = 'f-name'; nm.textContent = p.name + ' 🎄';
-    row.append(rk, nm);
-    if (mine) { const you = document.createElement('span'); you.className = 'lb-you'; you.textContent = 'Jij'; row.appendChild(you); }
-    const sc = document.createElement('span'); sc.className = 'f-score'; sc.textContent = (p.score || 0) + ' pt';
-    row.appendChild(sc);
-    list.appendChild(row);
+  // --- Step 3: the top 3 podium (1st in the middle), revealed one by one ---
+  const top = lb.slice(0, 3);
+  const rest = lb.slice(3);
+  const isMine = (p) => !!(myId && p && p.persistentId && p.persistentId === myId);
+  const revealPodium = async () => {
+    const podium = fpEl('div', 'final-podium-grid' + (top.length === 2 ? ' cols-2' : ''));
+    const slot = (cls, medal, place, p) => {
+      const s = fpEl('div', 'fp-slot ' + cls + (isMine(p) ? ' mine' : ''));
+      s.append(fpEl('div', 'fp-medal', medal), fpEl('div', 'fp-name', p.name + ' 🎄'), fpEl('div', 'fp-score', (p.score || 0) + ' pt'), fpEl('div', 'fp-place', place));
+      return s;
+    };
+    if (top.length >= 3) {
+      podium.append(slot('p3', '🥉', '3e', top[2]), slot('p1', '👑', '1e', top[0]), slot('p2', '🥈', '2e', top[1]));
+    } else {
+      podium.append(slot('p1', '👑', '1e', top[0]), slot('p2', '🥈', '2e', top[1]));
+    }
+    podiumEl.appendChild(podium);
+    const slots = [...podium.children];
+    // reveal 3rd, then 2nd, then 1st
+    const order = slots.slice().sort((a, b) => {
+      const rankOf = (el) => el.classList.contains('p1') ? 3 : (el.classList.contains('p2') ? 2 : 1);
+      return rankOf(a) - rankOf(b);
+    });
+    for (const el of order) {
+      el.classList.add('in');
+      if (el.classList.contains('p1')) { finalConfetti(120); finalFireworks(); }
+      await fpSleep(el.classList.contains('p1') ? 900 : 550);
+    }
+  };
+  await revealPodium();
+  await fpSleep(500);
+
+  // --- Step 4: everyone else, from the bottom up ---
+  rest.forEach((p, i) => {
+    const row = fpEl('div', 'fp-other' + (isMine(p) ? ' mine' : ''));
+    row.append(fpEl('span', 'fp-pos', String(i + 4)), fpEl('span', 'fp-name', p.name + ' 🎄'));
+    if (isMine(p)) { const you = document.createElement('span'); you.className = 'lb-you'; you.textContent = 'Jij'; row.appendChild(you); }
+    row.appendChild(fpEl('span', 'fp-score', (p.score || 0) + ' pt'));
+    listEl.appendChild(row);
   });
-  const rows = [...list.querySelectorAll('.final-row')];
-  // Reveal from the bottom up, ending at #1 so the winner is the grand finale.
-  const order = rows.map((_, i) => rows.length - 1 - i);
-  const base = FP_REDUCED ? 0 : 260;
-  order.forEach((rowIdx, n) => {
-    const row = rows[rowIdx];
-    const isTop3 = row.classList.contains('r1') || row.classList.contains('r2') || row.classList.contains('r3');
-    const delay = base === 0 ? 0 : 500 + n * (isTop3 ? 420 : 150);
-    setTimeout(() => {
-      row.classList.add('in');
-    }, delay);
-  });
-  // Confetti burst when #1 is revealed; the hero pops for the actual winner (or everyone if the player is unknown).
-  const winnerIdx = rows.findIndex(r => r.classList.contains('r1'));
-  if (winnerIdx >= 0) {
-    const revealOrder = order.indexOf(winnerIdx);
-    const delay = base === 0 ? 0 : 500 + revealOrder * 420 + 30;
-    setTimeout(() => {
-      if (rank === 0 || rank === 1) {
-        finalConfetti(120);
-        const hero = document.getElementById('finalHero');
-        hero.classList.remove('winner');
-        void hero.offsetWidth;
-        hero.classList.add('winner');
-      }
-    }, delay);
+  const otherRows = [...listEl.querySelectorAll('.fp-other')];
+  for (let i = otherRows.length - 1; i >= 0; i--) {
+    otherRows[i].classList.add('in');
+    await fpSleep(140);
   }
+  waitEl.style.display = 'block';
 });
 let feudAnswersP = [];
 socket.on('feud:question', d=>{
@@ -422,7 +499,28 @@ socket.on('feud:question', d=>{
   document.getElementById('feudQuestion').textContent = (d.index+1)+'. '+d.question;
   feudAnswersP = (d.answers||[]).map(a=>({...a, revealed:false}));
   renderFeudAnswersP();
+  if (d.players) { feudPlayersP = d.players; renderFeudStandingsP(d.players); }
 });
+let feudPlayersP = [];
+socket.on('feud:score:update', d => {
+  if (!d || !d.players) return;
+  feudPlayersP = d.players;
+  renderFeudStandingsP(d.players);
+});
+function renderFeudStandingsP(players){
+  const el = document.getElementById('feudStandings');
+  if (!el) return;
+  const list = (players || []).slice().sort((a,b) => (b.score||0) - (a.score||0));
+  el.innerHTML = '';
+  const max = list.length ? (list[0].score || 0) : 0;
+  list.forEach(p => {
+    const chip = document.createElement('div');
+    chip.className = 'feud-standing' + (list.length > 1 && (p.score||0) === max && max > 0 ? ' lead' : '');
+    const nm = document.createElement('span'); nm.textContent = p.name + ' 🎄';
+    const sc = document.createElement('span'); sc.className = 'fs-score'; sc.textContent = (p.score||0) + ' pt';
+    chip.append(nm, sc); el.appendChild(chip);
+  });
+}
 // De presentator kan een antwoord verbergen of het team aanpassen: houd de spelers in sync
 socket.on('feud:sync', d=>{
   if (!Array.isArray(d.answers)) return;
@@ -446,6 +544,7 @@ function renderFeudAnswersP(){
     const num=document.createElement('div'); num.className='feud-num'; num.textContent=i+1;
     const body=document.createElement('div'); body.className='feud-body';
     const rank=document.createElement('div'); rank.className='feud-rank'; rank.textContent='Antwoord '+(i+1);
+    const pts=document.createElement('span'); pts.className='feud-pts-p'; pts.textContent=(a.points !== undefined ? a.points : Math.max(10, 60 - i * 10))+' pt'; rank.appendChild(pts);
     const txt=document.createElement('div'); txt.className='feud-text'+(a.revealed?'':' hidden'); txt.textContent = a.revealed ? a.text : '?';
     const team=document.createElement('div'); team.className='feud-team'+(a.revealed && a.teamName ? '' : ' -none'); team.textContent = (a.revealed && a.teamName ? '✅ '+a.teamName : '—');
     body.append(rank,txt,team); div.append(num,body); el.appendChild(div);
@@ -491,6 +590,7 @@ socket.on('player:rejoined', d=>{
     document.getElementById('feudQuestion').textContent = (d.questionIndex+1)+'. '+d.question;
     feudAnswersP = (d.feud && d.feud.answers) || [];
     renderFeudAnswersP();
+    if (d.players) { feudPlayersP = d.players; renderFeudStandingsP(d.players); }
   } else if (d.state === 'roundEnd' || d.state === 'finished') {
     showPlayerLeaderboard(d);
   }

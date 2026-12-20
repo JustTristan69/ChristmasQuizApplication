@@ -111,7 +111,8 @@ function handlePlayerRejoin(socket, io, { code, playerId, socketId }) {
       totalRounds: room.questions.length,
       question: q.question,
       options: q.options,
-      feud: room.feud
+      feud: room.feud,
+      players: Object.values(room.players)
     });
   } else if (room.state === 'roundEnd' || room.state === 'finished') {
     const finishedRound = room.questions[room.roundIndex];
