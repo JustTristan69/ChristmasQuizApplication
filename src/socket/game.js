@@ -88,6 +88,7 @@ function broadcastQuestion(room, io) {
     photoRight: q.photoRight || undefined,
     sideLabels: q.sideLabels === true ? true : undefined,
     audio: q.audio || undefined,
+    roundIndex: room.roundIndex,
     roundName: round.name,
     roundDescription: round.description
   };

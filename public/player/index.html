@@ -8,15 +8,19 @@
 :root{color-scheme:dark;--gold:#f6c85f;--muted:#a8b9ad}
 *{box-sizing:border-box}
 body{font-family:Inter,'Segoe UI',Arial,sans-serif;background:radial-gradient(ellipse at 20% 0%,#235b3e 0,transparent 42%),linear-gradient(145deg,#091b17,#101c28 75%);color:#f7f8f4;margin:0;padding:clamp(18px,5vw,42px);min-height:100vh;display:grid;place-items:center}
-main{width:min(100%,560px)}.brand{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:22px}.brand-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:16px;background:rgba(246,200,95,.14);border:1px solid rgba(246,200,95,.25);font-size:25px}h1,h2,p{margin-top:0}h1{font-size:28px;letter-spacing:-.5px;margin-bottom:4px}h2{font-size:25px;line-height:1.25}.eyebrow{text-transform:uppercase;font-size:11px;letter-spacing:2px;font-weight:800;color:var(--gold);margin:0 0 8px}.subtitle,.hint{color:var(--muted);line-height:1.55}.subtitle{font-size:13px;margin:0}.card{background:rgba(15,43,34,.9);padding:clamp(22px,5vw,34px);border-radius:24px;box-shadow:0 24px 70px rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(15px);text-align:center}.field{text-align:left;margin:24px 0 14px}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:9px;color:#e6ece5}input{padding:15px 16px;font-size:17px;border-radius:13px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:white;width:100%;outline:none}input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(246,200,95,.13)}.join-button{width:100%;padding:16px;font-size:17px;border:0;border-radius:13px;cursor:pointer;color:#26321e;font-weight:850;background:linear-gradient(135deg,#f6d477,#e9a943);box-shadow:0 8px 22px rgba(233,169,67,.2);transition:transform .18s}.join-button:hover{transform:translateY(-2px)}.join-button:disabled{opacity:.6}.error{color:#ff9e9e;min-height:22px;margin:12px 0 0;font-size:14px}.waiting-icon{font-size:48px;margin:10px 0 18px}.waiting-pulse{display:inline-block;width:9px;height:9px;background:#70d69b;border-radius:50%;margin-right:8px;box-shadow:0 0 12px #70d69b}.options{display:grid;gap:12px;margin-top:22px}.question-photo{width:100%;max-height:340px;object-fit:cover;display:block;border-radius:14px;border:1px solid rgba(255,255,255,.15);margin-bottom:14px;background:#0d2b3e}button.answer,button.answer:disabled{width:100%;padding:18px;font-size:17px;border:1px solid rgba(255,255,255,.12);border-radius:14px;cursor:pointer;color:white!important;font-weight:750;background:rgba(255,255,255,.06);transition:transform .15s,background .15s,border-color .15s}.answer:hover{transform:translateY(-2px);background:rgba(255,255,255,.12)}.answer:disabled{opacity:.5;cursor:not-allowed}.answer.selected{border-color:var(--gold);background:rgba(246,200,95,.15)}.answer.correct{border-color:#70d69b;background:rgba(112,214,155,.2)}.answer.incorrect{border-color:#ff6b6b;background:rgba(255,107,107,.2)}.answer-loading{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px;color:var(--gold)}.spinner{width:24px;height:24px;border:3px solid rgba(246,200,95,.3);border-top-color:var(--gold);border-radius:50%;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-15px)}}#roundStart[style*="display: flex"] div{transform:scale(1)!important;opacity:1!important}.result{margin-top:16px;font-weight:700;font-size:16px}.correct-result{color:#70d69b}.incorrect-result{color:#ff6b6b}
+main{width:min(100%,560px)}.brand{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:22px}.brand-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:16px;background:rgba(246,200,95,.14);border:1px solid rgba(246,200,95,.25);font-size:25px}h1,h2,p{margin-top:0}h1{font-size:28px;letter-spacing:-.5px;margin-bottom:4px}h2{font-size:25px;line-height:1.25}.eyebrow{text-transform:uppercase;font-size:11px;letter-spacing:2px;font-weight:800;color:var(--gold);margin:0 0 8px}.subtitle,.hint{color:var(--muted);line-height:1.55}.subtitle{font-size:13px;margin:0}.card{background:rgba(15,43,34,.9);padding:clamp(22px,5vw,34px);border-radius:24px;box-shadow:0 24px 70px rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(15px);text-align:center}.field{text-align:left;margin:24px 0 14px}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:9px;color:#e6ece5}input{padding:15px 16px;font-size:17px;border-radius:13px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:white;width:100%;outline:none}input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(246,200,95,.13)}.join-button{width:100%;padding:16px;font-size:17px;border:0;border-radius:13px;cursor:pointer;color:#26321e;font-weight:850;background:linear-gradient(135deg,#f6d477,#e9a943);box-shadow:0 8px 22px rgba(233,169,67,.2);transition:transform .18s}.join-button:hover{transform:translateY(-2px)}.join-button:disabled{opacity:.6}.error{color:#ff9e9e;min-height:22px;margin:12px 0 0;font-size:14px}.waiting-icon{font-size:48px;margin:10px 0 18px}.waiting-pulse{display:inline-block;width:9px;height:9px;background:#70d69b;border-radius:50%;margin-right:8px;box-shadow:0 0 12px #70d69b}.options{display:grid;gap:12px;margin-top:22px}.question-photo{width:100%;height:auto;max-height:none;object-fit:contain;display:block;border-radius:14px;border:1px solid rgba(255,255,255,.15);margin-bottom:14px;background:#0d2b3e}button.answer,button.answer:disabled{width:100%;padding:18px;font-size:17px;border:1px solid rgba(255,255,255,.12);border-radius:14px;cursor:pointer;color:white!important;font-weight:750;background:rgba(255,255,255,.06);transition:transform .15s,background .15s,border-color .15s}.answer:hover{transform:translateY(-2px);background:rgba(255,255,255,.12)}.answer:disabled{opacity:.5;cursor:not-allowed}.answer.selected{border-color:var(--gold);background:rgba(246,200,95,.15)}.answer.correct{border-color:#70d69b;background:rgba(112,214,155,.2)}.answer.incorrect{border-color:#ff6b6b;background:rgba(255,107,107,.2)}.answer-loading{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px;color:var(--gold)}.spinner{width:24px;height:24px;border:3px solid rgba(246,200,95,.3);border-top-color:var(--gold);border-radius:50%;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-15px)}}#roundStart[style*="display: flex"] div{transform:scale(1)!important;opacity:1!important}.result{margin-top:16px;font-weight:700;font-size:16px}.correct-result{color:#70d69b}.incorrect-result{color:#ff6b6b}
 .waiting-screen{display:flex;flex-direction:column;align-items:center;gap:16px;padding:40px 20px}.waiting-screen .spinner{width:32px;height:32px;border-width:4px}.waiting-screen h2{margin:0;font-size:22px}.waiting-screen p{color:var(--muted);margin:0}
 .photo-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
 .photo-pair-item{margin:0;min-width:0;display:flex;flex-direction:column;gap:6px}
-.photo-pair-item img{width:100%;height:180px;object-fit:cover;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:#0d2b3e;display:block}
+.photo-pair-item img{width:100%;height:auto;max-height:none;object-fit:contain;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:#0d2b3e;display:block}
 .photo-pair-item figcaption{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--gold)}
 .photo-pair.no-labels figcaption{display:none}
+/* Op smalle (telefoon)schermen de twee foto's onder elkaar zodat je ze goed kunt zien. */
+@media(max-width:560px){.photo-pair{grid-template-columns:1fr;gap:10px}}
+.photo-pair-item img{width:100%;height:auto}
 .answer-photo{margin:0 0 14px;text-align:center}
-.answer-photo img{max-width:100%;max-height:300px;border-radius:14px;border:1px solid rgba(112,214,155,.5);cursor:zoom-in;display:block;margin:0 auto}
+.answer-photo img{max-width:100%;height:auto;max-height:none;object-fit:contain;border-radius:14px;border:1px solid rgba(112,214,155,.5);cursor:zoom-in;display:block;margin:0 auto}
+.question-quote{margin:0 0 18px;padding:18px 20px;border-radius:16px;background:rgba(246,200,95,.08);border:1px solid rgba(246,200,95,.28);font-size:clamp(19px,5.2vw,26px);font-weight:800;line-height:1.3;color:#fff6d8;text-align:center;overflow-wrap:anywhere}
 .open-answer{display:flex;flex-direction:column;gap:10px;margin-top:18px;text-align:left}
 .open-answer label{font-size:13px;font-weight:800;color:#e6ece5}
 .open-answer input{padding:14px 15px;font-size:17px;border-radius:13px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:white;width:100%;outline:none}
@@ -73,8 +77,7 @@ main{width:min(100%,560px)}.brand{display:flex;align-items:center;justify-conten
 .feud-answer-p.revealed{animation:feudPopP .45s cubic-bezier(.175,.885,.32,1.275)}.feud-answer-p.revealed .feud-text{animation:feudGlowP 1.2s ease-out}
 @keyframes feudPopP{0%{transform:scale(.9);opacity:.4}60%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
 @keyframes feudGlowP{0%{text-shadow:0 0 18px rgba(246,200,95,.95)}100%{text-shadow:0 0 0 rgba(246,200,95,0)}}
-.feud-pts-p{display:inline-block;font-size:12px;font-weight:900;color:var(--gold);background:rgba(246,200,95,.13);border:1px solid rgba(246,200,95,.3);border-radius:99px;padding:2px 8px;margin-left:8px;vertical-align:middle;white-space:nowrap}
-.feud-answer-p.revealed .feud-pts-p{background:rgba(112,214,155,.22);border-color:rgba(112,214,155,.5);color:#b9f0cf}
+
 .feud-standings{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0 0}.feud-standing{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.12);border-radius:99px;padding:5px 12px;font-weight:750;font-size:13px}.feud-standing .fs-score{color:var(--gold);font-weight:900;font-variant-numeric:tabular-nums}.feud-standing.lead{border-color:rgba(246,200,95,.6);background:rgba(246,200,95,.12)}.feud-standing.lead:before{content:'👑'}
 </style>
 </head>
@@ -92,7 +95,8 @@ main{width:min(100%,560px)}.brand{display:flex;align-items:center;justify-conten
     <p class="hint"><span class="waiting-pulse"></span>Je bent in de lobby. De presentator start de quiz zo. 🎅</p>
   </div>
   <div id="game" class="card" style="display:none">
-    <p class="eyebrow">Jouw opties</p>
+    <p class="eyebrow" id="gameEyebrow">Jouw opties</p>
+    <div id="questionQuote" class="question-quote" style="display:none"></div>
     <div id="photoWrap" style="display:none"><img id="questionPhoto" class="question-photo" alt="Foto bij de vraag"></div>
     <div id="photoPair" class="photo-pair" style="display:none">
       <figure class="photo-pair-item"><img id="photoLeft" alt="Linkerfoto"><figcaption>Links</figcaption></figure>
@@ -153,7 +157,6 @@ main{width:min(100%,560px)}.brand{display:flex;align-items:center;justify-conten
   <div id="feudScreen" class="card" style="display:none">
     <p class="eyebrow">🤝 Familie Feud</p>
     <h2 id="feudQuestion"></h2>
-    <p class="hint" style="text-align:center">Antwoord 1 = 60 pt, antwoord 2 = 50 pt, antwoord 3 = 40 pt…</p>
     <div id="feudStandings" class="feud-standings"></div>
     <div id="feudAnswers" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:20px 0"></div>
     <p class="hint" style="text-align:center">De presentator toont de antwoorden een voor een… 🎄</p>
@@ -274,6 +277,13 @@ function setupQuestion(d){
   // Photo(s)
   if(d.photoLeft && d.photoRight){ setQuestionPhoto(null); setPhotoPair(d.photoLeft, d.photoRight, d.sideLabels === true); }
   else { setPhotoPair(null, null); setQuestionPhoto(d.photo); }
+  // Ronde 2 ("Wee zit hie te zeivere?"): toon het citaat groot aan de spelers.
+  const quoteEl = document.getElementById('questionQuote');
+  const showQuote = d.roundIndex === 1 && d.question;
+  if (showQuote) { quoteEl.textContent = d.question; quoteEl.style.display = 'block'; }
+  else { quoteEl.textContent = ''; quoteEl.style.display = 'none'; }
+  const eyebrow = document.getElementById('gameEyebrow');
+  if (eyebrow) eyebrow.textContent = showQuote ? 'Wie zei dit?' : 'Jouw opties';
   const opts=document.getElementById('options'); opts.innerHTML='';
   const openWrap=document.getElementById('openAnswerWrap');
   const openInput=document.getElementById('openAnswerInput');
@@ -631,7 +641,6 @@ function renderFeudAnswersP(){
     const num=document.createElement('div'); num.className='feud-num'; num.textContent=i+1;
     const body=document.createElement('div'); body.className='feud-body';
     const rank=document.createElement('div'); rank.className='feud-rank'; rank.textContent='Antwoord '+(i+1);
-    const pts=document.createElement('span'); pts.className='feud-pts-p'; pts.textContent=(a.points !== undefined ? a.points : Math.max(10, 60 - i * 10))+' pt'; rank.appendChild(pts);
     const txt=document.createElement('div'); txt.className='feud-text'+(a.revealed?'':' hidden'); txt.textContent = a.revealed ? a.text : '?';
     const team=document.createElement('div'); team.className='feud-team'+(a.revealed && a.teamName ? '' : ' -none'); team.textContent = (a.revealed && a.teamName ? '✅ '+a.teamName : '—');
     body.append(rank,txt,team); div.append(num,body); el.appendChild(div);

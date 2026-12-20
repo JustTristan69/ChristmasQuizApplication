@@ -28,12 +28,12 @@ h1,h2,h3,p{margin-top:0}h1{font-size:clamp(25px,4vw,38px);margin:0;letter-spacin
 @keyframes feudGlow{0%{text-shadow:0 0 22px rgba(246,200,95,.95)}100%{text-shadow:0 0 0 rgba(246,200,95,0)}}
 .photo-pair-host{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0 18px}
 .photo-pair-host figure{margin:0;min-width:0;display:flex;flex-direction:column;gap:8px}
-.photo-pair-host img{width:100%;max-height:360px;object-fit:contain;border-radius:16px;border:1px solid var(--line);background:#0d2b3e}
+.photo-pair-host img{width:100%;height:auto;max-height:none;object-fit:contain;border-radius:16px;border:1px solid var(--line);background:#0d2b3e}
 .photo-pair-host figcaption{text-align:center;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:2px;color:var(--gold)}
 .photo-pair-host.no-labels figcaption{display:none}
 .answer-photo-host{margin:14px 0 18px;text-align:center}
 .answer-photo-host .eyebrow{margin-bottom:8px}
-.answer-photo-host img{max-width:100%;max-height:380px;border-radius:16px;border:1px solid rgba(112,214,155,.55);box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.answer-photo-host img{max-width:100%;height:auto;max-height:none;object-fit:contain;border-radius:16px;border:1px solid rgba(112,214,155,.55);box-shadow:0 18px 50px rgba(0,0,0,.35)}
 .open-panel{margin:16px 0 20px;padding:18px;border:1px solid rgba(246,200,95,.25);border-radius:16px;background:rgba(246,200,95,.06)}
 .open-panel .hint{margin:0 0 12px}
 .open-answers{display:flex;flex-direction:column;gap:8px}
@@ -175,7 +175,7 @@ h1,h2,h3,p{margin-top:0}h1{font-size:clamp(25px,4vw,38px);margin:0;letter-spacin
         <audio id="audioPlayer" controls preload="metadata" style="width:100%"></audio>
         <p id="audioMessage" class="audio-message">Fragment geladen. Speel 10 tot 15 seconden af voor de deelnemers.</p>
       </div>
-      <div id="photoHost" style="display:none;margin:14px 0 18px;text-align:center"><img id="questionPhotoPresenter" alt="Foto bij de vraag" style="max-width:100%;max-height:360px;border-radius:16px;border:1px solid var(--line)"></div>
+      <div id="photoHost" style="display:none;margin:14px 0 18px;text-align:center"><img id="questionPhotoPresenter" alt="Foto bij de vraag" style="max-width:100%;height:auto;max-height:none;object-fit:contain;border-radius:16px;border:1px solid var(--line)"></div>
       <div id="photoPairHost" class="photo-pair-host" style="display:none">
         <figure><img id="photoLeftPresenter" alt="Linkerfoto"><figcaption>Links</figcaption></figure>
         <figure><img id="photoRightPresenter" alt="Rechterfoto"><figcaption>Rechts</figcaption></figure>

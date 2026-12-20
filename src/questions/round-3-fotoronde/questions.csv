@@ -11,6 +11,6 @@ question,type,asset,asset_left,asset_right,answer_asset,option_a,option_b,option
 "Welke 2 personen zijn hier gemixed?",open,assets/Vraag 10/foto patrick en ralf.webp,,,,,,,,,"Patrick en Ralf",20
 "Hoeveel jaar verschil zit tussen deze twee foto's?",twoPhotos,,"assets/Vraag 11/Kerstfoto 2011.jpeg","assets/Vraag 11/Kerstfoto 2014.jpeg",,1,2,3,4,C,,20
 "Wie wordt vermist in deze foto?",,assets/Vraag 12/foto bram zonder noor.jpg,,,assets/Vraag 12/foto bram en noor.jpg,Noor,Femke,Robin,Tristan,A,,20
-"Van welke twee personen is deze lego set gemaakt?",open,assets/Vraag 13/foto lego-set robin en femke.webp,,,,,,,,,"Femke en Robin",20
+"Van welke twee personen is deze lego set gemaakt?",open,assets/Vraag 13/foto lego-set robin en femke.webp,,,assets/Vraag 13/foto robin en femke.jpg,,,,,,,"Femke en Robin",20
 "Placeholder vraag 14 — foto volgt nog",,assets/q14-placeholder.svg,,,,Optie A,Optie B,Optie C,Optie D,A,,20
 "Placeholder vraag 15 — foto volgt nog",,assets/q15-placeholder.svg,,,,Optie A,Optie B,Optie C,Optie D,A,,20
