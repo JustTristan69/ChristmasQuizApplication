@@ -56,7 +56,8 @@ h1,h2,h3,p{margin-top:0}h1{font-size:clamp(25px,4vw,38px);margin:0;letter-spacin
 <style>
 /* ===== Spectaculaire eindstand (alleen na de laatste ronde) ===== */
 .final-reveal{position:fixed;inset:0;z-index:200;overflow-y:auto;background:radial-gradient(ellipse at 50% -10%,rgba(246,200,95,.20),transparent 55%),radial-gradient(ellipse at 0% 100%,rgba(233,69,96,.16),transparent 48%),linear-gradient(160deg,#050d0b,#0b1f1c 55%,#0d1522);padding:clamp(16px,3vw,40px);animation:frFadeIn .5s ease-out both}
-.final-reveal .fr-inner{min-height:100%;max-width:1120px;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;z-index:1}
+.final-reveal .fr-inner{min-height:100%;max-width:1120px;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;position:relative;z-index:1}
+.final-reveal .fr-inner>.fr-stage{margin-top:auto;margin-bottom:auto}
 .fr-eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:3px;font-weight:800;color:var(--gold);margin:0 0 6px}
 .fr-title{font-size:clamp(28px,5vw,56px);line-height:1.1;letter-spacing:-1.5px;margin:0 0 10px;background:linear-gradient(135deg,#fff6d8,#f6d477 45%,#e9a943);-webkit-background-clip:text;background-clip:text;color:transparent}
 .fr-sub{color:var(--muted);font-size:clamp(14px,2vw,18px);line-height:1.5;max-width:560px;margin:0 0 18px}
@@ -109,6 +110,17 @@ h1,h2,h3,p{margin-top:0}h1{font-size:clamp(25px,4vw,38px);margin:0;letter-spacin
 .fr-rest-row .fr-pos{flex:0 0 auto;min-width:2em;text-align:center;font-weight:900;color:var(--gold);font-size:17px}
 .fr-rest-row .fr-name{flex:1 1 auto;min-width:0;font-weight:750;font-size:17px;overflow-wrap:anywhere;word-break:break-word;line-height:1.3}
 .fr-rest-row .fr-score{flex:0 0 auto;color:var(--gold);font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
+/* Complete final standings (all teams, 1st -> last) */
+.fr-all{width:100%;max-width:min(1080px,100%);margin:clamp(10px,2vh,22px) auto 0}
+.fr-all-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:6px 12px;text-align:left;align-items:start}
+.fr-all-row{display:flex;align-items:center;gap:10px;min-width:0;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:7px 12px;opacity:0;transform:translateY(12px);transition:opacity .35s ease,transform .4s ease}
+.fr-all-row.in{opacity:1;transform:none}
+.fr-all-row .fr-all-pos{flex:0 0 auto;min-width:2.1em;text-align:center;font-weight:900;color:var(--gold);font-size:18px}
+.fr-all-row .fr-all-name{flex:1 1 auto;min-width:0;font-weight:800;font-size:clamp(15px,1.6vw,19px);overflow-wrap:anywhere;word-break:break-word;line-height:1.25}
+.fr-all-row .fr-all-score{flex:0 0 auto;font-weight:900;color:var(--gold);font-size:clamp(15px,1.6vw,19px);white-space:nowrap;font-variant-numeric:tabular-nums}
+.fr-all-row.top{border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.07)}
+.fr-all-row.ch{border-color:rgba(246,200,95,.75);background:linear-gradient(135deg,rgba(246,200,95,.26),rgba(246,200,95,.07));box-shadow:0 6px 24px rgba(246,200,95,.2)}
+.fr-all-row.ch .fr-all-pos{font-size:22px}
 .fr-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:clamp(18px,3vh,34px)}
 .fr-actions button{padding:13px 22px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.08);color:white;font-weight:800;cursor:pointer;font-size:15px}
 .fr-actions button:hover{background:rgba(255,255,255,.14)}
@@ -941,25 +953,36 @@ function frSparkleBurst(){
   }
 }
 
-/* After #1 is crowned: add the rest of the ranking (4th and lower) below the podium. */
+/* After #1 is crowned: the reveal ends with the COMPLETE final standings of every team (1st -> last),
+   in one compact overview that fits on the screen. */
 function frRenderChampionFinale(){
   const s = frState;
   if (!s || s.done) return;
-  const rest = s.lb.slice(3);
-  if (rest.length && s.wrap) {
-    s.wrap.append(frEl('p', 'fr-rest', 'Ook petje af voor de rest'));
-    const list = frEl('div', 'fr-rest-list');
-    list.id = 'frRestList';
-    rest.forEach((p, i) => {
-      const row = frEl('div', 'fr-rest-row');
-      row.append(frEl('span', 'fr-pos', String(i + 4)), frEl('span', 'fr-name', p.name + ' 🎄'), frEl('span', 'fr-score', (p.score || 0) + ' pt'));
+  if (s.wrap) {
+    // The big podium was only for the reveal: replace it with the full standings overview.
+    if (s.podium) s.podium.remove();
+    const allWrap = frEl('div', 'fr-all');
+    allWrap.id = 'frAllStandings';
+    allWrap.appendChild(frEl('p', 'fr-rest', 'De volledige eindstand — alle teams'));
+    const list = frEl('div', 'fr-all-list');
+    const medals = ['🥇','🥈','🥉'];
+    s.lb.forEach((p, i) => {
+      const pos = i + 1;
+      const row = frEl('div', 'fr-all-row' + (pos === 1 ? ' ch' : (pos <= 3 ? ' top' : '')));
+      row.append(
+        frEl('span', 'fr-all-pos', medals[i] || String(pos)),
+        frEl('span', 'fr-all-name', p.name + ' 🎄'),
+        frEl('span', 'fr-all-score', (p.score || 0) + ' pt')
+      );
       list.appendChild(row);
     });
-    s.wrap.appendChild(list);
-    const rows = list.querySelectorAll('.fr-rest-row');
-    rows.forEach((r, i) => { setTimeout(() => r.classList.add('in'), 300 + i * 70); });
+    allWrap.appendChild(list);
+    s.wrap.appendChild(allWrap);
+    const rows = allWrap.querySelectorAll('.fr-all-row');
+    rows.forEach((r, i) => { setTimeout(() => r.classList.add('in'), 150 + i * 35); });
+    // Make sure the overview is scrolled into view on smaller screens.
+    setTimeout(() => { try { document.getElementById('finalReveal').scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) {} }, 50);
   }
-  if (s.podium) s.podium.classList.add('show');
   s.done = true;
   frShowFinalActions();
 }
@@ -994,6 +1017,18 @@ function frRenderSingleChampion(){
   s.stage.appendChild(el);
   frConfettiBurst(60);
   requestAnimationFrame(() => champ.classList.add('show'));
+  // Also show the full standings table (1 team in this case) for consistency.
+  const allWrap = frEl('div', 'fr-all');
+  allWrap.id = 'frAllStandings';
+  allWrap.appendChild(frEl('p', 'fr-rest', 'De volledige eindstand'));
+  const list = frEl('div', 'fr-all-list');
+  s.lb.forEach((pl, i) => {
+    const row = frEl('div', 'fr-all-row in' + (i === 0 ? ' ch' : ''));
+    row.append(frEl('span', 'fr-all-pos', i === 0 ? '🥇' : String(i + 1)), frEl('span', 'fr-all-name', pl.name + ' 🎄'), frEl('span', 'fr-all-score', (pl.score || 0) + ' pt'));
+    list.appendChild(row);
+  });
+  allWrap.appendChild(list);
+  s.stage.firstChild.appendChild(allWrap);
   frState = { ...s, done: true };
   frShowFinalActions();
 }
