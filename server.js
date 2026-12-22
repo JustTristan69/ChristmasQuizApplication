@@ -14,7 +14,7 @@ const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: config.corsOrigin } });
 
 app.get('/healthz', (req, res) => res.type('text/plain').send('ok'));
-app.use(express.static('public'));
+app.use(express.static('public', { setHeaders: res => res.setHeader('Cache-Control', 'no-store') }));
 const questionsDir = path.join(__dirname, 'src/questions');
 fs.readdirSync(questionsDir, { withFileTypes: true })
   .filter(entry => entry.isDirectory())

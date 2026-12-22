@@ -122,6 +122,9 @@ function handlePresenterRejoin(socket, io, { code, token, socketId, newSocketId 
   if (!room) return socket.emit('presenter:rejoined', { state: 'none' });
   if (!token || room.presenterToken !== token) return socket.emit('presenter:rejoined', { state: 'none' });
   restorePresenter(socket, io, room, newSocketId || socket.id);
+  const base = process.env.RENDER_EXTERNAL_URL || process.env.BASE_URL || `http://localhost:${config.port}`;
+  const url = `${base.replace(/\/$/,'')}/player/?room=${code}`;
+  socket.emit('room:created', { code, url, isNewRoom: false, token: room.presenterToken });
 }
 
 module.exports = { handlePresenterCreate, handlePresenterRejoin, makeToken };
