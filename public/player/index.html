@@ -483,11 +483,9 @@ function showPlayerLeaderboard(d){
     const nm = document.createElement('span'); nm.className = 'lb-name-p'; nm.textContent = p.name+' 🎄';
     row.append(rank, nm);
     if (mine) { const you = document.createElement('span'); you.className = 'lb-you'; you.textContent = 'Jij'; row.appendChild(you); }
-    const sc = document.createElement('span'); sc.className = 'lb-score-p'; sc.textContent = (p.score||0)+'pt';
-    row.appendChild(sc);
     list.appendChild(row);
   });
-  if (!lb.length) list.innerHTML = '<p class="hint" style="text-align:center">Nog geen scores bekend.</p>';
+  if (!lb.length) list.innerHTML = '<p class="hint" style="text-align:center">Nog geen stand bekend.</p>';
 }
 socket.on('round:leaderboard', d => showPlayerLeaderboard(d));
 const FP_REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -568,8 +566,7 @@ function showOwnPosition(lb, myId){
   const label = fpEl('p', 'fo-label', place === 1 ? 'Jouw eindstand — de winnaar!' : 'Jouw eindstand');
   const rank = fpEl('div', 'fo-rank', ((medals[pos] || '') + ' ' + place + ' plaats' + (lb.length > 1 ? ' van ' + lb.length : '')).trim());
   const name = fpEl('div', 'fo-name', me.name + ' 🎄');
-  const score = fpEl('div', 'fo-score', (me.score || 0) + ' pt');
-  el.append(label, rank, name, score);
+  el.append(label, rank, name);
   el.style.display = 'block';
 }
 
@@ -624,7 +621,7 @@ async function runFinaleReveal(leaderboard){
   listEl.appendChild(cast);
   lb.forEach((p) => {
     const card = fpEl('div', 'final-cast-card in');
-    card.append(fpEl('span', 'fc-pos', '?'), fpEl('span', 'fc-name', p.name + ' 🎄'), fpEl('span', 'fc-score', '? pt'));
+    card.append(fpEl('span', 'fc-pos', '?'), fpEl('span', 'fc-name', p.name + ' 🎄'), fpEl('span', 'fc-score', ''));
     cast.appendChild(card);
   });
   await fpSleep(Math.min(1800, 900 + lb.length * 80));
@@ -644,7 +641,7 @@ async function runFinaleReveal(leaderboard){
     hero.textContent = '🏆';
     document.getElementById('finalEyebrow').textContent = 'En de winnaar is…';
     document.getElementById('finalTitle').textContent = 'De kampioen! 🎉';
-    document.getElementById('finalSubtext').textContent = p.name + ' 🎄 — ' + (p.score || 0) + ' punten';
+    document.getElementById('finalSubtext').textContent = p.name + ' 🎄';
     finalConfetti(90); finalFireworks();
     showOwnPosition(lb, myId);
     waitEl.style.display = 'block';
@@ -656,7 +653,7 @@ async function runFinaleReveal(leaderboard){
     const s = fpEl('div', 'fp-slot ' + cls + (mine ? ' mine' : ''));
     s.append(fpEl('div', 'fp-medal', medal), fpEl('div', 'fp-name', p.name + ' 🎄'));
     if (mine) { const you = fpEl('div', 'fp-you', 'Jij'); s.appendChild(you); }
-    s.append(fpEl('div', 'fp-score', (p.score || 0) + ' pt'), fpEl('div', 'fp-place', place));
+    s.append(fpEl('div', 'fp-place', place));
     return s;
   };
   if (top.length >= 3) {
@@ -690,7 +687,6 @@ async function runFinaleReveal(leaderboard){
     const row = fpEl('div', 'fp-other' + (isMine(p) ? ' mine' : ''));
     row.append(fpEl('span', 'fp-pos', String(i + 4)), fpEl('span', 'fp-name', p.name + ' 🎄'));
     if (isMine(p)) { const you = document.createElement('span'); you.className = 'lb-you'; you.textContent = 'Jij'; row.appendChild(you); }
-    row.appendChild(fpEl('span', 'fp-score', (p.score || 0) + ' pt'));
     listEl.appendChild(row);
   });
   const otherRows = [...listEl.querySelectorAll('.fp-other')];
@@ -738,7 +734,7 @@ async function fpChampionHeader(champion){
   hero.textContent = '🏆';
   document.getElementById('finalEyebrow').textContent = 'En de kampioen is…';
   document.getElementById('finalTitle').textContent = '🎉 ' + champion.name + ' 🎄';
-  document.getElementById('finalSubtext').textContent = (champion.score || 0) + ' punten — de winnaar van de kerstquiz!';
+  document.getElementById('finalSubtext').textContent = 'De winnaar van de kerstquiz!';
   await fpSleep(300);
 }
 let feudAnswersP = [];
@@ -765,13 +761,11 @@ function renderFeudStandingsP(players){
     return (b.lastAnswerTime||0) - (a.lastAnswerTime||0);
   });
   el.innerHTML = '';
-  const max = list.length ? (list[0].score || 0) : 0;
   list.forEach(p => {
     const chip = document.createElement('div');
-    chip.className = 'feud-standing' + (list.length > 1 && (p.score||0) === max && max > 0 ? ' lead' : '');
+    chip.className = 'feud-standing';
     const nm = document.createElement('span'); nm.textContent = p.name + ' 🎄';
-    const sc = document.createElement('span'); sc.className = 'fs-score'; sc.textContent = (p.score||0) + ' pt';
-    chip.append(nm, sc); el.appendChild(chip);
+    chip.append(nm); el.appendChild(chip);
   });
 }
 // De presentator kan een antwoord verbergen of het team aanpassen: houd de spelers in sync
