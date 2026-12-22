@@ -1,8 +1,18 @@
 const roomManager = require('../rooms/manager');
 
+const byScoreThenLastAnswer = (a,b) => {
+  const scoreDiff = (b.score || 0) - (a.score || 0);
+  if (scoreDiff !== 0) return scoreDiff;
+  // Ties are broken by most recent answer first, then by name so the order is stable.
+  const ta = a.lastAnswerTime || 0;
+  const tb = b.lastAnswerTime || 0;
+  if (ta !== tb) return tb - ta;
+  return String(a.name || '').localeCompare(String(b.name || ''));
+};
+
 function leaderboard(room) {
   const lb = Object.values(room.players)
-    .sort((a,b) => (b.score || 0) - (a.score || 0))
+    .sort(byScoreThenLastAnswer)
     .map(p => ({ name: p.name, score: p.score || 0, lastAnswer: p.lastAnswer, lastAnswerTime: p.lastAnswerTime, persistentId: p.persistentId || p.id }));
   console.log('Leaderboard:', lb);
   return lb;
@@ -48,6 +58,8 @@ function broadcastQuestion(room, io) {
     room.state = 'feud';
     const baseScores = {};
     Object.values(room.players).forEach(p => { baseScores[feudPlayerKey(p)] = p.score || 0; });
+    // Reset per-question timing so the standings order by who answered/assigned most recently.
+    Object.values(room.players).forEach(p => { p.lastAnswer = null; p.lastAnswerTime = null; });
     room.feud = {
       questionIndex: room.questionIndex,
       baseScores,
@@ -304,6 +316,10 @@ function handlePresenterRevealFeudAnswer(socket, io, { code, answerIndex, teamId
   room.feud.answers[answerIndex].revealed = true;
   room.feud.answers[answerIndex].teamId = teamId;
   room.feud.answers[answerIndex].teamName = teamName;
+  if (teamId && room.players[teamId]) {
+    room.players[teamId].lastAnswer = answerIndex;
+    room.players[teamId].lastAnswerTime = Date.now();
+  }
   syncFeudScores(room);
 
   io.to(room.code).emit('feud:answer:revealed', {
@@ -401,6 +417,10 @@ function handlePresenterSetFeudTeam(socket, io, { code, answerIndex, teamId }) {
 
   ans.teamId = teamId;
   ans.teamName = teamName;
+  if (teamId && room.players[teamId]) {
+    room.players[teamId].lastAnswer = answerIndex;
+    room.players[teamId].lastAnswerTime = Date.now();
+  }
   syncFeudScores(room);
 
   io.to(room.code).emit('feud:answer:revealed', {

@@ -759,7 +759,11 @@ socket.on('feud:score:update', d => {
 function renderFeudStandingsP(players){
   const el = document.getElementById('feudStandings');
   if (!el) return;
-  const list = (players || []).slice().sort((a,b) => (b.score||0) - (a.score||0));
+  const list = (players || []).slice().sort((a,b) => {
+    const d = (b.score||0) - (a.score||0);
+    if (d !== 0) return d;
+    return (b.lastAnswerTime||0) - (a.lastAnswerTime||0);
+  });
   el.innerHTML = '';
   const max = list.length ? (list[0].score || 0) : 0;
   list.forEach(p => {
