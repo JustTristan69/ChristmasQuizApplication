@@ -1,14 +1,14 @@
 question,type,asset,asset_left,asset_right,answer_asset,option_a,option_b,option_c,option_d,correct,open_answer,time_limit
 "Welke foto is echt?",twoPhotos,,"assets/Vraag 1/Opa-eten-edited.webp","assets/Vraag 1/Foto-opa-origineel.jpg",,Boven,Onder,,,B,,20
-"Wie is het kind op deze foto?",,assets/Vraag 2/Foto Frank Oud.jpeg,,,,Opa,Frank,Ralf,Patrick,B,,20
+"Wie is het kind op deze foto?",,assets/Vraag 2/Foto Frank Oud.jpeg,,,,Opa,Frank,Ralf,patrick,B,,20
 "Hoeveel jaar verschil zit tussen deze twee foto's?",twoPhotos,,"assets/Vraag 3/Foto kerst 2012.jpeg","assets/Vraag 3/Foto kerst 2025.jpeg",,11,12,13,14,C,,20
-"Wie wordt vermist in deze foto?",,assets/Vraag 4/foto oma vermist.webp,,,assets/Vraag 4/Foto familie echt.jpg,Oma,Opa,Patrick,Ralf,A,,20
+"Wie wordt vermist in deze foto?",,assets/Vraag 4/foto oma vermist.webp,,,assets/Vraag 4/Foto familie echt.jpg,Oma,Opa,patrick,Ralf,A,,20
 "Welke foto is echt?",twoPhotos,,"assets/Vraag 5/Foto oma echt.jpg","assets/Vraag 5/Foto oma nep.jpg",,Boven,Onder,,,A,,20
 "Welke 2 personen zijn hier gemixed?",open,assets/Vraag 6/foto-mirella en diana.webp,,,,,,,,,"Diana en Mirella",20
 "Hoeveel jaar verschil zit tussen deze twee foto's?",twoPhotos,,"assets/Vraag 7/Foto kerst 2013.jpeg","assets/Vraag 7/Foto Kerst 2026.jpeg",,13,14,15,16,A,,20
 "Welke foto is echt?",twoPhotos,,"assets/Vraag 8/foo tristan langer.webp","assets/Vraag 8/foto familie echt.jpg",,Boven,Onder,,,B,,20
 "Wie wordt vermist in deze foto?",,assets/Vraag 9/foto zoe nep.jpg,,,assets/Vraag 9/foto zoe echt.jpg,Zara,Femke,Noor,Zoë (Loo),D,,20
-"Welke 2 personen zijn hier gemixed?",open,assets/Vraag 10/foto patrick en ralf.webp,,,,,,,,,"Patrick en Ralf",20
+"Welke 2 personen zijn hier gemixed?",open,assets/Vraag 10/foto patrick en ralf.webp,,,,,,,,,"patrick en Ralf",20
 "Hoeveel jaar verschil zit tussen deze twee foto's?",twoPhotos,,"assets/Vraag 11/Kerstfoto 2014.jpeg","assets/Vraag 11/Kerstfoto 2025.jpeg",,10,11,12,13,B,,20
 "Wie wordt vermist in deze foto?",,assets/Vraag 12/foto bram zonder noor.jpg,,,assets/Vraag 12/foto bram en noor.jpg,Noor,Femke,Robin,Tristan,A,,20
 "Van welke twee personen is deze lego set gemaakt?",open,assets/Vraag 13/foto lego-set robin en femke.webp,,,assets/Vraag 13/foto robin en femke.jpg,,,,,,"Femke en Robin",20
