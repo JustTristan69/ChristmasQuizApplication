@@ -378,6 +378,15 @@ socket.on('room:qr', d => {
   if(d.dataUrl){ document.getElementById('qrcode').innerHTML='<img src="'+d.dataUrl+'" alt="QR-code om mee te doen">'; }
   else { fetch('/api/room/'+code+'/qr').then(r=>r.json()).then(j=>{document.getElementById('qrcode').innerHTML='<img src="'+j.dataUrl+'" alt="QR-code om mee te doen">';}).catch(e=>{document.getElementById('qrcode').innerHTML='<div class="empty"><span>📱</span><div>QR-code niet beschikbaar. Gebruik de link hierboven.</div></div>'; console.error('QR fetch failed', e); }); }
 });
+function loadQr(code){
+  const el=document.getElementById('qrcode');
+  fetch('/api/room/'+code+'/qr').then(r=>r.json()).then(j=>{
+    el.innerHTML='<img src="'+j.dataUrl+'" alt="QR-code om mee te doen">';
+  }).catch(e=>{
+    el.innerHTML='<div class="empty"><span>📱</span><div>QR-code niet beschikbaar. Gebruik de link hierboven.</div></div>';
+    console.error('QR fetch failed', e);
+  });
+}
 socket.on('presenter:rejoined', d => {
   if (d.state === 'none') {
     clearPresenterState();
@@ -400,6 +409,7 @@ socket.on('presenter:rejoined', d => {
     document.getElementById('game').style.display='none';
     document.getElementById('roundLeaderboard').style.display='none';
     hidePresenterIntro();
+    loadQr(code);
     document.getElementById('playerCount').textContent = d.players.length;
     document.getElementById('startBtn').disabled = d.players.length === 0;
     const el = document.getElementById('players');
