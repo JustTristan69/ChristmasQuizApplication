@@ -1,6 +1,12 @@
 const roomManager = require('../rooms/manager');
 const { leaderboard } = require('./game');
 
+const EMOJIS = ['🎄','🎅','🦌','🧝','🎁','❄️','⭐','🔔','🎀','🍊','🥨','🍪','🥂','🎉','❤️','☃️','🐻','🦊','🐰','🍕','🚗','🎈','🧤','🍓'];
+function pickEmoji(players) {
+  const used = new Set(Object.values(players || {}).map(p => p.emoji).filter(Boolean));
+  return EMOJIS.find(e => !used.has(e)) || EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
+}
+
 function handlePlayerJoin(socket, io, { code, name, playerId }) {
   code = (code || '').toUpperCase();
   const room = roomManager.getRoom(code);
@@ -27,11 +33,12 @@ function handlePlayerJoin(socket, io, { code, name, playerId }) {
     existingPlayer.id = socketId;
     existingPlayer.lastAnswerTime = null;
     existingPlayer.lastAnswer = null;
+    if (!existingPlayer.emoji) existingPlayer.emoji = pickEmoji(room.players);
     room.players[socketId] = existingPlayer;
     console.log(`Player ${name} re-joined lobby with new socket ID: ${socketId} (persistentId: ${playerId})`);
   } else {
     // New player: create with socket.id as key, persistentId for reconnection
-    room.players[socketId] = { id: socketId, persistentId: socketId, name, score: 0, lastAnswerTime: null, lastAnswer: null };
+    room.players[socketId] = { id: socketId, persistentId: socketId, name, emoji: pickEmoji(room.players), score: 0, lastAnswerTime: null, lastAnswer: null };
     console.log(`New player ${name} joined with socket ID: ${socketId}`);
   }
   

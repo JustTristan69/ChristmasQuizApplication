@@ -13,7 +13,7 @@ const byScoreThenLastAnswer = (a,b) => {
 function leaderboard(room) {
   const lb = Object.values(room.players)
     .sort(byScoreThenLastAnswer)
-    .map(p => ({ name: p.name, score: p.score || 0, lastAnswer: p.lastAnswer, lastAnswerTime: p.lastAnswerTime, persistentId: p.persistentId || p.id }));
+    .map(p => ({ name: p.name, emoji: p.emoji || '🎄', score: p.score || 0, lastAnswer: p.lastAnswer, lastAnswerTime: p.lastAnswerTime, persistentId: p.persistentId || p.id }));
   console.log('Leaderboard:', lb);
   return lb;
 }

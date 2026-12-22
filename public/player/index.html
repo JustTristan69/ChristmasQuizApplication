@@ -208,6 +208,8 @@ const savedName = localStorage.getItem('quiz_playerName');
 const savedPlayerId = localStorage.getItem('quiz_playerId');
 const savedState = localStorage.getItem('quiz_state');
 
+function nameLabel(p){ return (p && p.name ? p.name : '') + ' ' + ((p && p.emoji) || '🎄'); }
+
 let justRejoined = false;
 let rejoinedTimeout = null;
 let joinTimeout = null;
@@ -480,7 +482,7 @@ function showPlayerLeaderboard(d){
     const mine = !!(myId && p.persistentId && p.persistentId === myId);
     const row = document.createElement('div'); row.className = 'lb-row-p'+(mine?' mine':''); row.style.animationDelay = (i*70)+'ms';
     const rank = document.createElement('span'); rank.className = 'lb-rank-p'; rank.textContent = medals[i] || (i+1);
-    const nm = document.createElement('span'); nm.className = 'lb-name-p'; nm.textContent = p.name+' 🎄';
+    const nm = document.createElement('span'); nm.className = 'lb-name-p'; nm.textContent = nameLabel(p);
     row.append(rank, nm);
     if (mine) { const you = document.createElement('span'); you.className = 'lb-you'; you.textContent = 'Jij'; row.appendChild(you); }
     list.appendChild(row);
@@ -565,7 +567,7 @@ function showOwnPosition(lb, myId){
   el.innerHTML = '';
   const label = fpEl('p', 'fo-label', place === 1 ? 'Jouw eindstand — de winnaar!' : 'Jouw eindstand');
   const rank = fpEl('div', 'fo-rank', ((medals[pos] || '') + ' ' + place + ' plaats' + (lb.length > 1 ? ' van ' + lb.length : '')).trim());
-  const name = fpEl('div', 'fo-name', me.name + ' 🎄');
+  const name = fpEl('div', 'fo-name', nameLabel(me));
   el.append(label, rank, name);
   el.style.display = 'block';
 }
@@ -621,7 +623,7 @@ async function runFinaleReveal(leaderboard){
   listEl.appendChild(cast);
   lb.forEach((p) => {
     const card = fpEl('div', 'final-cast-card in');
-    card.append(fpEl('span', 'fc-pos', '?'), fpEl('span', 'fc-name', p.name + ' 🎄'), fpEl('span', 'fc-score', ''));
+    card.append(fpEl('span', 'fc-pos', '?'), fpEl('span', 'fc-name', nameLabel(p)), fpEl('span', 'fc-score', ''));
     cast.appendChild(card);
   });
   await fpSleep(Math.min(1800, 900 + lb.length * 80));
@@ -641,7 +643,7 @@ async function runFinaleReveal(leaderboard){
     hero.textContent = '🏆';
     document.getElementById('finalEyebrow').textContent = 'En de winnaar is…';
     document.getElementById('finalTitle').textContent = 'De kampioen! 🎉';
-    document.getElementById('finalSubtext').textContent = p.name + ' 🎄';
+    document.getElementById('finalSubtext').textContent = nameLabel(p);
     finalConfetti(90); finalFireworks();
     showOwnPosition(lb, myId);
     waitEl.style.display = 'block';
@@ -651,7 +653,7 @@ async function runFinaleReveal(leaderboard){
   const slot = (cls, medal, place, p) => {
     const mine = isMine(p);
     const s = fpEl('div', 'fp-slot ' + cls + (mine ? ' mine' : ''));
-    s.append(fpEl('div', 'fp-medal', medal), fpEl('div', 'fp-name', p.name + ' 🎄'));
+    s.append(fpEl('div', 'fp-medal', medal), fpEl('div', 'fp-name', nameLabel(p)));
     if (mine) { const you = fpEl('div', 'fp-you', 'Jij'); s.appendChild(you); }
     s.append(fpEl('div', 'fp-place', place));
     return s;
@@ -685,7 +687,7 @@ async function runFinaleReveal(leaderboard){
   // --- Step 4: everyone else, from the bottom up ---
   rest.forEach((p, i) => {
     const row = fpEl('div', 'fp-other' + (isMine(p) ? ' mine' : ''));
-    row.append(fpEl('span', 'fp-pos', String(i + 4)), fpEl('span', 'fp-name', p.name + ' 🎄'));
+    row.append(fpEl('span', 'fp-pos', String(i + 4)), fpEl('span', 'fp-name', nameLabel(p)));
     if (isMine(p)) { const you = document.createElement('span'); you.className = 'lb-you'; you.textContent = 'Jij'; row.appendChild(you); }
     listEl.appendChild(row);
   });
@@ -733,7 +735,7 @@ async function fpChampionHeader(champion){
   hero.className = 'final-hero winner';
   hero.textContent = '🏆';
   document.getElementById('finalEyebrow').textContent = 'En de kampioen is…';
-  document.getElementById('finalTitle').textContent = '🎉 ' + champion.name + ' 🎄';
+  document.getElementById('finalTitle').textContent = '🎉 ' + nameLabel(champion);
   document.getElementById('finalSubtext').textContent = 'De winnaar van de kerstquiz!';
   await fpSleep(300);
 }
@@ -764,7 +766,7 @@ function renderFeudStandingsP(players){
   list.forEach(p => {
     const chip = document.createElement('div');
     chip.className = 'feud-standing';
-    const nm = document.createElement('span'); nm.textContent = p.name + ' 🎄';
+    const nm = document.createElement('span'); nm.textContent = nameLabel(p);
     chip.append(nm); el.appendChild(chip);
   });
 }
