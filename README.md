@@ -2,8 +2,26 @@
 
 Een realtime kerstquiz voor familie, vrienden of teams. De presentator host de quiz op een groot scherm; spelers doen mee via hun telefoon.
 
-- **Host:** `http://localhost:3000/presenter/`
-- **Speler:** `http://localhost:3000/player/?room=KERST`
+- **Host (lokaal):** `http://localhost:3000/presenter/`
+- **Speler (lokaal):** `http://localhost:3000/player/?room=KERST`
+- **Online (Render):** `https://christmasquizapplication.onrender.com/presenter/`
+
+## Kenmerken
+
+- Elke speler krijgt een **unieke emoji** achter zijn naam.
+- **Scores zijn alleen voor de presentator** te zien; spelers zien geen scores van zichzelf of anderen.
+- **Refresh/herverbinding** hervat het spel op de plek waar het gebleven is (presentator én speler), inclusief huidige vraag/reveal/feud/stand.
+- Roomcode is standaard `KERST`.
+
+## Online hosten (Render)
+
+1. Push de repo naar GitHub.
+2. Render.com → **New Web Service** → koppel de repo.
+3. **Build Command:** `npm install`
+4. **Start Command:** `npm start`
+5. Gebruik de gegenereerde URL als presentatorscherm.
+
+> De spellstand staat in het geheugen. Refresh/reconnect hervat het spel, maar een volledige serverherstart of sleeptime wist de stand.
 
 ## Snel starten
 
@@ -36,7 +54,7 @@ De server draait op `http://localhost:3000`. De roomcode is standaard `KERST`.
 | 1 | Kerstkennis | Meerkeuzevragen, met audio- en fotovragen |
 | 2 | Wie zei dat? | Meerkeuze met een citaat dat bij de spelers groot wordt getoond |
 | 3 | Fotoronde | Foto's, "welke foto is echt?" (Boven/Onder), "wie wordt vermist?", en open vragen die de presentator beoordeelt |
-| 4 | Familie Feud | Open antwoorden per team; antwoord 1 = 60 pt, 2 = 50 pt, 3 = 40 pt, enz. |
+| 4 | Familie Feud | Antwoordopties per team; antwoord 1 = 60 pt, 2 = 50 pt, 3 = 40 pt, enz. |
 
 Na de laatste ronde volgt een begeleide eindstand: de presentator drukt op **Onthul de eindstand** en dezelfde animatie start op het presentatorscherm en alle telefoons.
 
