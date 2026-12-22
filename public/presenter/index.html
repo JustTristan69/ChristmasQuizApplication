@@ -269,15 +269,17 @@ let authPassword = '';
 let authEmitted = false;
 let authenticated = false;
 const savedCode = localStorage.getItem('quiz_presenter_code');
-const savedSocketId = localStorage.getItem('quiz_presenter_socketId');
+const savedToken = localStorage.getItem('quiz_presenter_token');
+let autoRejoin = !!(savedCode && savedToken);
+let explicitLogin = false;
 
-function savePresenterState(c, sId) {
+function savePresenterState(c, token) {
   localStorage.setItem('quiz_presenter_code', c);
-  localStorage.setItem('quiz_presenter_socketId', sId);
+  if (token) localStorage.setItem('quiz_presenter_token', token);
 }
 function clearPresenterState() {
   localStorage.removeItem('quiz_presenter_code');
-  localStorage.removeItem('quiz_presenter_socketId');
+  localStorage.removeItem('quiz_presenter_token');
 }
 
 function authenticate() {
@@ -293,6 +295,7 @@ function authenticate() {
   authMsg.style.color = 'var(--muted)';
   spinner.style.display = 'inline-block';
   authPassword = password;
+  explicitLogin = true;
   authPending = true;
   authEmitted = false;
   if (socket.connected) {
@@ -319,9 +322,6 @@ socket.on('presenter:auth', d => {
     authenticated = true;
     document.getElementById('authScreen').style.display = 'none';
     document.getElementById('app').style.display = 'block';
-    if (savedCode && savedSocketId) {
-      socket.emit('presenter:rejoin', {code: savedCode, socketId: savedSocketId, newSocketId: socket.id});
-    }
   } else {
     document.getElementById('authBtn').disabled = false;
     document.getElementById('authMsg').textContent = d.message || 'Onjuist wachtwoord';
@@ -348,8 +348,11 @@ socket.on('connect', () => {
   if (authPending && !authEmitted) {
     socket.emit('presenter:create', { password: authPassword });
     authEmitted = true;
-  } else if (authenticated && savedCode && savedSocketId) {
-    socket.emit('presenter:rejoin', {code: savedCode, socketId: savedSocketId, newSocketId: socket.id});
+  } else if (savedCode && savedToken && !authenticated && !explicitLogin) {
+    // Auto-reconnect after refresh/network drop without asking for the password.
+    socket.emit('presenter:rejoin', { code: savedCode, token: savedToken, newSocketId: socket.id });
+  } else if (authenticated && savedCode && savedToken) {
+    socket.emit('presenter:rejoin', { code: savedCode, token: savedToken, newSocketId: socket.id });
   }
 });
 
@@ -367,7 +370,7 @@ socket.on('error', m => {
 
 socket.on('room:created', d => {
   code = d.code;
-  savePresenterState(code, socket.id);
+  savePresenterState(code, d.token);
   document.getElementById('roomcode').textContent = code;
   document.getElementById('joinAddress').textContent = d.url || (location.origin+'/player/?room='+code);
 });
@@ -386,7 +389,8 @@ socket.on('presenter:rejoined', d => {
     return;
   }
   code = d.code;
-  savePresenterState(code, socket.id);
+  authenticated = true;
+  savePresenterState(code, d.token || savedToken);
   document.getElementById('authScreen').style.display = 'none';
   document.getElementById('app').style.display = 'block';
   document.getElementById('roomcode').textContent = code;
